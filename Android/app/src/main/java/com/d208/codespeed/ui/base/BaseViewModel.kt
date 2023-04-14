@@ -1,0 +1,59 @@
+package com.d208.codespeed.ui.base
+
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.d208.codespeed.common.SingleLiveEvent
+import com.d208.codespeed.data.remote.ServerNotFoundException
+import kotlinx.coroutines.CoroutineExceptionHandler
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.plus
+
+abstract class BaseViewModel : ViewModel() {
+
+
+    private val _errorEvent = SingleLiveEvent<Throwable>()
+    val errorEvent: LiveData<Throwable> get() = _errorEvent
+
+    private val _loadingEvent = SingleLiveEvent<Boolean>()
+    val loadingEvent: LiveData<Boolean> get() = _loadingEvent
+
+    private val errorHandler = CoroutineExceptionHandler { CoroutineContext, throwable ->
+        viewModelScope.launch(CoroutineContext) {
+            _errorEvent.postValue(throwable)
+        }
+    }
+
+    /**
+     * api 호출시 필요함, 실패하면 해당 로직으로 이동
+     * 만약 로그인 오류라면 로그인 액티비티로 이동
+     * */
+    fun catchError(e: Throwable?) {
+        viewModelScope.launch(errorHandler) {
+            e?.let { exception ->
+                when (exception) {
+                    else -> _errorEvent.postValue(exception)
+                }
+            }
+        }
+    }
+
+    fun showLoading() {
+        baseViewModelScope.launch {
+            _loadingEvent.postValue(true)
+        }
+    }
+
+    fun dismissLoading() {
+        baseViewModelScope.launch {
+            _loadingEvent.postValue(false)
+        }
+    }
+
+    protected val baseViewModelScope: CoroutineScope = viewModelScope + errorHandler
+}
