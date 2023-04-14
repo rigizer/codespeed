@@ -16,10 +16,9 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 private const val TAG = "코스_SplashViewModel"
-@HiltViewModel
-class SplashViewModel @Inject constructor(
-    private val getJwtByKakaoAPI: GetJwtByKakaoAPI
-): BaseViewModel() {
+
+
+class SplashViewModel: BaseViewModel() {
 
     // MutableLiveData는 여러번 사용될 때 (데이터)
     private val _splashScreenGone: MutableLiveData<Boolean> = MutableLiveData(false)
@@ -36,19 +35,19 @@ class SplashViewModel @Inject constructor(
     fun checkAppState() {
         baseViewModelScope.launch {
             // 성공과 실패 여부를 파악
-            getJwtByKakaoAPI("TEST")
-                .onSuccess {
-                    // 데이터 통신 성공, 데이터바인딩을 하거나 이벤트(화면전환, 다이얼로그 표시 등)을 표시
-                    _navigationEvent.postValue(SplashSideEffects.NavigateHomeFragment)
-                }
-                .onError { e ->
-                    // 해당 오류가 어떤 오류인지 분류 -> 커스텀 예외에 걸린다면 해당 로직에 맞게 처리 가능
-                    when(e){
-                        is ServerNotFoundException -> Log.e(TAG, "checkAppState: 서버 찾지 못함",)
-                        is InternalServerErrorException -> Log.e(TAG, "checkAppState: 서버 내부 오류")
-                        else -> catchError(e)
-                    }
-                }
+//            getJwtByKakaoAPI("TEST")
+//                .onSuccess {
+//                    // 데이터 통신 성공, 데이터바인딩을 하거나 이벤트(화면전환, 다이얼로그 표시 등)을 표시
+//                    _navigationEvent.postValue(SplashSideEffects.NavigateHomeFragment)
+//                }
+//                .onError { e ->
+//                    // 해당 오류가 어떤 오류인지 분류 -> 커스텀 예외에 걸린다면 해당 로직에 맞게 처리 가능
+//                    when(e){
+//                        is ServerNotFoundException -> Log.e(TAG, "checkAppState: 서버 찾지 못함",)
+//                        is InternalServerErrorException -> Log.e(TAG, "checkAppState: 서버 내부 오류")
+//                        else -> catchError(e)
+//                    }
+//                }
             Log.d(TAG, "checkAppState: delay...")
             delay(2000)
             _navigationEvent.postValue(SplashSideEffects.NavigateHomeFragment)

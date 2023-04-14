@@ -19,7 +19,6 @@ import com.d208.codespeed.ui.base.BaseFragment
 import dagger.hilt.android.AndroidEntryPoint
 
 private const val TAG = "코스_SplashFragment"
-@AndroidEntryPoint
 class SplashFragment : BaseFragment<FragmentSplashBinding, SplashViewModel>() {
 
     override val layoutResourceId: Int = R.layout.fragment_splash
