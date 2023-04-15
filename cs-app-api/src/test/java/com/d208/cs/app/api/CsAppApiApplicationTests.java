@@ -1,0 +1,13 @@
+package com.d208.cs.app.api;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.test.context.SpringBootTest;
+
+@SpringBootTest
+class CsAppApiApplicationTests {
+
+    @Test
+    void contextLoads() {
+    }
+
+}
