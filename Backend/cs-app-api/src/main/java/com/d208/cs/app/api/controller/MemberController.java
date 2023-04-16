@@ -1,6 +1,6 @@
 package com.d208.cs.app.api.controller;
 
-import com.d208.cs.common.member.Member;
+import com.d208.cs.common.entity.Member;
 import com.d208.cs.common.repository.MemberRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;

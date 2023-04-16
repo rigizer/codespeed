@@ -1,4 +1,4 @@
-package com.d208.cs.common.member;
+package com.d208.cs.common.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
