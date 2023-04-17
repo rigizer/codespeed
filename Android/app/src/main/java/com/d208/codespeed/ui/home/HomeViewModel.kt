@@ -5,6 +5,7 @@ import androidx.lifecycle.MutableLiveData
 import com.d208.codespeed.common.SingleLiveEvent
 import com.d208.codespeed.ui.base.BaseViewModel
 import com.d208.codespeed.ui.base.UiState
+import com.d208.codespeed.ui.splash.SplashSideEffects
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -50,8 +51,13 @@ class HomeViewModel : BaseViewModel(), HomeEventHandler {
         }
     }
 
+
     // 리사이클러뷰의 아이템 뷰를 클릭했을 때 이벤트
     override fun listClickEvent(content: String) {
         _homeSideEffect.postValue(HomeSideEffects.ShowToast(content))
+    }
+
+    override fun navigateInterviewFragment() {
+        _homeSideEffect.postValue(HomeSideEffects.NavigateInterViewFragment)
     }
 }
