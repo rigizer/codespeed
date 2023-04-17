@@ -22,6 +22,9 @@ class HomeViewModel : BaseViewModel(), HomeEventHandler {
     private val _homeSideEffect = SingleLiveEvent<HomeSideEffects>()
     val homeSideEffects: LiveData<HomeSideEffects> get() = _homeSideEffect
 
+//    private val _userInfo = MutableLiveData<UiState<>>(UiState.Loading)
+//    val userInfo: LiveData<UiState<>>
+
     fun getList() {
         // 예시 코드, 해당 블럭에서 서버 통신 진행
         baseViewModelScope.launch {
@@ -33,9 +36,12 @@ class HomeViewModel : BaseViewModel(), HomeEventHandler {
             _homeList.postValue(
                 UiState.Success(
                     listOf(
-                        HomeUiModel(1, "text1"),
-                        HomeUiModel(2, "text2"),
-                        HomeUiModel(3, "text3")
+                        HomeUiModel("네트워크", "네트워크에 대한 질문입니다."),
+                        HomeUiModel("운영체제", "Lorem Ipsum is simply dummy text of the ..."),
+                        HomeUiModel("데이터베이스", "Lorem Ipsum is simply dummy text of the ..."),
+                        HomeUiModel("자료구조", "Lorem Ipsum is simply dummy text of the ..."),
+                        HomeUiModel("프로그래밍언어", "Lorem Ipsum is simply dummy text of the ..."),
+                        HomeUiModel("디자인패턴", "Lorem Ipsum is simply dummy text of the ..."),
                     )
                 )
             )

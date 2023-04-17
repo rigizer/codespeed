@@ -35,7 +35,7 @@ class HomeAdapter(private val viewModel : HomeViewModel) : ListAdapter<HomeUiMod
     // DiffUtil은 더 좋은 방법있으면 알려주세오
     object HomeDiffUtil : DiffUtil.ItemCallback<HomeUiModel>() {
         override fun areItemsTheSame(oldItem: HomeUiModel, newItem: HomeUiModel): Boolean {
-            return oldItem.index == newItem.index
+            return oldItem.title == newItem.title
         }
 
         override fun areContentsTheSame(oldItem: HomeUiModel, newItem: HomeUiModel): Boolean {
