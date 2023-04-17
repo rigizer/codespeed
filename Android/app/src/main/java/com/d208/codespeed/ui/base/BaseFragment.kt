@@ -10,6 +10,7 @@ import android.view.ViewGroup
 import android.view.inputmethod.InputMethodManager
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.widget.Toolbar
 import androidx.databinding.DataBindingUtil
 import androidx.databinding.ViewDataBinding
 import androidx.fragment.app.Fragment
@@ -143,6 +144,29 @@ abstract class BaseFragment<T : ViewDataBinding, R : BaseViewModel> : Fragment()
         _binding = null
     }
 
+    // 백버튼 있는 공통 툴바
+    // isBlack true인 경우 백버튼 검정색, false인 경우 백버튼 흰색
+    fun Toolbar.initToolbar(
+        toolbarTitle: String,
+        isBlack: Boolean,
+        isBackAvailable: Boolean?,
+        backAction: (() -> Unit)?,
+    ) {
+        this.title = toolbarTitle
+        if (isBackAvailable == true) {
+            if (isBlack) {
+                this.setNavigationIcon(com.d208.codespeed.R.drawable.ic_back_black)
+            } else {
+                this.setNavigationIcon(com.d208.codespeed.R.drawable.ic_back_white)
+            }
+        }
+        this.setNavigationOnClickListener {
+            if (backAction != null) {
+                backAction()
+            }
+        }
+    }
+
     // 로딩 다이얼로그, 즉 로딩창을 띄워줌.
     // 네트워크가 시작될 때 사용자가 무작정 기다리게 하지 않기 위해 작성.
     private fun showLoadingDialog() {
@@ -177,6 +201,12 @@ abstract class BaseFragment<T : ViewDataBinding, R : BaseViewModel> : Fragment()
         if (currentDestination == this.javaClass.name) {
             controller.navigate(directions)
         }
+    }
+
+    // 뒤로가기
+    fun popBackStack() {
+        val controller = findNavController()
+        controller.popBackStack()
     }
 
     protected fun hideKeyboard() {
