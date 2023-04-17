@@ -2,15 +2,121 @@
     <!-- Base application theme. -->
     <style name="Theme.CodeSpeed" parent="Theme.MaterialComponents.DayNight.NoActionBar">
         <!-- Primary brand color. -->
-        <item name="colorPrimary">@color/purple_500</item>
-        <item name="colorPrimaryVariant">@color/purple_700</item>
+        <item name="colorPrimary">@color/emerald_400</item>
+        <item name="colorPrimaryVariant">@color/emerald_400</item>
         <item name="colorOnPrimary">@color/white</item>
         <!-- Secondary brand color. -->
-        <item name="colorSecondary">@color/teal_200</item>
-        <item name="colorSecondaryVariant">@color/teal_700</item>
-        <item name="colorOnSecondary">@color/black</item>
+        <item name="colorSecondary">@color/emerald_400</item>
+        <item name="colorSecondaryVariant">@color/emerald_400</item>
+        <item name="colorOnSecondary">@color/white</item>
         <!-- Status bar color. -->
-        <item name="android:statusBarColor">?attr/colorPrimaryVariant</item>
+        <item name="android:statusBarColor">@color/status_bar</item>
         <!-- Customize your theme here. -->
+    </style>
+
+    <!-- AppCompat Button Style -->
+    <style name="ButtonStyle" parent="Widget.AppCompat.Button">
+        <item name="android:fontFamily">@font/noto_sans_kr_bold</item>
+    </style>
+
+    <style name="ButtonStyle.LargeStyle" parent="ButtonStyle">
+        <item name="android:textSize">14sp</item>
+    </style>
+
+    <style name="ButtonStyle.SmallStyle" parent="ButtonStyle">
+        <item name="android:textSize">12sp</item>
+    </style>
+
+    <style name="ButtonStyle.LargeStyle.Emerald4008Style" parent="ButtonStyle.LargeStyle">
+        <item name="android:background">@drawable/bg_rectangle_radius8_emerald400</item>
+        <item name="android:textColor">@color/grey_100</item>
+    </style>
+
+    <style name="ButtonStyle.SmallStyle.Emerald4008Style" parent="ButtonStyle">
+        <item name="android:background">@drawable/bg_rectangle_radius8_emerald400</item>
+        <item name="android:textColor">@color/grey_100</item>
+    </style>
+
+    <!-- EditText -->
+    <style name="TextInputLayoutRadius8Emerald200Stroke1Style" parent="Widget.MaterialComponents.TextInputLayout.OutlinedBox">
+        <item name="boxStrokeColor">@color/bg_rectangle_radius8_emerald200_stroke1</item>
+        <item name="boxStrokeWidth">1dp</item>
+        <item name="boxCornerRadiusBottomEnd">8dp</item>
+        <item name="boxCornerRadiusBottomStart">8dp</item>
+        <item name="boxCornerRadiusTopEnd">8dp</item>
+        <item name="boxCornerRadiusTopStart">8dp</item>
+        <item name="hintEnabled">false</item>
+    </style>
+
+    <style name="TextInputEditTextStyle" parent="ThemeOverlay.Material3.TextInputEditText">
+        <item name="android:textColorHint">@color/grey_300</item>
+        <item name="android:fontFamily">@font/noto_sans_kr_light</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@color/black</item>
+    </style>
+
+    <!-- TextView -->
+    <style name="TextViewBlack" parent="Widget.AppCompat.TextView">
+        <item name="android:fontFamily">@font/noto_sans_kr_black</item>
+    </style>
+
+    <style name="TextViewBold" parent="Widget.AppCompat.TextView">
+        <item name="android:fontFamily">@font/noto_sans_kr_bold</item>
+    </style>
+
+    <style name="TextViewLight" parent="Widget.AppCompat.TextView">
+        <item name="android:fontFamily">@font/noto_sans_kr_light</item>
+    </style>
+
+    <style name="TextViewBlack.Size48" parent="TextViewBlack">
+        <item name="android:textSize">48sp</item>
+    </style>
+
+    <style name="TextViewBold.Size24" parent="TextViewBold">
+        <item name="android:textSize">24sp</item>
+    </style>
+
+    <style name="TextViewBold.Size20" parent="TextViewBold">
+        <item name="android:textSize">20sp</item>
+    </style>
+
+    <style name="TextViewBold.Size16" parent="TextViewBold">
+        <item name="android:textSize">16sp</item>
+    </style>
+
+    <style name="TextViewBold.Size14" parent="TextViewBold">
+        <item name="android:textSize">14sp</item>
+    </style>
+
+    <style name="TextViewBold.Size12" parent="TextViewBold">
+        <item name="android:textSize">12sp</item>
+    </style>
+
+    <style name="TextViewBold.Size10" parent="TextViewBold">
+        <item name="android:textSize">10sp</item>
+    </style>
+
+    <style name="TextViewLight.Size20" parent="TextViewLight">
+        <item name="android:textSize">20sp</item>
+    </style>
+
+    <style name="TextViewLight.Size18" parent="TextViewLight">
+        <item name="android:textSize">18sp</item>
+    </style>
+
+    <style name="TextViewLight.Size16" parent="TextViewLight">
+        <item name="android:textSize">16sp</item>
+    </style>
+
+    <style name="TextViewLight.Size14" parent="TextViewLight">
+        <item name="android:textSize">14sp</item>
+    </style>
+
+    <style name="TextViewLight.Size12" parent="TextViewLight">
+        <item name="android:textSize">12sp</item>
+    </style>
+
+    <style name="TextViewLight.Size10" parent="TextViewLight">
+        <item name="android:textSize">10sp</item>
     </style>
 </resources>
