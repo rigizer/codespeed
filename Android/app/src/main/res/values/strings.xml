@@ -1,3 +1,7 @@
 <resources>
     <string name="app_name">CodeSpeed</string>
+    <!-- TODO: Remove or change this placeholder text -->
+    <string name="hello_blank_fragment">Hello blank fragment</string>
+    <string name="title_interview_start">모의 면접을 통해\n실전 연습을 해보세요</string>
+    <string name="content_interview_start_button">시작하기</string>
 </resources>
