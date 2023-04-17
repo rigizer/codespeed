@@ -78,6 +78,12 @@ dependencies {
     implementation libs.glide
     kapt libs.glide.compiler
 
+    // lottie
+    implementation libs.lottie
+
+    // Camera X
+    implementation libs.bundles.camerax
+
     // junit
     testImplementation libs.junit
     androidTestImplementation libs.android.test.junit

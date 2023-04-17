@@ -23,6 +23,22 @@
         android:id="@+id/homeFragment"
         android:name="com.d208.codespeed.ui.home.HomeFragment"
         android:label="HomeFragment"
-        tools:layout="@layout/fragment_home"/>
+        tools:layout="@layout/fragment_home">
+        <action
+            android:id="@+id/action_homeFragment_to_interviewStartFragment"
+            app:destination="@id/interviewStartFragment" />
+    </fragment>
+    <fragment
+        android:id="@+id/interviewStartFragment"
+        android:name="com.d208.codespeed.ui.interview.InterviewStartFragment"
+        android:label="InterviewStartFragment" >
+        <action
+            android:id="@+id/action_interviewStartFragment_to_interviewFragment"
+            app:destination="@id/interviewFragment" />
+    </fragment>
+    <fragment
+        android:id="@+id/interviewFragment"
+        android:name="com.d208.codespeed.ui.interview.InterviewFragment"
+        android:label="InterviewFragment" />
 
 </navigation>
