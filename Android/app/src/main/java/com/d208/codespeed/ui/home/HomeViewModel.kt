@@ -57,7 +57,9 @@ class HomeViewModel : BaseViewModel(), HomeEventHandler {
         _homeSideEffect.postValue(HomeSideEffects.ShowToast(content))
     }
 
-    override fun navigateInterviewFragment() {
-        _homeSideEffect.postValue(HomeSideEffects.NavigateInterViewFragment)
+    override fun navigateFragment(destination: String) {
+        when(destination){
+            "interview" ->  _homeSideEffect.postValue(HomeSideEffects.NavigateInterViewFragment)
+        }
     }
 }

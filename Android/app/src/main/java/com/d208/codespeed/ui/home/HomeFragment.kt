@@ -1,9 +1,12 @@
 package com.d208.codespeed.ui.home
 
+import android.content.Context
 import android.util.Log
+import androidx.activity.OnBackPressedCallback
 import androidx.fragment.app.viewModels
 import com.d208.codespeed.R
 import com.d208.codespeed.databinding.FragmentHomeBinding
+import com.d208.codespeed.ui.activities.MainActivity
 import com.d208.codespeed.ui.base.BaseFragment
 import com.d208.codespeed.ui.splash.SplashFragmentDirections
 import com.d208.codespeed.ui.splash.SplashSideEffects
@@ -16,6 +19,25 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>(){
 
     override val viewModel: HomeViewModel by viewModels()
     private lateinit var homeAdapter : HomeAdapter
+
+    private lateinit var callback: OnBackPressedCallback
+    private lateinit var mainActivity: MainActivity
+
+    override fun onAttach(context: Context) {
+        super.onAttach(context)
+        mainActivity = context as MainActivity
+        callback = object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                mainActivity.finish()
+            }
+        }
+        mainActivity.onBackPressedDispatcher.addCallback(this, callback)
+    }
+
+    override fun onDetach() {
+        super.onDetach()
+        callback.remove()
+    }
 
     override fun initStartView() {
         with(binding){
