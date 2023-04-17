@@ -16,6 +16,7 @@ import androidx.fragment.app.viewModels
 import com.d208.codespeed.R
 import com.d208.codespeed.databinding.FragmentSplashBinding
 import com.d208.codespeed.ui.base.BaseFragment
+import com.d208.codespeed.ui.login.LoginFragmentDirections
 import dagger.hilt.android.AndroidEntryPoint
 
 private const val TAG = "코스_SplashFragment"
@@ -97,8 +98,8 @@ class SplashFragment : BaseFragment<FragmentSplashBinding, SplashViewModel>() {
         viewModel.navigationEvent.observe(viewLifecycleOwner) {
             when(it){
                 // 각 이벤트에 맞게 처리
-                is SplashSideEffects.StartLoginActivity -> {
-
+                is SplashSideEffects.StartLoginFragment -> {
+                    navigate(SplashFragmentDirections.actionSplashFragmentToLoginFragment())
                 }
                 is SplashSideEffects.NavigateHomeFragment -> {
                     Log.d("TAG", "initDataBinding: navigate home")

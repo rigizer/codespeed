@@ -50,7 +50,7 @@
 
     <style name="TextInputEditTextStyle" parent="ThemeOverlay.Material3.TextInputEditText">
         <item name="android:textColorHint">@color/grey_300</item>
-        <item name="android:fontFamily">@font/noto_sans_kr_light</item>
+        <item name="android:fontFamily">@font/noto_sans_kr_regular</item>
         <item name="android:textSize">14sp</item>
         <item name="android:textColor">@color/black</item>
     </style>
@@ -64,8 +64,8 @@
         <item name="android:fontFamily">@font/noto_sans_kr_bold</item>
     </style>
 
-    <style name="TextViewLight" parent="Widget.AppCompat.TextView">
-        <item name="android:fontFamily">@font/noto_sans_kr_light</item>
+    <style name="TextViewRegular" parent="Widget.AppCompat.TextView">
+        <item name="android:fontFamily">@font/noto_sans_kr_regular</item>
     </style>
 
     <style name="TextViewBlack.Size48" parent="TextViewBlack">
@@ -96,27 +96,27 @@
         <item name="android:textSize">10sp</item>
     </style>
 
-    <style name="TextViewLight.Size20" parent="TextViewLight">
+    <style name="TextViewRegular.Size20" parent="TextViewRegular">
         <item name="android:textSize">20sp</item>
     </style>
 
-    <style name="TextViewLight.Size18" parent="TextViewLight">
+    <style name="TextViewRegular.Size18" parent="TextViewRegular">
         <item name="android:textSize">18sp</item>
     </style>
 
-    <style name="TextViewLight.Size16" parent="TextViewLight">
+    <style name="TextViewRegular.Size16" parent="TextViewRegular">
         <item name="android:textSize">16sp</item>
     </style>
 
-    <style name="TextViewLight.Size14" parent="TextViewLight">
+    <style name="TextViewRegular.Size14" parent="TextViewRegular">
         <item name="android:textSize">14sp</item>
     </style>
 
-    <style name="TextViewLight.Size12" parent="TextViewLight">
+    <style name="TextViewRegular.Size12" parent="TextViewRegular">
         <item name="android:textSize">12sp</item>
     </style>
 
-    <style name="TextViewLight.Size10" parent="TextViewLight">
+    <style name="TextViewRegular.Size10" parent="TextViewRegular">
         <item name="android:textSize">10sp</item>
     </style>
 </resources>
