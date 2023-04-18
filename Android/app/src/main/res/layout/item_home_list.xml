@@ -3,6 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <data>
+
         <variable
             name="home"
             type="com.d208.codespeed.ui.home.HomeUiModel" />
@@ -14,28 +15,38 @@
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
-        android:paddingVertical="28dp"
-        app:onSingleClick="@{() -> onClickListener.listClickEvent(home.content)}"
-        android:layout_height="wrap_content">
+        android:layout_height="wrap_content"
+        android:paddingVertical="2dp"
+        app:onSingleClick="@{() -> onClickListener.listClickEvent(home.content)}">
 
         <TextView
-            android:id="@+id/tv_index"
-            android:layout_width="wrap_content"
+            android:id="@+id/tv_title"
+            style="@style/TextViewBold.Size12"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:text="@{String.valueOf(home.index)}"
+            android:paddingHorizontal="2dp"
+            android:gravity="center"
+            android:text="@{String.valueOf(home.title)}"
+            android:textColor="@color/emerald_500"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toStartOf="@id/tv_content"
+            app:layout_constraintHorizontal_weight="1"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
         <TextView
             android:id="@+id/tv_content"
-            android:layout_width="wrap_content"
+            style="@style/TextViewRegular.Size12"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:paddingHorizontal="2dp"
             android:text="@{home.content}"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toEndOf="@id/tv_index"
+            app:layout_constraintHorizontal_weight="3"
+            app:layout_constraintStart_toEndOf="@id/tv_title"
             app:layout_constraintTop_toTopOf="parent" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
