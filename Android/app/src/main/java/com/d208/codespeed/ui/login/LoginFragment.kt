@@ -1,10 +1,17 @@
 package com.d208.codespeed.ui.login
 
+import android.app.Activity
 import android.util.Log
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.viewModels
 import com.d208.codespeed.R
 import com.d208.codespeed.databinding.FragmentLoginBinding
 import com.d208.codespeed.ui.base.BaseFragment
+import com.google.android.gms.auth.api.signin.GoogleSignIn
+import com.google.android.gms.auth.api.signin.GoogleSignInAccount
+import com.google.android.gms.auth.api.signin.GoogleSignInOptions
+import com.google.android.gms.common.api.ApiException
+import com.google.android.gms.tasks.Task
 import com.kakao.sdk.auth.model.OAuthToken
 import com.kakao.sdk.common.model.ClientError
 import com.kakao.sdk.common.model.ClientErrorCause
@@ -31,6 +38,7 @@ class LoginFragment: BaseFragment<FragmentLoginBinding, LoginViewModel>() {
                     kakaoLogin()
                 }
                 is LoginSideEffects.SignInGoogle -> {
+                    googleLogin()
                 }
             }
         }
@@ -61,6 +69,33 @@ class LoginFragment: BaseFragment<FragmentLoginBinding, LoginViewModel>() {
             }
         } else{
             UserApiClient.instance.loginWithKakaoAccount(requireContext(), callback = callback)
+        }
+    }
+
+    private fun googleLogin(){
+        val gso = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
+            .requestEmail()
+            .build()
+
+        val client = GoogleSignIn.getClient(requireActivity(), gso)
+        val signInIntent = client.signInIntent
+        launcher.launch(signInIntent)
+    }
+
+    private val launcher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ){
+        if (it.resultCode == Activity.RESULT_OK){
+            val task = GoogleSignIn.getSignedInAccountFromIntent(it.data)
+            handleSignInResult(task)
+        }
+    }
+
+    private fun handleSignInResult(task: Task<GoogleSignInAccount>){
+        try {
+            val authCode = task.result.serverAuthCode
+        }catch (e: ApiException){
+            Log.e(TAG, "구글 로그인 실패 ${e.message}")
         }
     }
 }
