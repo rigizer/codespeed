@@ -1,5 +1,6 @@
 package com.d208.cs.common.entity.question;
 
+import com.d208.cs.common.entity.base.BaseEntity;
 import com.d208.cs.common.entity.member.Member;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
@@ -12,7 +13,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @NoArgsConstructor
-public class QuestionLike {
+public class QuestionLike extends BaseEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
@@ -26,7 +27,4 @@ public class QuestionLike {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "QUESTION_ID")
     private Question question;
-
-    @NotNull
-    private Long regDt;
 }

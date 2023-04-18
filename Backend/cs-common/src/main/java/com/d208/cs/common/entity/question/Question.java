@@ -1,5 +1,6 @@
 package com.d208.cs.common.entity.question;
 
+import com.d208.cs.common.entity.base.BaseEntity;
 import com.d208.cs.common.entity.category.Category;
 import com.d208.cs.common.entity.member.Member;
 import jakarta.persistence.*;
@@ -13,7 +14,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @NoArgsConstructor
-public class Question {
+public class Question extends BaseEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
@@ -31,12 +32,6 @@ public class Question {
     @NotNull
     @Column(length = 200)
     String title;
-
-    @NotNull
-    private Long regDt;
-
-    @NotNull
-    private Long uptDt;
 
     @NotNull
     private boolean isDeleted;

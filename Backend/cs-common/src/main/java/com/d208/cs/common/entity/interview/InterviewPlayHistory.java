@@ -1,5 +1,6 @@
 package com.d208.cs.common.entity.interview;
 
+import com.d208.cs.common.entity.base.BaseEntity;
 import com.d208.cs.common.entity.member.Member;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
@@ -12,7 +13,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @NoArgsConstructor
-public class InterviewPlayHistory {
+public class InterviewPlayHistory extends BaseEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
@@ -21,7 +22,4 @@ public class InterviewPlayHistory {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "MEMBER_ID")
     private Member member;
-
-    @NotNull
-    private Long regDt;
 }

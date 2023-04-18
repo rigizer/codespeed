@@ -1,5 +1,6 @@
 package com.d208.cs.common.entity.member;
 
+import com.d208.cs.common.entity.base.BaseEntity;
 import com.d208.cs.common.type.Provider;
 import com.d208.cs.common.type.Role;
 import jakarta.persistence.*;
@@ -13,7 +14,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @NoArgsConstructor
-public class Member {
+public class Member extends BaseEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
@@ -49,9 +50,16 @@ public class Member {
     @NotNull
     private boolean isLeave;
 
-    @NotNull
-    private Long regDt;
-
-    @NotNull
-    private Long uptDt;
+//    public Member(int id, String email, Provider provider, Role role, String name, String nickname, String fcmToken, int level, int exp, boolean isLeave) {
+//        this.id = id;
+//        this.email = email;
+//        this.provider = provider;
+//        this.role = role;
+//        this.name = name;
+//        this.nickname = nickname;
+//        this.fcmToken = fcmToken;
+//        this.level = level;
+//        this.exp = exp;
+//        this.isLeave = isLeave;
+//    }
 }
