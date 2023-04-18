@@ -4,6 +4,7 @@ import com.d208.cs.common.entity.member.Member;
 import com.d208.cs.common.repository.member.MemberRepository;
 import com.d208.cs.common.type.Provider;
 import com.d208.cs.common.type.Role;
+import com.d208.cs.common.util.TimeUtils;
 import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -11,7 +12,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 
+import java.text.SimpleDateFormat;
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.util.Date;
 import java.util.Optional;
+import java.util.TimeZone;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -24,7 +30,7 @@ public class MemberRepositoryTest {
     private MemberRepository memberRepository;
 
     @Test
-    public void memberTest() {
+    public void test() {
         Member member = new Member();
         member.setEmail("ssafy8th.gumi@gmail.com");
         member.setProvider(Provider.GOOGLE);
@@ -41,6 +47,15 @@ public class MemberRepositoryTest {
         Optional<Member> findMember = memberRepository.findById(1);
         logger.debug("test: {}", findMember.get().getEmail());
         System.out.println(findMember.get().getEmail());
+
+//        Long time = findMember.get().getCreatedAt();
+//        System.out.println(time);
+//
+//        LocalDateTime localDateTime = TimeUtils.toLocalDateTime(time);
+//        System.out.println(localDateTime);
+//
+//        Long convTime = TimeUtils.toUnixTime(localDateTime);
+//        System.out.println(convTime);
 
         assertEquals(findMember.get().getEmail(), "ssafy8th.gumi@gmail.com");
     }

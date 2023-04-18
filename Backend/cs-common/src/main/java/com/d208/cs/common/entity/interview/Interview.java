@@ -1,5 +1,6 @@
 package com.d208.cs.common.entity.interview;
 
+import com.d208.cs.common.entity.base.BaseEntity;
 import com.d208.cs.common.entity.category.Category;
 import com.d208.cs.common.entity.member.Member;
 import jakarta.persistence.*;
@@ -13,7 +14,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @NoArgsConstructor
-public class Interview {
+public class Interview extends BaseEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
@@ -35,10 +36,4 @@ public class Interview {
     @NotNull
     @Column(length = 200)
     private String content;
-
-    @NotNull
-    private Long regDt;
-
-    @NotNull
-    private Long uptDt;
 }
