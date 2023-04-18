@@ -18,7 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class HomeController {
     @GetMapping("/best-question")
     @Operation(description = "베스트 질문")
-    public ResponseEntity bestQuestion()  {
+    public ResponseEntity bestQuestion() {
 
         log.debug("best-question");
         return new ResponseEntity<>("best-question", HttpStatus.OK);

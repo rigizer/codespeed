@@ -53,6 +53,7 @@ project(':cs-common') {
 
     dependencies {
         implementation group: 'org.springframework.data', name: 'spring-data-jpa', version: '3.0.0'
+        implementation 'org.springframework.boot:spring-boot-starter-validation'
         implementation 'org.springframework.boot:spring-boot-starter-web'
         testImplementation 'org.springframework.boot:spring-boot-starter-test'
         testImplementation 'com.h2database:h2'
@@ -68,6 +69,7 @@ project(':cs-app-api') {
         implementation project(':cs-common') // 컴파일 시 cs-common project 로딩
         implementation 'org.springframework.boot:spring-boot-starter-web'
         implementation group: 'org.springframework.data', name: 'spring-data-jpa', version: '3.0.0'
+        implementation 'org.springframework.boot:spring-boot-starter-validation'
         implementation group: 'org.mariadb.jdbc', name: 'mariadb-java-client', version: '3.0.8'
 
         // swagger-openapi
@@ -82,6 +84,7 @@ project(':cs-app-batch') {
     dependencies {
         implementation project(':cs-common') // 컴파일 시 cs-common project 로딩
         implementation group: 'org.springframework.data', name: 'spring-data-jpa', version: '3.0.0'
+        implementation 'org.springframework.boot:spring-boot-starter-validation'
         implementation group: 'org.mariadb.jdbc', name: 'mariadb-java-client', version: '3.0.8'
     }
 }
