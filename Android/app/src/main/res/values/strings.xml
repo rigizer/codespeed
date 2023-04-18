@@ -1,3 +1,14 @@
 <resources>
     <string name="app_name">CodeSpeed</string>
+
+    <!-- Home -->
+    <string name="content_welcome">오늘도 열심히 CS 공부 해봐요:)</string>
+    <string name="title_technic_interview_post_on">기술 면접\n모아보기</string>
+    <string name="title_technic_interview_question">기술 면접\n예상 질문</string>
+    <string name="title_simulated_interview">모의 면접</string>
+    <string name="title_ox_quiz">OX 퀴즈</string>
+    <string name="title_best_question">Best 질문</string>
+
+    <!-- Navigation-->
+    <string name="navigation_interview">interview</string>
 </resources>
