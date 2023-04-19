@@ -1,5 +1,6 @@
 package com.d208.cs.common.util.network;
 
+import com.d208.cs.common.util.ResponseUtils;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
@@ -17,6 +18,10 @@ public class BaseResponse {
     private final String statusName;
     private final String message;
     private final Object data;
+
+    public static ResponseEntity<BaseResponse> toResponseEntity(HttpStatus httpStatus, Object o) {
+        toResponseEntity(httpStatus, o, ResponseUtils.SUCCESS);
+    }
 
     public static ResponseEntity<BaseResponse> toResponseEntity(HttpStatus httpStatus, Object o, String message) {
         ResponseEntity<BaseResponse> responseEntity = ResponseEntity
