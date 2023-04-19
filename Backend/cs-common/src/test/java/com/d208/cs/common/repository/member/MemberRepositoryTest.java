@@ -1,10 +1,8 @@
-package com.d208.cs.common.repository;
+package com.d208.cs.common.repository.member;
 
 import com.d208.cs.common.entity.member.Member;
-import com.d208.cs.common.repository.member.MemberRepository;
 import com.d208.cs.common.type.Provider;
 import com.d208.cs.common.type.Role;
-import com.d208.cs.common.util.TimeUtils;
 import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -12,19 +10,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 
-import java.text.SimpleDateFormat;
-import java.time.Instant;
-import java.time.LocalDateTime;
-import java.util.Date;
 import java.util.Optional;
-import java.util.TimeZone;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 @DataJpaTest
 @EnableJpaRepositories(basePackages = "com.d208.cs.common.repository")
 public class MemberRepositoryTest {
-    private final Logger logger = LoggerFactory.getLogger(MemberRepositoryTest.class);
+    private final Logger logger = LoggerFactory.getLogger(this.getClass());
 
     @Autowired
     private MemberRepository memberRepository;
@@ -42,21 +35,13 @@ public class MemberRepositoryTest {
         member.setExp(1);
         member.setLeave(false);
 
-        memberRepository.save(member);
+        member = memberRepository.save(member);
 
-        Optional<Member> findMember = memberRepository.findById(1);
-        logger.debug("test: {}", findMember.get().getEmail());
-        System.out.println(findMember.get().getEmail());
+        Member findMember = memberRepository.findById(member.getId()).orElseThrow(() -> {
+            throw new NullPointerException("Member을(를) 찾을 수 없습니다");
+        });
+        logger.debug("member: {}", findMember.getEmail());
 
-//        Long time = findMember.get().getCreatedAt();
-//        System.out.println(time);
-//
-//        LocalDateTime localDateTime = TimeUtils.toLocalDateTime(time);
-//        System.out.println(localDateTime);
-//
-//        Long convTime = TimeUtils.toUnixTime(localDateTime);
-//        System.out.println(convTime);
-
-        assertEquals(findMember.get().getEmail(), "ssafy8th.gumi@gmail.com");
+        assertEquals(findMember.getEmail(), "ssafy8th.gumi@gmail.com");
     }
 }
