@@ -7,8 +7,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
-import java.time.LocalDateTime;
-
 @Slf4j
 @Getter
 @Builder
@@ -20,7 +18,7 @@ public class BaseResponse {
     private final Object data;
 
     public static ResponseEntity<BaseResponse> toResponseEntity(HttpStatus httpStatus, Object o) {
-        toResponseEntity(httpStatus, o, ResponseUtils.SUCCESS);
+        return toResponseEntity(httpStatus, o, ResponseUtils.SUCCESS);
     }
 
     public static ResponseEntity<BaseResponse> toResponseEntity(HttpStatus httpStatus, Object o, String message) {
