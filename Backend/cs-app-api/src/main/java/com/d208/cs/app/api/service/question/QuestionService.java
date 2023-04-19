@@ -40,7 +40,7 @@ public class QuestionService implements BoardServiceWithFilter {
         try {
             if (StringUtils.isNullOrEmpty(categoryFilter)) {
                 // 특정한 카테고리 지정없이, 전체 카테고리를 대상으로 조회하는 경우
-                return questionRepository.findAllByQuestion(
+                return questionRepository.findAll(
                     BoardUtils.BOARD_DELETE_STATUS_FALSE
                     ,BoardUtils.pageRequestInit(
                         page
@@ -51,7 +51,7 @@ public class QuestionService implements BoardServiceWithFilter {
                 );
             } else {
                 // 특정 카테고리들에 대해 지정하여 조회하는 경우
-                return questionRepository.findAllByQuestionInFilter(
+                return questionRepository.findAllInFilter(
                     BoardUtils.BOARD_DELETE_STATUS_FALSE
                     ,filter
                     ,BoardUtils.pageRequestInit(
@@ -83,7 +83,7 @@ public class QuestionService implements BoardServiceWithFilter {
     @Override
     public <T> int insert(T board) {
         if (board instanceof QuestionRequestDTO == false) {
-            throw new TypeMismatchException("올바른 타입이(가) 아닙니다", Question.class);
+            throw new TypeMismatchException("올바른 타입이(가) 아닙니다", QuestionRequestDTO.class);
         }
 
         QuestionRequestDTO data = (QuestionRequestDTO) board;
@@ -96,6 +96,7 @@ public class QuestionService implements BoardServiceWithFilter {
             question.setCategory(category);
             question.setTitle(data.getTitle());
             question.setMember(null);
+            question.setDeleted(BoardUtils.BOARD_DELETE_STATUS_FALSE);
 
             question = questionRepository.save(question);
 

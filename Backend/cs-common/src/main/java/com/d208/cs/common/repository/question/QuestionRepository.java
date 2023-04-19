@@ -31,7 +31,7 @@ public interface QuestionRepository extends JpaRepository<Question, Integer> {
         GROUP BY q.id
     """
     ,nativeQuery = true)
-    Page<Question> findAllByQuestion(boolean isDeleted, Pageable pageable);
+    Page<Question> findAll(boolean isDeleted, Pageable pageable);
 
 
     @Query(value = """
@@ -56,5 +56,5 @@ public interface QuestionRepository extends JpaRepository<Question, Integer> {
         GROUP BY q.id
     """
     ,nativeQuery = true)
-    Page<Question> findAllByQuestionInFilter(boolean isDeleted, List<Integer> filter, Pageable pageable);
+    Page<Question> findAllInFilter(boolean isDeleted, List<Integer> filter, Pageable pageable);
 }
