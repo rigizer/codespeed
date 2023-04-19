@@ -1,5 +1,8 @@
 package com.d208.codespeed.ui.interview
 
+import android.graphics.Color
+import android.os.CountDownTimer
+import android.view.View
 import androidx.appcompat.widget.Toolbar
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.viewModels
@@ -7,7 +10,6 @@ import com.d208.codespeed.R
 import com.d208.codespeed.databinding.FragmentInterviewBinding
 import com.d208.codespeed.ui.base.BaseFragment
 import com.d208.codespeed.ui.interview.facedetect.CameraManager
-import java.util.concurrent.ExecutorService
 
 private const val TAG = "InterviewFragment_코드스피드"
 class InterviewFragment : BaseFragment<FragmentInterviewBinding, InterviewViewModel>() {
@@ -15,8 +17,8 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding, InterviewViewMo
     override val layoutResourceId: Int = R.layout.fragment_interview
     override val viewModel: InterviewViewModel by viewModels()
 
-    private lateinit var cameraExecutor: ExecutorService
     private lateinit var cameraManager: CameraManager
+    private lateinit var timer: CountDownTimer
 
     override fun initStartView() {
     }
@@ -27,6 +29,7 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding, InterviewViewMo
     override fun initAfterBinding() {
         initToolbar()
         initCamera()
+        startTimer()
     }
 
     private fun initToolbar() {
@@ -40,15 +43,36 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding, InterviewViewMo
     private fun initCamera() {
         cameraManager = CameraManager(
             requireContext(),
-            binding.viewFinder,
+            binding.previewInterview,
             this
         )
 
         cameraManager.startCamera()
     }
 
-    override fun onDestroy() {
-        super.onDestroy()
-        cameraExecutor.shutdown()
+    private fun startTimer() {
+        binding.apply {
+            timer = object : CountDownTimer(15000, 1000) {
+                override fun onTick(millisUntilFinished: Long) {
+                    val secondsUntilFinished = millisUntilFinished / 1000
+                    cpiInterviewCounter.progress = secondsUntilFinished.toInt()
+                    btnInterviewCounter.text = secondsUntilFinished.toString()
+
+                    if (secondsUntilFinished <= 10) {
+                        cpiInterviewCounter.setIndicatorColor(ContextCompat.getColor(requireContext(), R.color.sunset))
+                    }
+                }
+                override fun onFinish() {
+                    cameraManager.stopCamera()
+                    viewInterviewBlack.visibility = View.VISIBLE
+//                    previewInterview.visibility = View.GONE
+                }
+            }.start()
+        }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        timer.cancel()
     }
 }
