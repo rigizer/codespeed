@@ -52,7 +52,7 @@ public class QuestionController {
     @GetMapping("/{id}")
     @Operation(description = "질문 조회")
     @Parameters({
-        @Parameter(name = "id", description = "질문 id")
+        @Parameter(name = "id", description = "질문 ID")
     })
     public ResponseEntity<?> getDetail(@PathVariable(name = "id") int id) {
         Question question = questionService.getDetail(id);
