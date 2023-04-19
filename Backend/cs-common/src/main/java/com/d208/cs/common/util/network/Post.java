@@ -1,0 +1,96 @@
+package com.d208.cs.common.util.network;
+
+import lombok.extern.slf4j.Slf4j;
+import org.apache.http.HttpResponse;
+import org.apache.http.client.methods.HttpPost;
+import org.apache.http.entity.StringEntity;
+import org.apache.http.impl.client.CloseableHttpClient;
+import org.apache.http.impl.client.HttpClientBuilder;
+
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.nio.charset.Charset;
+import java.util.List;
+
+@Slf4j
+public class Post {
+    HttpPost httpPost;
+    CloseableHttpClient httpclient;
+    HttpResponse response;
+    String url;
+    Header header;
+    RequestBody requestBody;
+    Charset charset = Charset.forName("UTF-8");
+
+    public Post(String url) throws IOException {
+        this.url = url;
+        this.httpclient = HttpClientBuilder.create().build();
+        this.httpPost = new HttpPost(url);
+    }
+
+    public Post(String url, Header header, RequestBody requestBody) throws IOException {
+        this.url = url;
+        this.httpclient = HttpClientBuilder.create().build();
+        this.httpPost = new HttpPost(url);
+
+        setHeader(header);
+        setRequestBody(requestBody);
+    }
+
+    public String getUrl() {
+        return this.url;
+    }
+
+    public Post setHeader(Header header) {
+        this.header = header;
+        return this;
+    }
+
+    public Post setRequestBody(RequestBody requestBody) {
+        this.requestBody = requestBody;
+        return this;
+    }
+
+    public Post execute() throws IOException {
+        if (header == null) {
+            this.header = new Header();
+        }
+
+        if (requestBody == null) {
+            this.requestBody = new RequestBody();
+        }
+
+        List<String> keyList = header.getKeyList();
+        for (String key: keyList) {
+            httpPost.addHeader(key, header.getValue(key));
+        }
+
+        StringEntity requestEntity = new StringEntity(requestBody.getRequestBody().toString(), "utf-8");
+        httpPost.setEntity(requestEntity);
+
+        response = httpclient.execute(httpPost);
+        return this;
+    }
+
+    public int getResponseCode() throws IOException {
+        return response.getStatusLine().getStatusCode();
+    }
+
+    public String getResult() {
+        try(BufferedReader in = new BufferedReader(new InputStreamReader(response.getEntity().getContent(), charset))) {
+            String inputLine;
+            StringBuffer sb = new StringBuffer();
+
+            while ((inputLine = in.readLine()) != null) {
+                sb.append(inputLine);
+            }
+
+            return sb.toString();
+        } catch (Exception e) {
+            e.printStackTrace();
+            log.error(e.getMessage());
+            throw new RuntimeException();
+        }
+    }
+}
