@@ -32,14 +32,15 @@ public class QuestionController {
         @Parameter(name = "page", description = "페이지 번호 (0부터 시작)")
         ,@Parameter(name = "rowPerPage", description = "페이지 당 아이템 수")
         ,@Parameter(name = "orderBy", description = "정렬 방식 (0: 최신순, 1: 추천순)")
-        ,@Parameter(name = "categoryFilter", description = "카테고리 필터 (예: 0,1,4)")
+        ,@Parameter(name = "categoryFilter", description = "특정 카테고리 조회 (예: 1,2,4), 전체 카테고리 조회 (예: 0)")
     })
     public ResponseEntity<?> getList(
             @PathVariable(name = "page") int page
             ,@PathVariable(name = "rowPerPage") int rowPerPage
             ,@PathVariable(name = "orderBy") int orderBy
             ,@PathVariable(name = "categoryFilter", required = false) String categoryFilter) {
-        if (StringUtils.isNullOrEmpty(categoryFilter)) {
+        // 전체 조회
+        if (categoryFilter == "0") {
             categoryFilter = "";
         }
 

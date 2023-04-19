@@ -6,6 +6,7 @@ import com.d208.cs.common.entity.category.Category;
 import com.d208.cs.common.entity.question.Question;
 import com.d208.cs.common.repository.category.CategoryRepository;
 import com.d208.cs.common.repository.question.QuestionRepository;
+import com.d208.cs.common.util.StringUtils;
 import com.d208.cs.common.util.board.BoardUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -37,7 +38,8 @@ public class QuestionService implements BoardServiceWithFilter {
             .collect(Collectors.toList());
 
         try {
-            if (filter.size() == 0) {
+            if (StringUtils.isNullOrEmpty(categoryFilter)) {
+                // 특정한 카테고리 지정없이, 전체 카테고리를 대상으로 조회하는 경우
                 return questionRepository.findAllByQuestion(
                     BoardUtils.BOARD_DELETE_STATUS_FALSE
                     ,BoardUtils.pageRequestInit(
@@ -48,6 +50,7 @@ public class QuestionService implements BoardServiceWithFilter {
                     )
                 );
             } else {
+                // 특정 카테고리들에 대해 지정하여 조회하는 경우
                 return questionRepository.findAllByQuestionInFilter(
                     BoardUtils.BOARD_DELETE_STATUS_FALSE
                     ,filter
