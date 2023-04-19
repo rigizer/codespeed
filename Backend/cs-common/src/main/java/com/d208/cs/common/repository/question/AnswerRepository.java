@@ -11,12 +11,20 @@ import org.springframework.stereotype.Repository;
 public interface AnswerRepository extends JpaRepository<Answer, Integer> {
     @Query(
         value = """
-            
+            SELECT
+                *
+            FROM answer AS a
+            WHERE a.question_id = :questionId
+                AND a.is_deleted = :isDeleted
         """
         ,countQuery = """
-            
+            SELECT
+                COUNT(*)
+            FROM answer AS a
+            WHERE a.question_id = 1
+                AND a.is_deleted = false
         """
         ,nativeQuery = true
     )
-    Page<Answer> findAll(int categoryId, boolean isDeleted, Pageable pageable);
+    Page<Answer> findAll(int questionId, boolean isDeleted, Pageable pageable);
 }
