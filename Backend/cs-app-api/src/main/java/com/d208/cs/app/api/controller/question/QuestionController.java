@@ -1,7 +1,9 @@
 package com.d208.cs.app.api.controller.question;
 
 import com.d208.cs.app.api.service.question.QuestionService;
+import com.d208.cs.common.dto.request.question.QuestionRequestDTO;
 import com.d208.cs.common.entity.question.Question;
+import com.d208.cs.common.util.StringUtils;
 import com.d208.cs.common.util.network.BaseResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -14,10 +16,6 @@ import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.Arrays;
-import java.util.List;
-import java.util.stream.Collectors;
 
 @Slf4j
 @RestController
@@ -36,20 +34,16 @@ public class QuestionController {
         ,@Parameter(name = "orderBy", description = "정렬 방식 (0: 최신순, 1: 추천순)")
         ,@Parameter(name = "categoryFilter", description = "카테고리 필터 (예: 0,1,4)")
     })
-    public ResponseEntity<?> questionList(
+    public ResponseEntity<?> getList(
             @PathVariable(name = "page") int page
             ,@PathVariable(name = "rowPerPage") int rowPerPage
             ,@PathVariable(name = "orderBy") int orderBy
             ,@PathVariable(name = "categoryFilter", required = false) String categoryFilter) {
-        List<Integer> filter = Arrays.asList(
-                    categoryFilter
-                    .replace(" ", "")
-                    .split(",")
-                ).stream()
-                .map(i -> Integer.parseInt(i))
-                .collect(Collectors.toList());
+        if (StringUtils.isNullOrEmpty(categoryFilter)) {
+            categoryFilter = "";
+        }
 
-        Page<Question> questions = questionService.questionList(page, rowPerPage, orderBy, categoryFilter);
+        Page<Question> questions = questionService.getList(page, rowPerPage, orderBy, categoryFilter);
 
         return BaseResponse.toResponseEntity(HttpStatus.OK, questions);
     }
@@ -59,26 +53,26 @@ public class QuestionController {
     @Parameters({
         @Parameter(name = "id", description = "질문 id")
     })
-    public ResponseEntity<?> questionDetail(@PathVariable(name = "id") int id) {
-        Question question = questionService.questionDetail(id);
+    public ResponseEntity<?> getDetail(@PathVariable(name = "id") int id) {
+        Question question = questionService.getDetail(id);
 
         return BaseResponse.toResponseEntity(HttpStatus.OK, question);
     }
 
     @PostMapping()
     @Operation(description = "질문 등록")
-    public ResponseEntity<?> insertQuestion(@RequestBody Question question) {
-        question = questionService.insertQuestion(question);
+    public ResponseEntity<?> insert(@RequestBody QuestionRequestDTO question) {
+        int id = questionService.insert(question);
 
-        return BaseResponse.toResponseEntity(HttpStatus.OK, question.getId());
+        return BaseResponse.toResponseEntity(HttpStatus.OK, id);
     }
 
     @PatchMapping()
     @Operation(description = "질문 수정")
-    public ResponseEntity<?> updateQuestion(@RequestBody Question question) {
-        question = questionService.updateQuestion(question);
+    public ResponseEntity<?> update(@RequestBody QuestionRequestDTO question) {
+        int id = questionService.update(question);
 
-        return BaseResponse.toResponseEntity(HttpStatus.OK, question.getId());
+        return BaseResponse.toResponseEntity(HttpStatus.OK, id);
     }
 
     @DeleteMapping()
@@ -86,8 +80,8 @@ public class QuestionController {
     @Parameters({
         @Parameter(name = "id", description = "질문 id")
     })
-    public ResponseEntity<?> deleteQuestion(@PathVariable(name = "id") int id) {
-        questionService.deleteQuestion(id);
+    public ResponseEntity<?> delete(@PathVariable(name = "id") int id) {
+        questionService.delete(id);
 
         return BaseResponse.toResponseEntity(HttpStatus.OK, id);
     }
