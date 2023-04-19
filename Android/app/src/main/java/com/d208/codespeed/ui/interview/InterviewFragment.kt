@@ -65,7 +65,7 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding, InterviewViewMo
                 override fun onFinish() {
                     cameraManager.stopCamera()
                     viewInterviewBlack.visibility = View.VISIBLE
-//                    previewInterview.visibility = View.GONE
+                    toastMessage("답변 시간이 종료되었습니다.\n계속해서 다음 문제를 진행해주세요.")
                 }
             }.start()
         }

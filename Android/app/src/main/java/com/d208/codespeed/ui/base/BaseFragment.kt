@@ -125,7 +125,7 @@ abstract class BaseFragment<T : ViewDataBinding, R : BaseViewModel> : Fragment()
         viewModel.errorEvent.observe(viewLifecycleOwner) { e ->
             sendException(e)
             dismissLoadingDialog()
-            showToastMessage(e)
+            errorToastMessage(e)
         }
 
         viewModel.loadingEvent.observe(viewLifecycleOwner) {
@@ -179,17 +179,16 @@ abstract class BaseFragment<T : ViewDataBinding, R : BaseViewModel> : Fragment()
     }
 
     // Toast Message 관련 함수
-    protected fun showToastMessage(e: Throwable?) {
+    fun errorToastMessage(e: Throwable?) {
         toast?.cancel()
         toast =
-            Toast.makeText(activity, e?.cause?.message ?: "알 수 없는 에러가 발생했습니다.", Toast.LENGTH_SHORT)
-                ?.apply { show() }
+            CustomToast.makeText(requireContext(), e?.cause?.message ?: "알 수 없는 에러가 발생했습니다.")?.apply { show() }
     }
 
     // Toast Message 관련 함수
-    protected fun toastMessage(message: String) {
+    fun toastMessage(message: String) {
         toast?.cancel()
-        toast = Toast.makeText(activity, message, Toast.LENGTH_SHORT)?.apply { show() }
+        toast = CustomToast.makeText(requireContext(), message)?.apply { show() }
     }
 
     // navigation 중복체크 관리 <- checkNavigation 대신 사용할것
