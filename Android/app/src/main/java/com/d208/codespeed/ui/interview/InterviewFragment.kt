@@ -1,17 +1,13 @@
 package com.d208.codespeed.ui.interview
 
-import android.util.Log
 import androidx.appcompat.widget.Toolbar
-import androidx.camera.core.CameraSelector
-import androidx.camera.core.Preview
-import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.viewModels
 import com.d208.codespeed.R
 import com.d208.codespeed.databinding.FragmentInterviewBinding
 import com.d208.codespeed.ui.base.BaseFragment
+import com.d208.codespeed.ui.interview.facedetect.CameraManager
 import java.util.concurrent.ExecutorService
-import java.util.concurrent.Executors
 
 private const val TAG = "InterviewFragment_코드스피드"
 class InterviewFragment : BaseFragment<FragmentInterviewBinding, InterviewViewModel>() {
@@ -20,6 +16,7 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding, InterviewViewMo
     override val viewModel: InterviewViewModel by viewModels()
 
     private lateinit var cameraExecutor: ExecutorService
+    private lateinit var cameraManager: CameraManager
 
     override fun initStartView() {
     }
@@ -41,37 +38,13 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding, InterviewViewMo
     }
 
     private fun initCamera() {
-        val cameraProviderFuture = ProcessCameraProvider.getInstance(requireContext())
+        cameraManager = CameraManager(
+            requireContext(),
+            binding.viewFinder,
+            this
+        )
 
-        cameraProviderFuture.addListener( {
-            // Used to bind the lifecycle of cameras to the lifecycle owner
-            val cameraProvider: ProcessCameraProvider = cameraProviderFuture.get()
-
-            // Preview
-            val preview = Preview.Builder()
-                .build()
-                .also {
-                    it.setSurfaceProvider(binding.viewFinder.surfaceProvider)
-                }
-
-            // Select back camera as a default
-            val cameraSelector = CameraSelector.DEFAULT_FRONT_CAMERA
-
-            try {
-                // Unbind use cases before rebinding
-                cameraProvider.unbindAll()
-
-                // Bind use cases to camera
-                cameraProvider.bindToLifecycle(
-                    this, cameraSelector, preview)
-
-            } catch(exc: Exception) {
-                Log.e(TAG, "Use case binding failed", exc)
-            }
-
-        }, ContextCompat.getMainExecutor(requireContext()))
-
-        cameraExecutor = Executors.newSingleThreadExecutor()
+        cameraManager.startCamera()
     }
 
     override fun onDestroy() {
