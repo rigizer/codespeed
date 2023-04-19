@@ -1,0 +1,144 @@
+package com.d208.cs.app.api.service.question;
+
+import com.d208.cs.app.api.service.BoardServiceWithFilter;
+import com.d208.cs.common.dto.request.question.QuestionRequestDTO;
+import com.d208.cs.common.entity.category.Category;
+import com.d208.cs.common.entity.question.Question;
+import com.d208.cs.common.repository.category.CategoryRepository;
+import com.d208.cs.common.repository.question.QuestionRepository;
+import com.d208.cs.common.util.board.BoardUtils;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.TypeMismatchException;
+import org.springframework.data.domain.Page;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.Arrays;
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Slf4j
+@Service
+@Transactional
+@RequiredArgsConstructor
+public class QuestionService implements BoardServiceWithFilter {
+    private final QuestionRepository questionRepository;
+    private final CategoryRepository categoryRepository;
+
+    @Override
+    public Page<Question> getList(int page, int rowPerPage, int orderBy, String categoryFilter) {
+        List<Integer> filter = Arrays.asList(
+                categoryFilter
+                    .replace(" ", "")
+                    .split(",")
+            ).stream()
+            .map(i -> Integer.parseInt(i))
+            .collect(Collectors.toList());
+
+        try {
+            if (filter.size() == 0) {
+                return questionRepository.findAllByQuestion(
+                    BoardUtils.BOARD_DELETE_STATUS_FALSE
+                    ,BoardUtils.pageRequestInit(
+                        page
+                        ,rowPerPage
+                        ,(orderBy == 1 ? BoardUtils.SORT_BY_LIKE : BoardUtils.SORT_BY_ID)
+                        ,BoardUtils.ORDER_BY_DESC
+                    )
+                );
+            } else {
+                return questionRepository.findAllByQuestionInFilter(
+                    BoardUtils.BOARD_DELETE_STATUS_FALSE
+                    ,filter
+                    ,BoardUtils.pageRequestInit(
+                        page
+                        ,rowPerPage
+                        ,(orderBy == 1 ? BoardUtils.SORT_BY_LIKE : BoardUtils.SORT_BY_ID)
+                        ,BoardUtils.ORDER_BY_DESC
+                    )
+                );
+            }
+        } catch (RuntimeException e) {
+            throw new RuntimeException("글 목록 조회이(가) 실패했습니다");
+        }
+    }
+
+    @Override
+    public Question getDetail(int id) {
+        Question question = questionRepository.findById(id).orElseThrow(() -> {
+            throw new NullPointerException("존재하지 않는 게시물입니다");
+        });
+
+        if (question.isDeleted()) {
+            throw new RuntimeException("삭제된 게시물입니다");
+        }
+
+        return question;
+    }
+
+    @Override
+    public <T> int insert(T board) {
+        if (board instanceof QuestionRequestDTO == false) {
+            throw new TypeMismatchException("올바른 타입이(가) 아닙니다", Question.class);
+        }
+
+        QuestionRequestDTO data = (QuestionRequestDTO) board;
+        Category category = categoryRepository.findById(data.getCategoryId()).orElseThrow(() -> {
+            throw new NullPointerException("존재하지 않는 카테고리입니다");
+        });
+
+        try {
+            Question question = new Question();
+            question.setCategory(category);
+            question.setTitle(data.getTitle());
+            question.setMember(null);
+
+            question = questionRepository.save(question);
+
+            return question.getId();
+        } catch (RuntimeException e) {
+            throw new RuntimeException("글 저장이(가) 실패했습니다");
+        }
+    }
+
+    @Override
+    public <T> int update(T board) {
+        if (board instanceof QuestionRequestDTO == false) {
+            throw new TypeMismatchException("올바른 타입이(가) 아닙니다", QuestionRequestDTO.class);
+        }
+
+        QuestionRequestDTO data = (QuestionRequestDTO) board;
+        Category category = categoryRepository.findById(data.getCategoryId()).orElseThrow(() -> {
+            throw new NullPointerException("존재하지 않는 카테고리입니다");
+        });
+        Question question = questionRepository.findById(data.getQuestionId()).orElseThrow(() -> {
+            throw new NullPointerException("존재하지 않는 게시물입니다");
+        });
+
+        try {
+            question.setCategory(category);
+            question.setTitle(data.getTitle());
+
+            questionRepository.save(question);
+
+            return question.getId();
+        } catch (RuntimeException e) {
+            throw new RuntimeException("글 수정이(가) 실패했습니다");
+        }
+    }
+
+    @Override
+    public void delete(int id) {
+        Question question = questionRepository.findById(id).orElseThrow(() -> {
+            throw new NullPointerException("존재하지 않는 게시물입니다");
+        });
+
+        try {
+            question.setDeleted(BoardUtils.BOARD_DELETE_STATUS_TRUE);
+            questionRepository.save(question);
+        } catch (RuntimeException e) {
+            throw new RuntimeException("글 삭제이(가) 실패했습니다");
+        }
+    }
+}
