@@ -39,7 +39,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>(){
 
         // TODO : 민하 확인용, 지우기!!
         binding.button.setOnClickListener {
-            navigate(HomeFragmentDirections.actionHomeFragmentToInterviewStartFragment())
+            navigate(HomeFragmentDirections.actionHomeFragmentToInterviewGraph())
         }
     }
 }

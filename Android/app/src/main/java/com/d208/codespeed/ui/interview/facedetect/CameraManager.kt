@@ -75,6 +75,10 @@ class CameraManager(
         )
     }
 
+    fun stopCamera() {
+        cameraProvider?.unbindAll()
+    }
+
     companion object {
         private const val TAG = "CameraXBasic"
     }
