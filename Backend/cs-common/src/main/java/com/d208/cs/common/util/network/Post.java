@@ -60,14 +60,18 @@ public class Post {
             this.header = new Header();
         }
 
-        if (requestBody == null) {
-            this.requestBody = new RequestBody();
-        }
-
-        // set params
         if (header.getParams().size() > 0) {
+            // set params
             header.append("Content-Type", HTTPUtils.CONTENT_TYPE_URLENCODED);
             httpPost.setEntity(new UrlEncodedFormEntity(header.getParams(), HTTP.UTF_8));
+        } else {
+            // set requestBody
+            if (requestBody == null) {
+                this.requestBody = new RequestBody();
+            }
+
+            StringEntity requestEntity = new StringEntity(requestBody.getRequestBody().toString(), HTTP.UTF_8);
+            httpPost.setEntity(requestEntity);
         }
 
         // set header
@@ -76,16 +80,16 @@ public class Post {
             httpPost.addHeader(key, header.getValue(key));
         }
 
-        // set requestBody
-        StringEntity requestEntity = new StringEntity(requestBody.getRequestBody().toString(), HTTP.UTF_8);
-        httpPost.setEntity(requestEntity);
-
         response = httpclient.execute(httpPost);
         return this;
     }
 
-    public int getResponseCode() throws IOException {
+    public int getResponseCode() {
         return response.getStatusLine().getStatusCode();
+    }
+
+    public String getReasonPhrase() {
+        return response.getStatusLine().getReasonPhrase();
     }
 
     public String getResult() {

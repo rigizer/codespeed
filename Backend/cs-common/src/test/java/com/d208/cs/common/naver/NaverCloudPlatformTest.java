@@ -1,7 +1,9 @@
 package com.d208.cs.common.naver;
 
+import com.d208.cs.common.util.URLUtils;
 import com.d208.cs.common.util.network.Header;
 import com.d208.cs.common.util.network.Post;
+import org.apache.http.HttpStatus;
 import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -19,7 +21,6 @@ public class NaverCloudPlatformTest {
             String text = "테스트";
 
             Header header = new Header()
-                    .append("Host", "naveropenapi.apigw.ntruss.com")
                     .append("X-NCP-APIGW-API-KEY-ID", CLIENT_ID)
                     .append("X-NCP-APIGW-API-KEY", CLIENT_SECRET)
                     .appendParam("speaker", "vara")
@@ -32,7 +33,14 @@ public class NaverCloudPlatformTest {
                     .setHeader(header)
                     .execute();
 
-            System.out.println(post.getResponseCode());
+            if (post.getResponseCode() != HttpStatus.SC_OK) {
+                System.out.println(post.getResponseCode());
+                System.out.println(post.getReasonPhrase());
+
+                throw new RuntimeException("통신 오류: " + post.getUrl());
+            }
+
+            System.out.println(post.getReasonPhrase());
 
         } catch (Exception e) {
             e.printStackTrace();
