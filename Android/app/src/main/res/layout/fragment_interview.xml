@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 
 <layout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools">
+    xmlns:tools="http://schemas.android.com/tools"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <data>
         <variable
@@ -9,16 +10,29 @@
             type="com.d208.codespeed.ui.interview.InterviewViewModel" />
     </data>
 
-    <FrameLayout
+    <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         tools:context=".ui.interview.InterviewFragment">
 
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btn_stt"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="음성 인식"
+            onSingleClick=""
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"/>
+
         <!-- TODO: Update blank fragment layout -->
         <TextView
+            android:id="@+id/tv_stt_result"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:text="gi" />
+            android:layout_height="wrap_content"
+            style="@style/TextViewBold.Size20"
+            app:layout_constraintTop_toBottomOf="@id/btn_stt" />
 
-    </FrameLayout>
+    </androidx.constraintlayout.widget.ConstraintLayout>
 </layout>
