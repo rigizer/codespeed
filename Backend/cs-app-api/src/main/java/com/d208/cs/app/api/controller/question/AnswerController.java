@@ -71,11 +71,22 @@ public class AnswerController {
     @DeleteMapping()
     @Operation(description = "답변 삭제")
     @Parameters({
-        @Parameter(name = "id", description = "답변 id")
+        @Parameter(name = "id", description = "답변 ID")
     })
     public ResponseEntity<?> delete(@PathVariable(name = "id") int id) {
         answerService.delete(id);
 
         return BaseResponse.toResponseEntity(HttpStatus.OK, id);
+    }
+
+    @GetMapping("/best-answer/{questionId}")
+    @Operation(description = "베스트 답변")
+    @Parameters({
+        @Parameter(name = "questionId", description = "질문 ID")
+    })
+    public ResponseEntity<?> bestAnswer(@PathVariable(name = "questionId") int questionId) {
+        Answer answer = answerService.bestAnswer(questionId);
+
+        return BaseResponse.toResponseEntity(HttpStatus.OK, answer);
     }
 }

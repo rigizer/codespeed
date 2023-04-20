@@ -18,7 +18,7 @@ public interface QuestionRepository extends JpaRepository<Question, Integer> {
         FROM question q
         JOIN question_like ql
         	ON q.id = ql.question_id
-        WHERE q.is_deleted = :isDeleted
+        WHERE q.is_deleted = false
         GROUP BY q.id
     """
     ,countQuery = """
@@ -27,11 +27,11 @@ public interface QuestionRepository extends JpaRepository<Question, Integer> {
         FROM question q
         JOIN question_like ql
         	ON q.id = ql.question_id
-        WHERE q.is_deleted = :isDeleted
+        WHERE q.is_deleted = false
         GROUP BY q.id
     """
     ,nativeQuery = true)
-    Page<Question> findAll(boolean isDeleted, Pageable pageable);
+    Page<Question> findAll(Pageable pageable);
 
 
     @Query(value = """
@@ -41,7 +41,7 @@ public interface QuestionRepository extends JpaRepository<Question, Integer> {
         FROM question q
         JOIN question_like ql
         	ON q.id = ql.question_id
-        WHERE q.is_deleted = :isDeleted
+        WHERE q.is_deleted = false
         	AND q.category_id IN :filter
         GROUP BY q.id
     """
@@ -51,10 +51,10 @@ public interface QuestionRepository extends JpaRepository<Question, Integer> {
         FROM question q
         JOIN question_like ql
         	ON q.id = ql.question_id
-        WHERE q.is_deleted = :isDeleted
+        WHERE q.is_deleted = false
         	AND q.category_id IN :filter
         GROUP BY q.id
     """
     ,nativeQuery = true)
-    Page<Question> findAllInFilter(boolean isDeleted, List<Integer> filter, Pageable pageable);
+    Page<Question> findAllInFilter(List<Integer> filter, Pageable pageable);
 }

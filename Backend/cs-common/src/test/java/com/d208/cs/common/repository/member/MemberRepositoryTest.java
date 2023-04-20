@@ -40,7 +40,7 @@ public class MemberRepositoryTest {
         Member findMember = memberRepository.findById(member.getId()).orElseThrow(() -> {
             throw new NullPointerException("Member을(를) 찾을 수 없습니다");
         });
-        logger.debug("member: {}", findMember.getEmail());
+        logger.debug("member: {}", findMember);
 
         assertEquals(findMember.getEmail(), "ssafy8th.gumi@gmail.com");
     }
