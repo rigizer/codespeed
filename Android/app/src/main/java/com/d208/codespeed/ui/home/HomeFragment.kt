@@ -8,9 +8,6 @@ import com.d208.codespeed.R
 import com.d208.codespeed.databinding.FragmentHomeBinding
 import com.d208.codespeed.ui.activities.MainActivity
 import com.d208.codespeed.ui.base.BaseFragment
-import com.d208.codespeed.ui.splash.SplashFragmentDirections
-import com.d208.codespeed.ui.splash.SplashSideEffects
-import dagger.hilt.android.AndroidEntryPoint
 
 private const val TAG = "HomeFragment_코스"
 class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>(){

@@ -1,6 +1,23 @@
 <resources>
     <string name="app_name">CodeSpeed</string>
 
+    <!-- fragment_login -->
+    <string name="title_sns_login">SNS로 간편 로그인</string>
+    <string name="title_login_google">구글로 로그인</string>
+
+    <!-- fragment_signup -->
+    <string name="title_nickname">닉네임</string>
+    <string name="title_nickname_chk">확인</string>
+    <string name="title_nickname_possible">사용 가능한 닉네임입니다</string>
+    <string name="title_nickname_impossible">이미 사용중인 닉네임입니다</string>
+    <string name="title_signin">완료</string>
+    <string name="category_profile_change">프로필 수정</string>
+    <string name="category_profile_init">기본 프로필로 변경</string>
+    <string name="title_fail_upload_img">기본 프로필로 변경</string>
+
+    <!-- fragment_signup -->
+    <string name="title_chk_storage_permission">저장장치 접근 권한을 확인해주세요</string>
+
     <!-- Home -->
     <string name="content_welcome">오늘도 열심히 CS 공부 해봐요:)</string>
     <string name="title_technic_interview_post_on">기술 면접\n모아보기</string>
