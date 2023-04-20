@@ -80,7 +80,7 @@ public class QuestionController {
     @DeleteMapping()
     @Operation(description = "질문 삭제")
     @Parameters({
-        @Parameter(name = "id", description = "질문 id")
+        @Parameter(name = "id", description = "질문 ID")
     })
     public ResponseEntity<?> delete(@PathVariable(name = "id") int id) {
         questionService.delete(id);

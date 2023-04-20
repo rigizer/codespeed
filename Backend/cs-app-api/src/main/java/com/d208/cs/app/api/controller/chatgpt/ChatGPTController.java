@@ -1,0 +1,42 @@
+package com.d208.cs.app.api.controller.chatgpt;
+
+import com.d208.cs.app.api.service.chatgpt.ChatGPTService;
+import com.d208.cs.common.util.StringUtils;
+import com.d208.cs.common.util.network.BaseResponse;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.Parameters;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@Slf4j
+@RestController
+@RequestMapping("/chatgpt")
+@RequiredArgsConstructor
+@Tag(name = "ChatGPT", description = "ChatGPT")
+public class ChatGPTController {
+    @Autowired
+    ChatGPTService chatGPTService;
+
+    @GetMapping("/{text}")
+    @Operation(description = "ChatGPT 질의")
+    @Parameters({
+        @Parameter(name = "text", description = "질의문")
+    })
+    public ResponseEntity<?> chatgpt(@PathVariable(name = "text") String text) {
+        if (StringUtils.isNullOrEmpty(text.trim())) {
+            throw new RuntimeException("질의문이 없습니다");
+        }
+
+        String answer = chatGPTService.chatgpt(text);
+        return BaseResponse.toResponseEntity(HttpStatus.OK, answer);
+    }
+}

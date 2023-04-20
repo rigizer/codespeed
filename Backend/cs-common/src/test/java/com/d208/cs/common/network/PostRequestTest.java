@@ -2,9 +2,11 @@ package com.d208.cs.common.network;
 
 import com.d208.cs.common.util.HTTPUtils;
 import com.d208.cs.common.util.JSONUtils;
+import com.d208.cs.common.util.URLUtils;
 import com.d208.cs.common.util.network.Header;
 import com.d208.cs.common.util.network.Post;
 import com.d208.cs.common.util.network.RequestBody;
+import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import org.apache.http.HttpStatus;
 import org.junit.jupiter.api.Test;
@@ -31,19 +33,17 @@ public class PostRequestTest {
                 .append("Content-Type", HTTPUtils.CONTENT_TYPE_JSON)
                 .append("Authorization", String.format("Bearer %s", API_KEY));
 
-        RequestBody requestBody = new RequestBody(
-            JSONUtils.parse(
-            """
-                   {
-                       "model": """ + MODEL + """
-                        ,"messages": [{
-                            "role": "user"
-                            ,"content": """ + content + """
-                        }]
-                    }
-                """
-            )
-        );
+        JsonArray jsonArray = new JsonArray();
+        JsonObject messages = new JsonObject();
+        messages.addProperty("role", "user");
+        messages.addProperty("content", content);
+        jsonArray.add(messages);
+
+        JsonObject jsonObject = new JsonObject();
+        jsonObject.addProperty("model", MODEL);
+        jsonObject.add("messages", jsonArray);
+
+        RequestBody requestBody = new RequestBody(jsonObject);
 
         try {
             Post post = new Post(url)
