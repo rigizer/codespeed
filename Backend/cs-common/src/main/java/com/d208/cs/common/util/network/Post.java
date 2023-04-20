@@ -1,16 +1,19 @@
 package com.d208.cs.common.util.network;
 
+import com.d208.cs.common.util.HTTPUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.http.HttpResponse;
+import org.apache.http.HttpStatus;
+import org.apache.http.client.entity.UrlEncodedFormEntity;
 import org.apache.http.client.methods.HttpPost;
 import org.apache.http.entity.StringEntity;
 import org.apache.http.impl.client.CloseableHttpClient;
 import org.apache.http.impl.client.HttpClientBuilder;
+import org.apache.http.protocol.HTTP;
 
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStreamReader;
+import java.io.*;
 import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 @Slf4j
@@ -21,7 +24,7 @@ public class Post {
     String url;
     Header header;
     RequestBody requestBody;
-    Charset charset = Charset.forName("UTF-8");
+    Charset charset = StandardCharsets.UTF_8;
 
     public Post(String url) throws IOException {
         this.url = url;
@@ -61,12 +64,20 @@ public class Post {
             this.requestBody = new RequestBody();
         }
 
+        // set params
+        if (header.getParams().size() > 0) {
+            header.append("Content-Type", HTTPUtils.CONTENT_TYPE_URLENCODED);
+            httpPost.setEntity(new UrlEncodedFormEntity(header.getParams(), HTTP.UTF_8));
+        }
+
+        // set header
         List<String> keyList = header.getKeyList();
         for (String key: keyList) {
             httpPost.addHeader(key, header.getValue(key));
         }
 
-        StringEntity requestEntity = new StringEntity(requestBody.getRequestBody().toString(), "utf-8");
+        // set requestBody
+        StringEntity requestEntity = new StringEntity(requestBody.getRequestBody().toString(), HTTP.UTF_8);
         httpPost.setEntity(requestEntity);
 
         response = httpclient.execute(httpPost);
@@ -78,7 +89,7 @@ public class Post {
     }
 
     public String getResult() {
-        try(BufferedReader in = new BufferedReader(new InputStreamReader(response.getEntity().getContent(), charset))) {
+        try (BufferedReader in = new BufferedReader(new InputStreamReader(response.getEntity().getContent(), charset))) {
             String inputLine;
             StringBuffer sb = new StringBuffer();
 
@@ -87,6 +98,20 @@ public class Post {
             }
 
             return sb.toString();
+        } catch (Exception e) {
+            e.printStackTrace();
+            log.error(e.getMessage());
+            throw new RuntimeException();
+        }
+    }
+
+    public InputStream getResultInputStream() {
+        try {
+            if (this.getResponseCode() == HttpStatus.SC_OK) {
+                return response.getEntity().getContent();
+            }
+
+            throw new RuntimeException();
         } catch (Exception e) {
             e.printStackTrace();
             log.error(e.getMessage());
