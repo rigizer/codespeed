@@ -1,27 +1,159 @@
 package com.d208.codespeed.ui.interview
 
+import android.content.Context
+import android.os.Environment
+import android.os.Handler
+import android.os.Looper
+import android.os.Message
+import android.util.Log
 import androidx.fragment.app.viewModels
 import com.d208.codespeed.R
 import com.d208.codespeed.databinding.FragmentInterviewBinding
+import com.d208.codespeed.ui.activities.MainActivity
 import com.d208.codespeed.ui.base.BaseFragment
+import com.naver.speech.clientapi.SpeechRecognitionResult
+import java.lang.ref.WeakReference
 
+
+private const val TAG = "InterviewFragment_코드스피드"
 class InterviewFragment : BaseFragment<FragmentInterviewBinding,InterviewViewModel>() {
     override val layoutResourceId: Int
         get() = R.layout.fragment_interview
 
     override val viewModel: InterviewViewModel by viewModels()
 
+    private var handler: RecognitionHandler? = null
+    private var naverRecognizer: NaverRecognizer? = null
+
+    private var mResult: String? = null
+    private var writer: AudioWriterPCM? = null
+
+    private lateinit var mainActivity: MainActivity
+
+    override fun onAttach(context: Context) {
+        super.onAttach(context)
+        mainActivity = context as MainActivity
+    }
+
+    override fun onStart() {
+        super.onStart()
+        // NOTE : initialize() must be called on start time.
+        naverRecognizer!!.getSpeechRecognizer()!!.initialize()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        mResult = ""
+        with(binding) {
+            tvSttResult.text = ""
+            btnStt.setText(R.string.title_start)
+            btnStt.isEnabled = true
+        }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        // NOTE : release() must be called on stop time.
+        naverRecognizer!!.getSpeechRecognizer()!!.release()
+    }
+
+
     override fun initStartView() {
         with(binding){
             vm = viewModel
         }
+
+
     }
 
     override fun initDataBinding() {
-//        TODO("Not yet implemented")
+        binding.tvSttResult.text = resources.getString(R.string.KAKAO_NATIVE_KEY)
+        binding.btnStt.setOnClickListener {
+            speechStart()
+        }
     }
 
     override fun initAfterBinding() {
-//        TODO("Not yet implemented")
+        handler = RecognitionHandler(this)
+        naverRecognizer = NaverRecognizer(requireContext(), handler, resources.getString(R.string.NAVER_CLIENT_ID))
+    }
+
+    fun speechStart(){
+        with(binding) {
+            if(!naverRecognizer?.getSpeechRecognizer()?.isRunning!!) {
+                // Start button is pushed when SpeechRecognizer's state is inactive.
+                // Run SpeechRecongizer by calling recognize().
+                mResult = ""
+                tvSttResult.text = "Connecting..."
+                btnStt.setText(R.string.title_stop)
+                naverRecognizer?.recognize()
+            } else {
+                Log.d(TAG, "stop and wait Final Result")
+                btnStt.isEnabled = false;
+                naverRecognizer?.getSpeechRecognizer()?.stop()
+            }
+        }
+    }
+
+    // Handle speech recognition Messages.
+    private fun handleMessage(msg: Message) {
+        with(binding) {
+            when (msg.what) {
+                R.id.clientReady -> {
+                    // Now an user can speak.
+                    tvSttResult.text = "Connected"
+                    writer = AudioWriterPCM(
+                        Environment.getExternalStorageDirectory().absolutePath + "/NaverSpeechTest"
+                    )
+                    writer!!.open("Test")
+                }
+                R.id.audioRecording -> writer!!.write((msg.obj as ShortArray))
+                R.id.partialResult -> {
+                    // Extract obj property typed with String.
+                    mResult = msg.obj.toString()
+                    tvSttResult.text = mResult
+                }
+                R.id.finalResult -> {
+                    // Extract obj property typed with String array.
+                    // The first element is recognition result for speech.
+                    val speechRecognitionResult = msg.obj as SpeechRecognitionResult
+                    val results = speechRecognitionResult.results
+                    val strBuf = StringBuilder()
+                    for (result in results) {
+                        strBuf.append(result)
+                        strBuf.append("\n")
+                    }
+                    mResult = strBuf.toString()
+                    tvSttResult.text = mResult
+                }
+                R.id.recognitionError -> {
+                    if (writer != null) {
+                        writer!!.close()
+                    }
+                    mResult = "Error code : " + msg.obj.toString()
+                    tvSttResult.text = mResult
+                    btnStt.setText(R.string.title_start)
+                    btnStt.isEnabled = true
+                }
+                R.id.clientInactive -> {
+                    if (writer != null) {
+                        writer!!.close()
+                    }
+                    btnStt.setText(R.string.title_start)
+                    btnStt.isEnabled = true
+                }
+            }
+        }
+    }
+
+    // Declare handler for handling SpeechRecognizer thread's Messages.
+    internal class RecognitionHandler(fragment: InterviewFragment) : Handler(Looper.getMainLooper()) {
+        private val mFragment: WeakReference<InterviewFragment> = WeakReference(fragment)
+
+        override fun handleMessage(msg: Message) {
+            val fragment = mFragment.get()
+            fragment?.handleMessage(msg)
+        }
     }
 }
+

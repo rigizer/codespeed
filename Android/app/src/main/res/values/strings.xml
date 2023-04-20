@@ -9,6 +9,8 @@
     <string name="title_ox_quiz">OX 퀴즈</string>
     <string name="title_best_question">Best 질문</string>
 
-    <!-- Navigation-->
-    <string name="navigation_interview">interview</string>
+
+    <string name="action_settings">Settings</string>
+    <string name="title_start">Start</string>
+    <string name="title_stop">Stop</string>
 </resources>

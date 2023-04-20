@@ -26,6 +26,9 @@ internal object NetworkModule {
     private const val BASE_URL = "http://j8d204.p.ssafy.io/rumeet/"
     private const val BASE_URL_3 = "http://192.168.137.166:8080/rumeet/"
 
+    // Clova Voice APi URL
+//    private const val CLOVA_VOICE_URL = ""
+
     @Provides
     @Singleton
     @Named("NoAuthHttpClient")

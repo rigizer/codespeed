@@ -53,6 +53,8 @@ mlkit_version = "17.1.0"
 # glide
 glide_version = "4.13.0"
 
+# clova
+clova_csr_version = "1.1.6"
 
 ## 사용 라이브러리 (module = 사용 라이브러리, version.ref = 사용버전(위에서 작성한 버전))
 [libraries]
@@ -127,6 +129,9 @@ glide-compiler = { module = "com.github.bumptech.glide:compiler", version.ref = 
 
 # MLKit (파이어베이스 얼굴 인식)
 mlkit = { module = "com.google.android.gms:play-services-mlkit-face-detection", version.ref = "mlkit_version" }
+
+# clova (네이버 클로바 API)
+clova-csr = { module = "com.naver.speech.clientapi:naverspeech-ncp-sdk-android", version.ref = "clova_csr_version"}
 
 ## bundles는 여러 라이브러리를 한가지로 묶기 위함
 [bundles]
