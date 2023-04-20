@@ -6,9 +6,7 @@ import android.os.Build
 import android.os.Build.VERSION.SDK_INT
 import android.os.Bundle
 import android.util.Log
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
 import android.view.ViewTreeObserver
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
@@ -16,7 +14,6 @@ import androidx.fragment.app.viewModels
 import com.d208.codespeed.R
 import com.d208.codespeed.databinding.FragmentSplashBinding
 import com.d208.codespeed.ui.base.BaseFragment
-import dagger.hilt.android.AndroidEntryPoint
 
 private const val TAG = "코스_SplashFragment"
 class SplashFragment : BaseFragment<FragmentSplashBinding, SplashViewModel>() {
@@ -97,8 +94,8 @@ class SplashFragment : BaseFragment<FragmentSplashBinding, SplashViewModel>() {
         viewModel.navigationEvent.observe(viewLifecycleOwner) {
             when(it){
                 // 각 이벤트에 맞게 처리
-                is SplashSideEffects.StartLoginActivity -> {
-
+                is SplashSideEffects.StartLoginFragment -> {
+                    navigate(SplashFragmentDirections.actionSplashFragmentToLoginFragment())
                 }
                 is SplashSideEffects.NavigateHomeFragment -> {
                     Log.d("TAG", "initDataBinding: navigate home")

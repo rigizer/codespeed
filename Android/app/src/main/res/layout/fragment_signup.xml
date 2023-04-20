@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <data>
+        <variable
+            name="vm"
+            type="com.d208.codespeed.ui.signup.SignUpViewModel" />
+    </data>
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_margin="20dp"
+        android:paddingTop="?attr/actionBarSize">
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@id/cl_fragment_signup_profile"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintRight_toRightOf="parent"
+            app:onSingleClick="@{() -> vm.changeProfileImg()}">
+
+            <ImageView
+                android:id="@+id/iv_fragment_signup_profile"
+                android:layout_width="100dp"
+                android:layout_height="100dp"
+                android:src="@drawable/ic_profile_default"
+                app:profileImgByUri="@{vm.profileImg}"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintLeft_toLeftOf="parent"
+                app:layout_constraintRight_toRightOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent"/>
+
+            <ImageView
+                android:id="@+id/iv_fragment_signup_open_gallery"
+                android:layout_width="30dp"
+                android:layout_height="30dp"
+                android:background="@drawable/bg_oval_emerald600"
+                app:layout_constraintRight_toRightOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent"/>
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/cl_fragment_signup_nickname"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="40dp"
+            app:layout_constraintTop_toBottomOf="@+id/cl_fragment_signup_profile"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintRight_toRightOf="parent">
+
+            <TextView
+                android:id="@+id/tv_fragment_signup_nickname"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/title_nickname"
+                android:textColor="@color/grey_400"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintLeft_toLeftOf="parent"
+                style="@style/TextViewRegular.Size14"/>
+
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:id="@+id/cl_fragment_signup_nickname_input"
+                android:layout_width="0dp"
+                android:layout_height="50dp"
+                app:layout_constraintTop_toBottomOf="@+id/tv_fragment_signup_nickname"
+                app:layout_constraintLeft_toLeftOf="parent"
+                app:layout_constraintRight_toRightOf="parent"
+                app:layout_constraintBottom_toTopOf="@+id/tv_fragment_signup_nickname_chk">
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/tl_fragment_signup_nickname"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    app:layout_constraintHorizontal_weight="0.78"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintLeft_toLeftOf="parent"
+                    app:layout_constraintRight_toLeftOf="@+id/btn_fragment_signup_nickname_chk"
+                    style="@style/TextInputLayoutRadius8Emerald200Stroke1Style">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/te_fragment_signup_nickname"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:padding="0dp"
+                        android:maxLength="8"
+                        android:inputType="text"
+                        android:maxLines="1"
+                        style="@style/TextInputEditTextStyle"/>
+
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/btn_fragment_signup_nickname_chk"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:gravity="center"
+                    android:text="@string/title_nickname_chk"
+                    app:layout_constraintHorizontal_weight="0.22"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintLeft_toRightOf="@+id/tl_fragment_signup_nickname"
+                    app:layout_constraintRight_toRightOf="parent"
+                    app:onSingleClick="@{() -> vm.chkNickname()}"
+                    style="@style/ButtonStyle.SmallStyle.Emerald4008Style"/>
+
+            </androidx.constraintlayout.widget.ConstraintLayout>
+
+            <TextView
+                android:id="@+id/tv_fragment_signup_nickname_chk"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                app:layout_constraintTop_toBottomOf="@+id/cl_fragment_signup_nickname_input"
+                app:layout_constraintLeft_toLeftOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:changeTextSettings="@{vm.nicknameState}"
+                style="@style/TextViewRegular.Size12"/>
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btn_fragment_signup_complete"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:layout_marginBottom="10dp"
+            android:text="@string/title_signin"
+            android:backgroundTint="@color/grey_300"
+            android:clickable="false"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:onSingleClickDisable="@{() -> vm.signUp()}"
+            style="@style/ButtonStyle.LargeStyle.Emerald4008Style"/>
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</layout>

@@ -50,7 +50,7 @@ class SplashViewModel: BaseViewModel() {
 //                }
             Log.d(TAG, "checkAppState: delay...")
             delay(2000)
-            _navigationEvent.postValue(SplashSideEffects.NavigateHomeFragment)
+            _navigationEvent.postValue(SplashSideEffects.StartLoginFragment)
         }
     }
 }
