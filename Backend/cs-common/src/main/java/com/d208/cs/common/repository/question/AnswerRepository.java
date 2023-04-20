@@ -38,7 +38,7 @@ public interface AnswerRepository extends JpaRepository<Answer, Integer> {
                     t.answer_id
                 FROM (
                     SELECT
-                        al.answer_id, a.created_at
+                        a.id, a.created_at
                     FROM answer AS a
                     JOIN answer_like AS al
                         ON a.id = al.answer_id
@@ -47,8 +47,8 @@ public interface AnswerRepository extends JpaRepository<Answer, Integer> {
                     WHERE q.is_deleted = false
                         AND a.is_deleted = false
                         AND q.id = :questionId
-                    GROUP BY al.answer_id
-                    HAVING MAX(al.id)
+                    GROUP BY a.id
+                    HAVING IFNULL(MAX(al.id), 0)
                 ) AS t
                 ORDER BY t.created_at DESC, t.answer_id DESC
                 LIMIT 1

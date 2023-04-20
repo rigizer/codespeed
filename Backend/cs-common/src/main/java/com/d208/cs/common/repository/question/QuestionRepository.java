@@ -57,4 +57,37 @@ public interface QuestionRepository extends JpaRepository<Question, Integer> {
     """
     ,nativeQuery = true)
     Page<Question> findAllInFilter(List<Integer> filter, Pageable pageable);
+
+    @Query(value = """
+        SELECT
+            q.*
+        FROM question AS q
+        WHERE q.id IN (
+            SELECT
+                t.id
+            FROM (
+                SELECT *
+                FROM (
+                    SELECT v.id, v.category_id, v.created_at, IFNULL(MAX(v.like_id), 0) AS `like`
+                    FROM (
+                        SELECT
+                            q.id, q.category_id, q.created_at, ql.id AS like_id
+                        FROM question AS q
+                        LEFT OUTER JOIN question_like AS ql
+                            ON q.id = ql.question_id
+                        WHERE q.is_deleted = false
+                        ORDER BY q.created_at DESC, q.id DESC
+                        LIMIT 18446744073709551615
+                    ) AS v
+                    GROUP BY v.id
+                    ORDER BY v.created_at DESC, v.id DESC
+                    LIMIT 18446744073709551615
+                ) AS u
+                GROUP BY u.category_id
+            ) AS t
+            ORDER BY q.category_id
+        )
+    """
+    ,nativeQuery = true)
+    List<Question> bestQuestionByCategory();
 }

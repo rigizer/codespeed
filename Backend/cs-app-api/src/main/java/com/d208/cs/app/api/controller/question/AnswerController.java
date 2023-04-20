@@ -41,10 +41,10 @@ public class AnswerController {
         return BaseResponse.toResponseEntity(HttpStatus.OK, answers);
     }
 
-    @GetMapping("/{answerId}")
+    @GetMapping("/{id}")
     @Operation(description = "답변 조회")
     @Parameters({
-        @Parameter(name = "answerId", description = "답변 ID")
+        @Parameter(name = "id", description = "답변 ID")
     })
     public ResponseEntity<?> getDetail(@PathVariable(name = "id") int id) {
         Answer answer = answerService.getDetail(id);
