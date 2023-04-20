@@ -1,6 +1,5 @@
 package com.d208.cs.common.naver;
 
-import com.d208.cs.common.util.URLUtils;
 import com.d208.cs.common.util.network.Header;
 import com.d208.cs.common.util.network.Post;
 import org.apache.http.HttpStatus;
