@@ -87,4 +87,12 @@ public class QuestionController {
 
         return BaseResponse.toResponseEntity(HttpStatus.OK, id);
     }
+
+    @GetMapping("/best-question")
+    @Operation(description = "카테고리별 베스트 질문")
+    public ResponseEntity<?> bestQuestionByCategory() {
+        List<Question> questions = questionService.bestQuestionByCategory();
+
+        return BaseResponse.toResponseEntity(HttpStatus.OK, questions);
+    }
 }
