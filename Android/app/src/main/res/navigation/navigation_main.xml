@@ -48,7 +48,7 @@
         android:id="@+id/signUpFragment"
         android:name="com.d208.codespeed.ui.signup.SignUpFragment"
         android:label="SignUpFragment"
-        tools:layout="@layout/fragment_signup_update">
+        tools:layout="@layout/fragment_signup">
         <action
             android:id="@+id/action_signUpFragment_to_homeFragment"
             app:destination="@id/homeFragment"/>

@@ -6,30 +6,34 @@ import android.app.AlertDialog
 import android.content.Intent
 import android.net.Uri
 import android.provider.MediaStore.Images
+import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.viewModels
 import com.d208.codespeed.R
-import com.d208.codespeed.databinding.FragmentSignupUpdateBinding
+import com.d208.codespeed.databinding.FragmentSignupBinding
 import com.d208.codespeed.ui.base.BaseFragment
 import com.d208.codespeed.util.gallery.FileSize
-import com.d208.codespeed.util.gallery.GalleryPermission
+import com.d208.codespeed.util.gallery.OpenSettingPermission
 
 private const val TAG = "코스_SignUpFragment"
 
-class SignUpFragment: BaseFragment<FragmentSignupUpdateBinding, SignUpViewModel>() {
+class SignUpFragment: BaseFragment<FragmentSignupBinding, SignUpViewModel>() {
     override val layoutResourceId: Int
-        get() = R.layout.fragment_signup_update
+        get() = R.layout.fragment_signup
 
     override val viewModel: SignUpViewModel by viewModels()
 
-    private lateinit var galleryPermission: GalleryPermission
-
-    companion object{
-        var agreePermission = false
-    }
+    private lateinit var openSettingPermission: OpenSettingPermission
+    private lateinit var reqPermission: ActivityResultLauncher<String>
 
     override fun initStartView() {
-        galleryPermission = GalleryPermission(this@SignUpFragment)
+        openSettingPermission = OpenSettingPermission(
+            this@SignUpFragment,
+            resources.getString(
+                R.string.title_chk_storage_permission
+            )
+        )
+        reqPermission = requestPermission()
 
         with(binding){
             vm = viewModel
@@ -37,10 +41,6 @@ class SignUpFragment: BaseFragment<FragmentSignupUpdateBinding, SignUpViewModel>
     }
 
     override fun initDataBinding() {
-        galleryPermission.requestPermission().launch(
-            Manifest.permission.READ_EXTERNAL_STORAGE
-        )
-
         viewModel.signUpSideEffects.observe(viewLifecycleOwner){
             when(it){
                 is SignUpSideEffects.ChangeProfileImg -> {
@@ -82,7 +82,9 @@ class SignUpFragment: BaseFragment<FragmentSignupUpdateBinding, SignUpViewModel>
                 menuItems
             ) { dialogInterface, dialogPos ->
                 if (dialogPos == 0) {  // 프로필 수정
-                    chkPermissionGallery()
+                    reqPermission.launch(
+                        Manifest.permission.READ_EXTERNAL_STORAGE
+                    )
                 } else {  // 기본으로 변경
                     viewModel.setProfileImg(null)
                 }
@@ -124,12 +126,14 @@ class SignUpFragment: BaseFragment<FragmentSignupUpdateBinding, SignUpViewModel>
         }
     }
 
-    // 갤러리 권한확인
-    private fun chkPermissionGallery(){
-        if (!agreePermission){
-            galleryPermission.disagreePermission()
-        } else{
-            openGallery()
+    // 미디어 접근권한
+    private fun requestPermission(): ActivityResultLauncher<String> {
+        return registerForActivityResult(ActivityResultContracts.RequestPermission()){
+            if (it){
+                openGallery()
+            } else{
+                openSettingPermission.disagreePermission()
+            }
         }
     }
 }
