@@ -10,6 +10,7 @@ import androidx.lifecycle.LifecycleOwner
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
+private const val TAG = "CameraManager_코드스피드"
 class CameraManager(
     private val context: Context,
     private val finderView: PreviewView,
@@ -20,15 +21,30 @@ class CameraManager(
     private var camera: Camera? = null
     private var cameraProvider: ProcessCameraProvider? = null
     private var imageAnalyzer: ImageAnalysis? = null
+    private var cameraExecutor: ExecutorService = Executors.newSingleThreadExecutor()
 
-    private lateinit var cameraExecutor: ExecutorService
+    fun startCamera() {
+        val cameraProviderFuture = ProcessCameraProvider.getInstance(context)
+        cameraProviderFuture.addListener(
+            Runnable {
+                cameraProvider = cameraProviderFuture.get()
+                preview = Preview.Builder().build()
 
-    init {
-        createNewExecutor()
-    }
+                imageAnalyzer = ImageAnalysis.Builder()
+                    .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
+                    .build()
+                    .also {
+                        it.setAnalyzer(cameraExecutor, InterviewImageAnalyzer())
+                    }
 
-    private fun createNewExecutor() {
-        cameraExecutor = Executors.newSingleThreadExecutor()
+                val cameraSelector = CameraSelector.Builder()
+                    .requireLensFacing(CameraSelector.LENS_FACING_FRONT)
+                    .build()
+
+                setCameraConfig(cameraProvider, cameraSelector)
+
+            }, ContextCompat.getMainExecutor(context)
+        )
     }
 
     private fun setCameraConfig(
@@ -51,35 +67,7 @@ class CameraManager(
         }
     }
 
-    fun startCamera() {
-        val cameraProviderFuture = ProcessCameraProvider.getInstance(context)
-        cameraProviderFuture.addListener(
-            Runnable {
-                cameraProvider = cameraProviderFuture.get()
-                preview = Preview.Builder().build()
-
-                imageAnalyzer = ImageAnalysis.Builder()
-                    .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
-                    .build()
-                    .also {
-                        it.setAnalyzer(cameraExecutor, FaceDetectionProcessor())
-                    }
-
-                val cameraSelector = CameraSelector.Builder()
-                    .requireLensFacing(CameraSelector.LENS_FACING_FRONT)
-                    .build()
-
-                setCameraConfig(cameraProvider, cameraSelector)
-
-            }, ContextCompat.getMainExecutor(context)
-        )
-    }
-
     fun stopCamera() {
         cameraProvider?.unbindAll()
-    }
-
-    companion object {
-        private const val TAG = "CameraXBasic"
     }
 }
