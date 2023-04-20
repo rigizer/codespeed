@@ -1,6 +1,5 @@
 package com.d208.codespeed.ui.interview
 
-import android.graphics.Color
 import android.os.CountDownTimer
 import android.view.View
 import androidx.appcompat.widget.Toolbar
@@ -28,8 +27,66 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding, InterviewViewMo
 
     override fun initAfterBinding() {
         initToolbar()
+        setObserver()
+
+        binding.btnInterview.setOnClickListener {
+            if (viewModel.isAnswerMode.value == true) {
+                cameraManager.stopCamera()
+                timer.cancel()
+                viewModel.setInterviewMode(false)
+
+                if (viewModel.questionNum == 2) {
+                    navigate(InterviewFragmentDirections.actionInterviewFragmentToInterviewFinishFragment())
+                } else {
+                    viewModel.setQuestionNum()
+                }
+            } else {
+                viewModel.setInterviewMode(true)
+            }
+        }
+    }
+
+    private fun setObserver() {
+        viewModel.isAnswerMode.observe(viewLifecycleOwner) {
+            if (it) {
+                setAnswerMode()
+            } else {
+                setQuestionMode()
+            }
+        }
+    }
+
+    private fun setAnswerMode() {
+        binding.apply {
+            tvInterviewProgressCur.text = viewModel.questionNum.plus(1).toString()
+            tvInterviewQuestion.text = viewModel.questions[viewModel.questionNum]
+            viewInterviewBlack.visibility = View.GONE
+            flInterviewProgressAnswer.visibility = View.VISIBLE
+            llInterviewCameraAnswer.visibility = View.VISIBLE
+            btnInterview.text = "답변 완료"
+
+            llInterviewProgressQuestion.visibility = View.GONE
+            clInterviewCameraQuestion.visibility = View.GONE
+        }
+
         initCamera()
         startTimer()
+    }
+
+    private fun setQuestionMode() {
+        binding.apply {
+            val questionNum = viewModel.questionNum.plus(1)
+
+            lpiInterview.progress = questionNum
+            tvInterviewProgressCur.text = questionNum.toString()
+            tvInterviewQuestion.text = viewModel.questions[viewModel.questionNum]
+            llInterviewProgressQuestion.visibility = View.VISIBLE
+            clInterviewCameraQuestion.visibility = View.VISIBLE
+            btnInterview.text = "답변 시작"
+
+            flInterviewProgressAnswer.visibility = View.GONE
+            llInterviewCameraAnswer.visibility = View.GONE
+        }
     }
 
     private fun initToolbar() {
@@ -52,7 +109,7 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding, InterviewViewMo
 
     private fun startTimer() {
         binding.apply {
-            timer = object : CountDownTimer(15000, 1000) {
+            timer = object : CountDownTimer(60000, 1000) {
                 override fun onTick(millisUntilFinished: Long) {
                     val secondsUntilFinished = millisUntilFinished / 1000
                     cpiInterviewCounter.progress = secondsUntilFinished.toInt()

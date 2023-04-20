@@ -42,7 +42,13 @@
         <fragment
             android:id="@+id/interviewFragment"
             android:name="com.d208.codespeed.ui.interview.InterviewFragment"
-            android:label="InterviewFragment" />
+            android:label="InterviewFragment">
+            <action
+                android:id="@+id/action_interviewFragment_to_interviewFinishFragment"
+                app:destination="@id/interviewFinishFragment"
+                app:popUpTo="@id/interviewFragment"
+                app:popUpToInclusive="true"/>
+        </fragment>
         <fragment
             android:id="@+id/interviewFinishFragment"
             android:name="com.d208.codespeed.ui.interview.InterviewFinishFragment"

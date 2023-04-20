@@ -35,8 +35,7 @@
                 android:id="@+id/ll_interview_progress_question"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:orientation="vertical"
-                android:visibility="gone">
+                android:orientation="vertical">
                 <LinearLayout
                     android:id="@+id/ll_interview_progress_indicator"
                     android:layout_width="wrap_content"
@@ -73,7 +72,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
                     android:layout_marginHorizontal="20dp"
-                    android:progress="80"
+                    android:max="3"
                     app:trackThickness="10dp"
                     app:trackCornerRadius="4dp"
                     app:indicatorDirectionLinear="leftToRight"
@@ -82,7 +81,7 @@
             </LinearLayout>
 
             <FrameLayout
-                android:id="@+id/ll_interview_progress_answer"
+                android:id="@+id/fl_interview_progress_answer"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent">
                 <androidx.appcompat.widget.AppCompatButton
@@ -134,14 +133,13 @@
                     android:layout_height="wrap_content"
                     android:layout_marginHorizontal="20dp"
                     android:layout_marginTop="16dp"
-                    android:text="HTTP의 메소드 중 GET과 POST를 비교해서 설명하세요"
                     android:textColor="@color/black"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toTopOf="parent" />
 
                 <LinearLayout
-                    android:id="@+id/ll_interview_question"
+                    android:id="@+id/ll_interview_camera"
                     android:layout_width="0dp"
                     android:layout_height="0dp"
                     android:layout_marginHorizontal="60dp"
@@ -151,45 +149,68 @@
                     app:layout_constraintBottom_toTopOf="@+id/btn_interview"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintStart_toStartOf="parent">
-                    <ImageView
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"/>
-                </LinearLayout>
 
-                <LinearLayout
-                    android:id="@+id/ll_interview_answer"
-                    android:layout_width="0dp"
-                    android:layout_height="0dp"
-                    android:layout_marginHorizontal="60dp"
-                    android:layout_marginBottom="30dp"
-                    android:orientation="vertical"
-                    app:layout_constraintDimensionRatio="1:1.25"
-                    app:layout_constraintBottom_toTopOf="@+id/btn_interview"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintStart_toStartOf="parent">
-                    <com.airbnb.lottie.LottieAnimationView
-                        android:layout_width="40dp"
-                        android:layout_height="20dp"
-                        app:lottie_autoPlay="true"
-                        app:lottie_loop="true"
-                        app:lottie_rawRes="@raw/lottie_rec"/>
-                    <FrameLayout
+                    <androidx.constraintlayout.widget.ConstraintLayout
+                        android:id="@+id/cl_interview_camera_question"
                         android:layout_width="match_parent"
-                        android:layout_height="match_parent">
-                        <androidx.camera.view.PreviewView
-                            android:id="@+id/preview_interview"
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            app:layout_constraintBottom_toTopOf="@+id/btn_interview"
+                        android:layout_height="match_parent"
+                        android:orientation="vertical">
+
+                        <ImageView
+                            android:id="@+id/iv_interview_pose"
+                            android:layout_width="0dp"
+                            android:layout_height="0dp"
+                            android:layout_marginHorizontal="40dp"
+                            android:src="@drawable/interview_pose_v"
+                            app:layout_constraintBottom_toTopOf="@+id/tv_interview_pose"
+                            app:layout_constraintDimensionRatio="1:1"
                             app:layout_constraintEnd_toEndOf="parent"
-                            app:layout_constraintStart_toStartOf="parent" />
-                        <View
-                            android:id="@+id/view_interview_black"
+                            app:layout_constraintStart_toStartOf="parent"
+                            app:layout_constraintTop_toTopOf="parent"
+                            app:layout_constraintVertical_chainStyle="packed" />
+
+                        <TextView
+                            android:id="@+id/tv_interview_pose"
+                            style="@style/TextViewRegular.Size14"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="20dp"
+                            android:text="위 사진과 같이 얼굴이 잘 보이게\n카메라 위치를 조정해주세요."
+                            android:textColor="@color/black"
+                            android:gravity="center"
+                            app:layout_constraintBottom_toBottomOf="parent"
+                            app:layout_constraintEnd_toEndOf="parent"
+                            app:layout_constraintStart_toStartOf="parent"
+                            app:layout_constraintTop_toBottomOf="@+id/iv_interview_pose" />
+                    </androidx.constraintlayout.widget.ConstraintLayout>
+                    <LinearLayout
+                        android:id="@+id/ll_interview_camera_answer"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:orientation="vertical">
+                        <com.airbnb.lottie.LottieAnimationView
+                            android:layout_width="40dp"
+                            android:layout_height="20dp"
+                            app:lottie_autoPlay="true"
+                            app:lottie_loop="true"
+                            app:lottie_rawRes="@raw/lottie_rec"/>
+                        <FrameLayout
                             android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:background="@color/black"
-                            android:visibility="gone"/>
-                    </FrameLayout>
+                            android:layout_height="match_parent">
+                            <androidx.camera.view.PreviewView
+                                android:id="@+id/preview_interview"
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                app:layout_constraintBottom_toTopOf="@+id/btn_interview"
+                                app:layout_constraintEnd_toEndOf="parent"
+                                app:layout_constraintStart_toStartOf="parent" />
+                            <View
+                                android:id="@+id/view_interview_black"
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:background="@color/black"/>
+                        </FrameLayout>
+                    </LinearLayout>
                 </LinearLayout>
 
                 <androidx.appcompat.widget.AppCompatButton
