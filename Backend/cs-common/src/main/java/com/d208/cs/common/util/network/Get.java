@@ -58,8 +58,12 @@ public class Get {
         return this;
     }
 
-    public int getResponseCode() throws IOException {
+    public int getResponseCode() {
         return response.getStatusLine().getStatusCode();
+    }
+
+    public String getReasonPhrase() {
+        return response.getStatusLine().getReasonPhrase();
     }
 
     public String getResult() {
