@@ -3,7 +3,6 @@ package com.d208.cs.app.api.controller.question;
 import com.d208.cs.app.api.service.question.QuestionService;
 import com.d208.cs.common.dto.request.question.QuestionRequestDTO;
 import com.d208.cs.common.entity.question.Question;
-import com.d208.cs.common.util.StringUtils;
 import com.d208.cs.common.util.network.BaseResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -16,6 +15,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @Slf4j
 @RestController
@@ -85,5 +86,13 @@ public class QuestionController {
         questionService.delete(id);
 
         return BaseResponse.toResponseEntity(HttpStatus.OK, id);
+    }
+
+    @GetMapping("/best-question")
+    @Operation(description = "카테고리별 베스트 질문")
+    public ResponseEntity<?> bestQuestionByCategory() {
+        List<Question> questions = questionService.bestQuestionByCategory();
+
+        return BaseResponse.toResponseEntity(HttpStatus.OK, questions);
     }
 }

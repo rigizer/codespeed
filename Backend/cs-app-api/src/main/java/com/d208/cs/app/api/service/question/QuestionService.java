@@ -143,4 +143,12 @@ public class QuestionService implements BoardServiceWithFilter {
             throw new RuntimeException("글 삭제이(가) 실패했습니다");
         }
     }
+
+    public List<Question> bestQuestionByCategory() {
+        try {
+            return questionRepository.bestQuestionByCategory();
+        } catch (RuntimeException e) {
+            throw new RuntimeException("카테고리별 베스트 질문 조회 중 오류가 발생했습니다");
+        }
+    }
 }
