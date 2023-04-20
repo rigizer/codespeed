@@ -3,12 +3,13 @@ package com.d208.cs.app.api.service.question;
 import com.d208.cs.app.api.service.BaseBoardService;
 import com.d208.cs.common.dto.request.question.AnswerRequestDTO;
 import com.d208.cs.common.entity.question.Answer;
+import com.d208.cs.common.entity.question.Question;
 import com.d208.cs.common.repository.question.AnswerRepository;
+import com.d208.cs.common.repository.question.QuestionRepository;
 import com.d208.cs.common.util.board.BoardUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.TypeMismatchException;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,14 +19,13 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional
 @RequiredArgsConstructor
 public class AnswerService implements BaseBoardService {
-    @Autowired
-    AnswerRepository answerRepository;
+    private final AnswerRepository answerRepository;
+    private final QuestionRepository questionRepository;
 
     public Page<Answer> getList(int categoryId, int page, int rowPerPage) {
         try {
             Page<Answer> answers = answerRepository.findAll(
                 categoryId
-                ,BoardUtils.BOARD_DELETE_STATUS_FALSE
                 ,BoardUtils.pageRequestInit(
                     page
                     ,rowPerPage
@@ -77,7 +77,7 @@ public class AnswerService implements BaseBoardService {
 
     @Override
     public <T> int update(T board) {
-        if (board instanceof  AnswerRequestDTO == false) {
+        if (board instanceof AnswerRequestDTO == false) {
             throw new TypeMismatchException("올바른 타입이(가) 아닙니다", AnswerRequestDTO.class);
         }
 
@@ -108,6 +108,18 @@ public class AnswerService implements BaseBoardService {
             answerRepository.save(answer);
         } catch (RuntimeException e) {
             throw new RuntimeException("글 삭제이(가) 실패했습니다");
+        }
+    }
+
+    public Answer bestAnswer(int questionId) {
+        questionRepository.findById(questionId).orElseThrow(() -> {
+            throw new NullPointerException("존재하지 않는 게시물입니다");
+        });
+
+        try {
+            return answerRepository.bestAnswer(questionId);
+        } catch (RuntimeException e) {
+            throw new RuntimeException("베스트 답변 조회 중 오류가 발생했습니다");
         }
     }
 }

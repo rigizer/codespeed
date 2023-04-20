@@ -15,16 +15,46 @@ public interface AnswerRepository extends JpaRepository<Answer, Integer> {
                 *
             FROM answer AS a
             WHERE a.question_id = :questionId
-                AND a.is_deleted = :isDeleted
+                AND a.is_deleted = false
         """
         ,countQuery = """
             SELECT
                 COUNT(*)
             FROM answer AS a
-            WHERE a.question_id = 1
+            WHERE a.question_id = :questionId
                 AND a.is_deleted = false
         """
         ,nativeQuery = true
     )
-    Page<Answer> findAll(int questionId, boolean isDeleted, Pageable pageable);
+    Page<Answer> findAll(int questionId, Pageable pageable);
+
+    @Query(
+        value = """
+            SELECT
+                a.*
+            FROM answer AS a
+            WHERE a.id = (
+                SELECT
+                    t.answer_id
+                FROM (
+                    SELECT
+                        al.answer_id, a.created_at
+                    FROM answer AS a
+                    JOIN answer_like AS al
+                        ON a.id = al.answer_id
+                    JOIN question AS q
+                        ON a.question_id = q.id
+                    WHERE q.is_deleted = false
+                        AND a.is_deleted = false
+                        AND q.id = :questionId
+                    GROUP BY al.answer_id
+                    HAVING MAX(al.id)
+                ) AS t
+                ORDER BY t.created_at DESC, t.answer_id DESC
+                LIMIT 1
+            )
+        """
+        ,nativeQuery = true
+    )
+    Answer bestAnswer(int questionId);
 }
