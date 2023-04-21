@@ -1,5 +1,8 @@
 package com.d208.codespeed.ui.interview
 
+import android.content.Intent
+import android.speech.RecognizerIntent
+import android.speech.SpeechRecognizer
 import androidx.appcompat.widget.Toolbar
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.viewModels
@@ -7,6 +10,8 @@ import com.d208.codespeed.R
 import com.d208.codespeed.databinding.FragmentInterviewStartBinding
 import com.d208.codespeed.ui.base.BaseFragment
 import com.d208.codespeed.ui.splash.SplashViewModel
+import com.d208.codespeed.util.PermissionUtil
+import com.gun0912.tedpermission.PermissionListener
 
 class InterviewStartFragment : BaseFragment<FragmentInterviewStartBinding, InterviewViewModel>() {
 
@@ -23,8 +28,14 @@ class InterviewStartFragment : BaseFragment<FragmentInterviewStartBinding, Inter
         initToolbar()
 
         binding.btnInterviewStart.setOnClickListener {
-            // TODO : 카메라, STT 권한 받고 둘 다 허용했을 때만 이동하게 하기
-            navigate(InterviewStartFragmentDirections.actionInterviewStartFragmentToInterviewFragment())
+            PermissionUtil.getCameraAndMicPermission(object : PermissionListener {
+                override fun onPermissionGranted() {
+                    navigate(InterviewStartFragmentDirections.actionInterviewStartFragmentToInterviewFragment())
+                }
+
+                override fun onPermissionDenied(deniedPermissions: MutableList<String>?) {
+                }
+            })
         }
     }
 
