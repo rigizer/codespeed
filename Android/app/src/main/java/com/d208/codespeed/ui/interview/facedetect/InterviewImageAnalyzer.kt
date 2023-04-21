@@ -5,6 +5,8 @@ import android.graphics.*
 import android.util.Log
 import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.ImageProxy
+import androidx.fragment.app.Fragment
+import com.d208.codespeed.ui.interview.InterviewFragment
 import com.google.android.gms.tasks.Task
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.face.Face
@@ -13,6 +15,8 @@ import com.google.mlkit.vision.face.FaceDetectorOptions
 
 private const val TAG = "BaseImageAnalyzer_코드스피드"
 class InterviewImageAnalyzer : ImageAnalysis.Analyzer {
+    lateinit var fragment: Fragment
+
     private val realTimeOpts = FaceDetectorOptions.Builder()
         .setPerformanceMode(FaceDetectorOptions.PERFORMANCE_MODE_FAST)
         .setClassificationMode(FaceDetectorOptions.CLASSIFICATION_MODE_ALL)
@@ -30,7 +34,8 @@ class InterviewImageAnalyzer : ImageAnalysis.Analyzer {
         results.forEach {
             if (it.smilingProbability != null) {
                 val smileProb = it.smilingProbability
-                Log.d("코드스피드", "initCamera: ${smileProb}")
+                (fragment as? InterviewFragment)?.onImageAnalyzed(smileProb!!)
+
             }
         }
     }
