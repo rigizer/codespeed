@@ -37,7 +37,7 @@ public class BaseResponse {
 
     @Override
     public String toString() {
-        return "NormalResponse{" +
+        return "BaseResponse{" +
                 "timestamp=" + timestamp +
                 ", status=" + status +
                 ", statusName='" + statusName + '\'' +
