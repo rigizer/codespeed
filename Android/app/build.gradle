@@ -84,6 +84,9 @@ dependencies {
     // Camera X
     implementation libs.bundles.camerax
 
+    // MP Android Chart
+    implementation libs.mp.chart
+
     // junit
     testImplementation libs.junit
     androidTestImplementation libs.android.test.junit

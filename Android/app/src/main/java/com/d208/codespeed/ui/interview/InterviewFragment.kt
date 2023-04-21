@@ -1,7 +1,6 @@
 package com.d208.codespeed.ui.interview
 
 import android.os.CountDownTimer
-import android.util.Log
 import android.view.View
 import androidx.appcompat.widget.Toolbar
 import androidx.core.content.ContextCompat
@@ -12,6 +11,7 @@ import com.d208.codespeed.ui.base.BaseFragment
 import com.d208.codespeed.ui.interview.facedetect.CameraManager
 import kotlin.math.roundToInt
 
+private const val TAG = "InterviewFragment_코드스피드"
 class InterviewFragment : BaseFragment<FragmentInterviewBinding, InterviewViewModel>() {
 
     override val layoutResourceId: Int = R.layout.fragment_interview
@@ -34,7 +34,11 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding, InterviewViewMo
 
         binding.btnInterview.setOnClickListener {
             if (viewModel.isAnswerMode.value == true) {
-                val questionRes = (smileProbResult.average() * 100).roundToInt()
+                val questionRes = if (smileProbResult.isNotEmpty()) {
+                    (smileProbResult.average() * 100).roundToInt()
+                } else {
+                    0
+                }
                 attitudeResult.add(questionRes)
                 smileProbResult.clear()
 

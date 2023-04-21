@@ -53,15 +53,9 @@
                     <TextView
                         android:id="@+id/tv_interview_progress_cur"
                         style="@style/TextViewBold.Size14"
+                        android:layout_marginStart="4dp"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:textColor="@color/white" />
-                    <TextView
-                        android:id="@+id/tv_interview_progress_tot"
-                        style="@style/TextViewBold.Size14"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/title_interview_question_tot"
                         android:textColor="@color/white" />
                 </LinearLayout>
 
