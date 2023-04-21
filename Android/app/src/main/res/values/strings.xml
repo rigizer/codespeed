@@ -1,7 +1,13 @@
 <resources>
     <string name="app_name">CodeSpeed</string>
-    <!-- TODO: Remove or change this placeholder text -->
-    <string name="hello_blank_fragment">Hello blank fragment</string>
+
+    <!-- Home -->
+    <string name="content_welcome">오늘도 열심히 CS 공부 해봐요:)</string>
+    <string name="title_technic_interview_post_on">기술 면접\n모아보기</string>
+    <string name="title_technic_interview_question">기술 면접\n예상 질문</string>
+    <string name="title_simulated_interview">모의 면접</string>
+    <string name="title_ox_quiz">OX 퀴즈</string>
+    <string name="title_best_question">Best 질문</string>
 
     <!-- 모의 면접 -->
     <string name="title_interview_start">모의 면접을 통해\n실전 연습을 해보세요</string>
@@ -11,4 +17,7 @@
     <string name="title_interview_camera_guide">위 사진과 같이 얼굴이 잘 보이게\n카메라 위치를 조정해주세요.</string>
     <string name="content_interview_answer_finish">답변 완료</string>
     <string name="content_interview_answer_start">답변 시작</string>
+
+    <!-- Navigation-->
+    <string name="navigation_interview">interview</string>
 </resources>
