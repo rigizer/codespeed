@@ -7,7 +7,7 @@ object PermissionUtil {
     fun getCameraAndMicPermission(listener: PermissionListener) {
         TedPermission.create()
             .setPermissionListener(listener)
-            .setDeniedMessage("권한을 허용해주세요")
+            .setDeniedMessage("카메라, 마이크 권한을 허용해주세요")
             .setPermissions(
                 android.Manifest.permission.CAMERA,
                 android.Manifest.permission.RECORD_AUDIO
