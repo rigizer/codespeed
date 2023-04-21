@@ -47,12 +47,20 @@
                 android:id="@+id/action_interviewFragment_to_interviewFinishFragment"
                 app:destination="@id/interviewFinishFragment"
                 app:popUpTo="@id/interviewFragment"
-                app:popUpToInclusive="true"/>
+                app:popUpToInclusive="true">
+                <argument
+                    android:name="attitudeResultList"
+                    app:argType="integer[]" />
+            </action>
         </fragment>
         <fragment
             android:id="@+id/interviewFinishFragment"
             android:name="com.d208.codespeed.ui.interview.InterviewFinishFragment"
-            android:label="InterviewFinishFragment" />
+            android:label="InterviewFinishFragment">
+            <argument
+                android:name="attitudeResultList"
+                app:argType="integer[]" />
+        </fragment>
     </navigation>
 
 </navigation>

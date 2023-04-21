@@ -48,21 +48,20 @@
                         style="@style/TextViewBold.Size14"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Question "
+                        android:text="@string/title_interview_question"
                         android:textColor="@color/white" />
                     <TextView
                         android:id="@+id/tv_interview_progress_cur"
                         style="@style/TextViewBold.Size14"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="2"
                         android:textColor="@color/white" />
                     <TextView
                         android:id="@+id/tv_interview_progress_tot"
                         style="@style/TextViewBold.Size14"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text=" / 3"
+                        android:text="@string/title_interview_question_tot"
                         android:textColor="@color/white" />
                 </LinearLayout>
 
@@ -89,7 +88,6 @@
                     android:layout_width="56dp"
                     android:layout_height="56dp"
                     android:background="@drawable/bg_circle_white"
-                    android:text="60"
                     android:fontFamily="@font/noto_sans_kr_black"
                     android:textSize="20sp"
                     android:clickable="false"
@@ -175,7 +173,7 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="20dp"
-                            android:text="위 사진과 같이 얼굴이 잘 보이게\n카메라 위치를 조정해주세요."
+                            android:text="@string/title_interview_camera_guide"
                             android:textColor="@color/black"
                             android:gravity="center"
                             app:layout_constraintBottom_toBottomOf="parent"
@@ -220,7 +218,6 @@
                     android:layout_height="wrap_content"
                     android:layout_marginHorizontal="20dp"
                     android:layout_marginBottom="30dp"
-                    android:text="답변 시작"
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintStart_toStartOf="parent" />

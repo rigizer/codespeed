@@ -6,6 +6,7 @@ import androidx.camera.core.*
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
 import androidx.core.content.ContextCompat
+import androidx.fragment.app.Fragment
 import androidx.lifecycle.LifecycleOwner
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
@@ -13,6 +14,7 @@ import java.util.concurrent.Executors
 private const val TAG = "CameraManager_코드스피드"
 class CameraManager(
     private val context: Context,
+    private val interviewFragment: Fragment,
     private val finderView: PreviewView,
     private val lifecycleOwner: LifecycleOwner
 ) {
@@ -20,8 +22,9 @@ class CameraManager(
     private var preview: Preview? = null
     private var camera: Camera? = null
     private var cameraProvider: ProcessCameraProvider? = null
-    private var imageAnalyzer: ImageAnalysis? = null
+    private var imageAnalysis: ImageAnalysis? = null
     private var cameraExecutor: ExecutorService = Executors.newSingleThreadExecutor()
+    private lateinit var imageAnalyzer: InterviewImageAnalyzer
 
     fun startCamera() {
         val cameraProviderFuture = ProcessCameraProvider.getInstance(context)
@@ -30,11 +33,13 @@ class CameraManager(
                 cameraProvider = cameraProviderFuture.get()
                 preview = Preview.Builder().build()
 
-                imageAnalyzer = ImageAnalysis.Builder()
+                imageAnalyzer = InterviewImageAnalyzer()
+                imageAnalyzer.fragment = interviewFragment
+                imageAnalysis = ImageAnalysis.Builder()
                     .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
                     .build()
                     .also {
-                        it.setAnalyzer(cameraExecutor, InterviewImageAnalyzer())
+                        it.setAnalyzer(cameraExecutor, imageAnalyzer)
                     }
 
                 val cameraSelector = CameraSelector.Builder()
@@ -57,7 +62,7 @@ class CameraManager(
                 lifecycleOwner,
                 cameraSelector,
                 preview,
-                imageAnalyzer
+                imageAnalysis
             )
             preview?.setSurfaceProvider(
                 finderView.surfaceProvider
