@@ -1,7 +1,7 @@
 package com.d208.cs.app.api.service.question;
 
 import com.d208.cs.app.api.service.BoardServiceWithFilter;
-import com.d208.cs.common.dto.request.question.QuestionRequestDTO;
+import com.d208.cs.app.api.dto.request.question.QuestionRequestDTO;
 import com.d208.cs.common.entity.category.Category;
 import com.d208.cs.common.entity.question.Question;
 import com.d208.cs.common.repository.category.CategoryRepository;

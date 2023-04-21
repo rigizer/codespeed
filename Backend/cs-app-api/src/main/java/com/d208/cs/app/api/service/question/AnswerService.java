@@ -1,7 +1,7 @@
 package com.d208.cs.app.api.service.question;
 
 import com.d208.cs.app.api.service.BaseBoardService;
-import com.d208.cs.common.dto.request.question.AnswerRequestDTO;
+import com.d208.cs.app.api.dto.request.question.AnswerRequestDTO;
 import com.d208.cs.common.entity.question.Answer;
 import com.d208.cs.common.repository.question.AnswerRepository;
 import com.d208.cs.common.repository.question.QuestionRepository;
