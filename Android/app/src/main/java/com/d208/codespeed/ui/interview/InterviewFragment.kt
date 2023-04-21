@@ -23,6 +23,9 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding, InterviewViewMo
     private val attitudeResult = arrayListOf<Int>()
 
     override fun initStartView() {
+        with(binding){
+            vm = viewModel
+        }
     }
 
     override fun initDataBinding() {
