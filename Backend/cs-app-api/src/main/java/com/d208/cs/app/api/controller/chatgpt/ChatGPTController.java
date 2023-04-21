@@ -26,17 +26,17 @@ public class ChatGPTController {
     @Autowired
     ChatGPTService chatGPTService;
 
-    @GetMapping("/{text}")
+    @GetMapping("/{content}")
     @Operation(description = "ChatGPT 질의")
     @Parameters({
-        @Parameter(name = "text", description = "질의문")
+        @Parameter(name = "content", description = "질의문")
     })
-    public ResponseEntity<?> chatgpt(@PathVariable(name = "text") String text) {
-        if (StringUtils.isNullOrEmpty(text.trim())) {
+    public ResponseEntity<?> chatgpt(@PathVariable(name = "content") String content) {
+        if (StringUtils.isNullOrEmpty(content.trim())) {
             throw new RuntimeException("질의문이 없습니다");
         }
 
-        String answer = chatGPTService.chatgpt(text);
+        String answer = chatGPTService.chatgpt(content);
         return BaseResponse.toResponseEntity(HttpStatus.OK, answer);
     }
 }
