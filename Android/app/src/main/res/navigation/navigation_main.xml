@@ -25,13 +25,41 @@
         android:label="HomeFragment"
         tools:layout="@layout/fragment_home">
         <action
-            android:id="@+id/action_homeFragment_to_interviewFragment"
-            app:destination="@id/interviewFragment" />
+            android:id="@+id/action_homeFragment_to_interviewGraph"
+            app:destination="@id/interviewGraph" />
     </fragment>
-    <fragment
-        android:id="@+id/interviewFragment"
-        android:name="com.d208.codespeed.ui.interview.InterviewFragment"
-        android:label="InterviewFragment"
-        tools:layout="@layout/fragment_interview"/>
-
+    <navigation
+        android:id="@+id/interviewGraph"
+        app:startDestination="@id/interviewStartFragment">
+        <fragment
+            android:id="@+id/interviewStartFragment"
+            android:name="com.d208.codespeed.ui.interview.InterviewStartFragment"
+            android:label="InterviewStartFragment" >
+            <action
+                android:id="@+id/action_interviewStartFragment_to_interviewFragment"
+                app:destination="@id/interviewFragment" />
+        </fragment>
+        <fragment
+            android:id="@+id/interviewFragment"
+            android:name="com.d208.codespeed.ui.interview.InterviewFragment"
+            android:label="InterviewFragment">
+            <action
+                android:id="@+id/action_interviewFragment_to_interviewFinishFragment"
+                app:destination="@id/interviewFinishFragment"
+                app:popUpTo="@id/interviewFragment"
+                app:popUpToInclusive="true">
+                <argument
+                    android:name="attitudeResultList"
+                    app:argType="integer[]" />
+            </action>
+        </fragment>
+        <fragment
+            android:id="@+id/interviewFinishFragment"
+            android:name="com.d208.codespeed.ui.interview.InterviewFinishFragment"
+            android:label="InterviewFinishFragment">
+            <argument
+                android:name="attitudeResultList"
+                app:argType="integer[]" />
+        </fragment>
+    </navigation>
 </navigation>
