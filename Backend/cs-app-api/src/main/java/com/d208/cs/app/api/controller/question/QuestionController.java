@@ -1,7 +1,7 @@
 package com.d208.cs.app.api.controller.question;
 
 import com.d208.cs.app.api.service.question.QuestionService;
-import com.d208.cs.common.dto.request.question.QuestionRequestDTO;
+import com.d208.cs.app.api.dto.request.question.QuestionRequestDTO;
 import com.d208.cs.common.entity.question.Question;
 import com.d208.cs.common.util.network.BaseResponse;
 import io.swagger.v3.oas.annotations.Operation;

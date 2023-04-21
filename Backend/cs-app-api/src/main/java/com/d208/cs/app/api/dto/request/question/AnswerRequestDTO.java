@@ -1,4 +1,4 @@
-package com.d208.cs.common.dto.request.question;
+package com.d208.cs.app.api.dto.request.question;
 
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.NotBlank;
