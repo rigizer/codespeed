@@ -1,8 +1,9 @@
 package com.d208.cs.app.api.service.chatgpt;
 
+import com.d208.cs.common.entity.chatgpt.ChatGPTHistory;
+import com.d208.cs.common.repository.chatgpt.ChatGPTHistoryRepository;
 import com.d208.cs.common.util.HTTPUtils;
 import com.d208.cs.common.util.JSONUtils;
-import com.d208.cs.common.util.URLUtils;
 import com.d208.cs.common.util.network.Header;
 import com.d208.cs.common.util.network.Post;
 import com.d208.cs.common.util.network.RequestBody;
@@ -23,7 +24,27 @@ public class ChatGPTService {
     private static String API_KEY = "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";
     private static String MODEL = "gpt-3.5-turbo";
 
-    public String chatgpt(String text) {
+    private final ChatGPTHistoryRepository chatGPTHistoryRepository;
+
+    public String chatgpt(String content) {
+        JsonObject request = request(content);
+        String message = parse(content, request);
+
+        return message;
+    }
+
+    private void historyLog(String content, String message, int promptTokens, int completionTokens, int totalTokens) {
+        ChatGPTHistory chatGPTHistory = new ChatGPTHistory();
+        chatGPTHistory.setContent(content);
+        chatGPTHistory.setMessage(message);
+        chatGPTHistory.setPromptTokens(promptTokens);
+        chatGPTHistory.setCompletionTokens(completionTokens);
+        chatGPTHistory.setTotalTokens(totalTokens);
+
+        chatGPTHistoryRepository.save(chatGPTHistory);
+    }
+
+    private JsonObject request(String content) {
         Header header = new Header()
                 .append("User-Agent", HTTPUtils.USER_AGENT)
                 .append("Accept-Language", HTTPUtils.ACCEPT_LANGUAGE)
@@ -34,7 +55,7 @@ public class ChatGPTService {
         JsonArray jsonArray = new JsonArray();
         JsonObject messages = new JsonObject();
         messages.addProperty("role", "user");
-        messages.addProperty("content", text);
+        messages.addProperty("content", content);
         jsonArray.add(messages);
 
         JsonObject jsonObject = new JsonObject();
@@ -55,7 +76,7 @@ public class ChatGPTService {
                 throw new RuntimeException("통신 오류: " + post.getUrl());
             }
 
-            return parse(JSONUtils.parse(post.getResult()));
+            return JSONUtils.parse(post.getResult());
         } catch(Exception e) {
             e.printStackTrace();
             log.error("오류가 발생했습니다");
@@ -63,8 +84,8 @@ public class ChatGPTService {
         }
     }
 
-    private String parse(JsonObject jsonObject) {
-        return jsonObject
+    private String parse(String content, JsonObject request) {
+        String message = request
                 .getAsJsonArray("choices")
                 .get(0)
                 .getAsJsonObject()
@@ -72,5 +93,24 @@ public class ChatGPTService {
                 .getAsJsonObject()
                 .get("content")
                 .getAsString();
+
+        int promptTokens = request
+                .getAsJsonObject("usage")
+                .get("prompt_tokens")
+                .getAsInt();
+
+        int completionTokens = request
+                .getAsJsonObject("usage")
+                .get("completion_tokens")
+                .getAsInt();
+
+        int totalTokens = request
+                .getAsJsonObject("usage")
+                .get("total_tokens")
+                .getAsInt();
+
+        historyLog(content, message, promptTokens, completionTokens, totalTokens);
+
+        return message;
     }
 }
