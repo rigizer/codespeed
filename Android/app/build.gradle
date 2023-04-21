@@ -87,6 +87,9 @@ dependencies {
     // MP Android Chart
     implementation libs.mp.chart
 
+    // Ted Permission
+    implementation libs.tedpermission
+
     // junit
     testImplementation libs.junit
     androidTestImplementation libs.android.test.junit
