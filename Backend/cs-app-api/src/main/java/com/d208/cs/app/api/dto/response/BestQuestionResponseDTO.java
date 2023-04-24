@@ -1,0 +1,20 @@
+package com.d208.cs.app.api.dto.response;
+
+import lombok.*;
+
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@Getter
+@Setter
+public class BestQuestionResponseDTO {
+
+    private int categoryId;
+    private String title;
+    private int questionId;
+
+    @Builder
+    public BestQuestionResponseDTO(int categoryId, String title, int questionId) {
+        this.categoryId = categoryId;
+        this.title = title;
+        this.questionId = questionId;
+    }
+}
