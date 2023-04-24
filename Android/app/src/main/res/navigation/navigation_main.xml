@@ -62,4 +62,10 @@
                 app:argType="integer[]" />
         </fragment>
     </navigation>
+
+    <fragment
+        android:id="@+id/mypageFragment"
+        android:name="com.d208.codespeed.ui.mypage.MypageFragment"
+        android:label="MypageFragment"
+        tools:layout="@layout/fragment_mypage"/>
 </navigation>
