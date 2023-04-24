@@ -1,5 +1,6 @@
 package com.d208.cs.app.api.service.question;
 
+import com.d208.cs.app.api.dto.response.BestQuestionResponseDTO;
 import com.d208.cs.app.api.service.BoardServiceWithFilter;
 import com.d208.cs.app.api.dto.request.question.QuestionRequestDTO;
 import com.d208.cs.common.entity.category.Category;
@@ -144,11 +145,19 @@ public class QuestionService implements BoardServiceWithFilter {
         }
     }
 
-    public List<Question> bestQuestionByCategory() {
-        try {
-            return questionRepository.bestQuestionByCategory();
-        } catch (RuntimeException e) {
+    public List<BestQuestionResponseDTO> bestQuestionByCategory() {
+        List<Question> questions = questionRepository.bestQuestionByCategory().orElseThrow(() -> {
             throw new RuntimeException("카테고리별 베스트 질문 조회 중 오류가 발생했습니다");
-        }
+        });
+
+        List<BestQuestionResponseDTO> bestQuestions = questions.stream()
+                .map(question -> BestQuestionResponseDTO.builder()
+                        .questionId(question.getId())
+                        .categoryId(question.getCategory().getId())
+                        .title(question.getTitle())
+                        .build())
+                .collect(Collectors.toList());
+
+       return bestQuestions;
     }
 }

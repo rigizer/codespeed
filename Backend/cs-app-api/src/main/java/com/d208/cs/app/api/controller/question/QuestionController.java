@@ -1,5 +1,7 @@
 package com.d208.cs.app.api.controller.question;
 
+import com.d208.cs.app.api.dto.DataResponseDTO;
+import com.d208.cs.app.api.dto.response.BestQuestionResponseDTO;
 import com.d208.cs.app.api.service.question.QuestionService;
 import com.d208.cs.app.api.dto.request.question.QuestionRequestDTO;
 import com.d208.cs.common.entity.question.Question;
@@ -10,7 +12,6 @@ import io.swagger.v3.oas.annotations.Parameters;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -24,8 +25,8 @@ import java.util.List;
 @RequiredArgsConstructor
 @Tag(name = "Question", description = "질문")
 public class QuestionController {
-    @Autowired
-    QuestionService questionService;
+
+    private final QuestionService questionService;
 
     @GetMapping("/list/{page}/{rowPerPage}/{orderBy}/{categoryFilter}")
     @Operation(description = "질문 목록")
@@ -90,9 +91,14 @@ public class QuestionController {
 
     @GetMapping("/best-question")
     @Operation(description = "카테고리별 베스트 질문")
-    public ResponseEntity<?> bestQuestionByCategory() {
-        List<Question> questions = questionService.bestQuestionByCategory();
+    public DataResponseDTO<?> bestQuestionByCategory() {
+        List<BestQuestionResponseDTO> bestQuestionResponseDTOList = questionService.bestQuestionByCategory();
 
-        return BaseResponse.toResponseEntity(HttpStatus.OK, questions);
+        return DataResponseDTO.builder()
+                .statusCode(HttpStatus.OK.value())
+                .statusMessage("카테고리별 베스트 질문목록을 정상적으로 전송했습니다.")
+                .statusName(HttpStatus.OK.name())
+                .data(bestQuestionResponseDTOList)
+                .build();
     }
 }

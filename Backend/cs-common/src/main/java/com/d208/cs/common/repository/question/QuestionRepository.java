@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface QuestionRepository extends JpaRepository<Question, Integer> {
@@ -89,5 +90,5 @@ public interface QuestionRepository extends JpaRepository<Question, Integer> {
         )
     """
     ,nativeQuery = true)
-    List<Question> bestQuestionByCategory();
+    Optional<List<Question>> bestQuestionByCategory();
 }
