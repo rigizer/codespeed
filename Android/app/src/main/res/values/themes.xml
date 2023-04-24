@@ -58,14 +58,17 @@
     <!-- TextView -->
     <style name="TextViewBlack" parent="Widget.AppCompat.TextView">
         <item name="android:fontFamily">@font/noto_sans_kr_black</item>
+        <item name="android:includeFontPadding">false</item>
     </style>
 
     <style name="TextViewBold" parent="Widget.AppCompat.TextView">
         <item name="android:fontFamily">@font/noto_sans_kr_bold</item>
+        <item name="android:includeFontPadding">false</item>
     </style>
 
     <style name="TextViewRegular" parent="Widget.AppCompat.TextView">
         <item name="android:fontFamily">@font/noto_sans_kr_regular</item>
+        <item name="android:includeFontPadding">false</item>
     </style>
 
     <style name="TextViewBlack.Size48" parent="TextViewBlack">

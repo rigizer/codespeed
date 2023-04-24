@@ -17,15 +17,14 @@ import java.util.concurrent.TimeUnit
 import javax.inject.Named
 import javax.inject.Singleton
 
-
 @Module
 @InstallIn(SingletonComponent::class)
 internal object NetworkModule {
 
     // 로컬 서버, 싸피 서버 URL
-    private const val BASE_URL = "http://j8d204.p.ssafy.io/rumeet/"
+    private const val BASE_URL = "https://codespeed.kr/api/v1/"
     private const val BASE_URL_3 = "http://example.com:8080/rumeet/"
-
+//    "http://example.com:8081/api/v1/"
     @Provides
     @Singleton
     @Named("NoAuthHttpClient")
