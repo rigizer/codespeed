@@ -55,6 +55,20 @@ glide_version = "4.13.0"
 
 # clova
 clova_csr_version = "1.1.6"
+# lottie
+lottie_version = "5.2.0"
+
+# CameraX
+camerax_version = "1.1.0-beta01"
+
+# MPAndroid chart
+mp_chart_version = "v3.1.0"
+
+#tedpermission
+tedpermission_version = "3.3.0"
+
+# shimmer
+shimmer_version = "0.5.0"
 
 ## 사용 라이브러리 (module = 사용 라이브러리, version.ref = 사용버전(위에서 작성한 버전))
 [libraries]
@@ -133,6 +147,26 @@ mlkit = { module = "com.google.android.gms:play-services-mlkit-face-detection", 
 # clova (네이버 클로바 API)
 clova-csr = { module = "com.naver.speech.clientapi:naverspeech-ncp-sdk-android", version.ref = "clova_csr_version"}
 
+# lottie
+lottie = { module = "com.airbnb.android:lottie", version.ref = "lottie_version" }
+
+# MPAndroidChart
+mp-chart = { module = "com.github.PhilJay:MPAndroidChart", version.ref = "mp_chart_version" }
+
+#tedpermission
+tedpermission = { module = "io.github.ParkSangGwon:tedpermission-normal", version.ref = "tedpermission_version" }
+
+# Camera X
+camera-core = { module = "androidx.camera:camera-core", version.ref = "camerax_version" }
+camera-camera2 = { module = "androidx.camera:camera-camera2", version.ref = "camerax_version" }
+camera-lifecycle = { module = "androidx.camera:camera-lifecycle", version.ref = "camerax_version" }
+camera-video = { module = "androidx.camera:camera-video", version.ref = "camerax_version" }
+camera-view = { module = "androidx.camera:camera-view", version.ref = "camerax_version" }
+camera-extensions = { module = "androidx.camera:camera-extensions", version.ref = "camerax_version" }
+
+# shimmer (recyclerview 로딩 효과)
+shimmer = { module = "com.facebook.shimmer:shimmer", version.ref = "shimmer_version"}
+
 ## bundles는 여러 라이브러리를 한가지로 묶기 위함
 [bundles]
 androidx = ["androidx_core", "androidx_appcompat", "androidx-navigation-fragment-ktx", "androidx-navigation-ui-ktx", "androidx-navigation-common", "androidx-navigation-dynamic-features-fragment", "androidx-navigation-testing",
@@ -140,6 +174,7 @@ androidx = ["androidx_core", "androidx_appcompat", "androidx-navigation-fragment
 navigation = ["androidx-navigation-fragment-ktx", "androidx-navigation-ui-ktx", "androidx-navigation-common", "androidx-navigation-dynamic-features-fragment", "androidx-navigation-testing"]
 retrofit-bundles = ["retrofit", "retrofit-gson-converter", "retrofit-scalars-converter"]
 okhttp3-bundles = ["okhttp3", "okhttp3-interceptor", "okhttp3-urlconnection", "okhttp3-logging"]
+camerax = ["camera-core", "camera-camera2", "camera-lifecycle", "camera-video", "camera-view", "camera-extensions"]
 
 
 ## 안드로이드 플러그인 (프로젝트 단위의 gradle에 적용)
