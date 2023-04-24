@@ -6,6 +6,8 @@ import com.d208.codespeed.ui.base.UiState
 import com.d208.codespeed.ui.base.successOrNull
 import com.d208.codespeed.ui.home.HomeAdapter
 import com.d208.codespeed.ui.home.HomeUiModel
+import com.d208.codespeed.ui.question.board.QuestionBoardAdapter
+import com.d208.codespeed.ui.question.board.QuestionItemContent
 
 // 리사이클러뷰의 데이터 바인딩
 object RecyclerViewBindingAdapters {
@@ -14,6 +16,15 @@ object RecyclerViewBindingAdapters {
     fun RecyclerView.bindDataList(data: UiState<List<HomeUiModel>>) {
         val bindAdapter = this.adapter
         if(bindAdapter is HomeAdapter){
+            bindAdapter.submitList(data.successOrNull())
+        }
+    }
+
+    @BindingAdapter("questionBoardList")
+    @JvmStatic
+    fun RecyclerView.bindQuestionBoardList(data: UiState<List<QuestionItemContent>>) {
+        val bindAdapter = this.adapter
+        if(bindAdapter is QuestionBoardAdapter){
             bindAdapter.submitList(data.successOrNull())
         }
     }
