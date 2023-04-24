@@ -55,17 +55,37 @@
         <item name="android:textColor">@color/black</item>
     </style>
 
+    <!-- Chip -->
+    <style name="ChipItemEmerald200Style" parent="Widget.AppCompat.TextView">
+        <item name="chipBackgroundColor">@color/emerald_200</item>
+        <item name="android:fontFamily">@font/noto_sans_kr_bold</item>
+        <item name="android:textColor">@color/white</item>
+    </style>
+
+    <!-- BottomSheet -->
+    <style name="BottomSheetDialogStyle"
+        parent="Theme.Design.Light.BottomSheetDialog">
+        <item name="bottomSheetStyle">@style/BottomSheetModalStyle</item>
+    </style>
+
+    <style name="BottomSheetModalStyle" parent="Widget.Design.BottomSheet.Modal">
+        <item name="android:background">@drawable/bg_rect_radius20_white</item>
+    </style>
+
     <!-- TextView -->
     <style name="TextViewBlack" parent="Widget.AppCompat.TextView">
         <item name="android:fontFamily">@font/noto_sans_kr_black</item>
+        <item name="android:includeFontPadding">false</item>
     </style>
 
     <style name="TextViewBold" parent="Widget.AppCompat.TextView">
         <item name="android:fontFamily">@font/noto_sans_kr_bold</item>
+        <item name="android:includeFontPadding">false</item>
     </style>
 
     <style name="TextViewRegular" parent="Widget.AppCompat.TextView">
         <item name="android:fontFamily">@font/noto_sans_kr_regular</item>
+        <item name="android:includeFontPadding">false</item>
     </style>
 
     <style name="TextViewBlack.Size48" parent="TextViewBlack">

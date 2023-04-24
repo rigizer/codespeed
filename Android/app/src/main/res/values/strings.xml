@@ -20,4 +20,20 @@
 
     <!-- Navigation-->
     <string name="navigation_interview">interview</string>
+
+    <!-- fragment_question_board -->
+    <string name="title_fragment_question_bord">예상 질문</string>
+    <string name="category_network">네트워크</string>
+    <string name="category_operating_system">운영체제</string>
+    <string name="category_database">데이터베이스</string>
+    <string name="category_data_structure">자료구조</string>
+    <string name="category_language">프로그래밍언어</string>
+    <string name="category_design_pattern">디자인패턴</string>
+
+    <!-- bottomsheet_question_board_sort -->
+    <string name="title_sort">정렬</string>
+    <string name="content_recommend">좋아요 순</string>
+    <string name="content_date">최신 순</string>
+    <string name="content_comment">댓글 많은 순</string>
+
 </resources>

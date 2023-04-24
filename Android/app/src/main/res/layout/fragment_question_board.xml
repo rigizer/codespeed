@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <data>
+        <variable
+            name="vm"
+            type="com.d208.codespeed.ui.question.board.QuestionBoardViewModel" />
+    </data>
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <include
+            android:id="@+id/layout_toolbar"
+            layout="@layout/common_toolbar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/cl_fragment_question_list"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:layout_constraintTop_toBottomOf="@+id/layout_toolbar">
+
+            <HorizontalScrollView
+                android:id="@+id/hsv_fragment_question_board"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:scrollbars="none"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintLeft_toLeftOf="parent"
+                app:layout_constraintRight_toLeftOf="@+id/iv_fragment_question_board_sort">
+
+                <com.google.android.material.chip.ChipGroup
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:paddingTop="4dp"
+                    android:paddingStart="20dp"
+                    android:paddingEnd="0dp"
+                    android:paddingBottom="4dp">
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chip_fragment_question_list_network"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/category_network"
+                        style="@style/ChipItemEmerald200Style"
+                        app:onSingleClick="@{() -> vm.networkChipClickEvent()}"/>
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chip_fragment_question_list_operating_system"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/category_operating_system"
+                        style="@style/ChipItemEmerald200Style"
+                        app:onSingleClick="@{() -> vm.operatingSystemChipClickEvent()}"/>
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chip_fragment_question_list_database"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/category_database"
+                        style="@style/ChipItemEmerald200Style"
+                        app:onSingleClick="@{() -> vm.databaseChipClickEvent()}"/>
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chip_fragment_question_list_data_structure"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/category_data_structure"
+                        style="@style/ChipItemEmerald200Style"
+                        app:onSingleClick="@{() -> vm.dataStructureChipClickEvent()}"/>
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chip_fragment_question_list_language"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/category_language"
+                        style="@style/ChipItemEmerald200Style"
+                        app:onSingleClick="@{() -> vm.languageChipClickEvent()}"/>
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chip_fragment_question_list_design_pattern"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/category_design_pattern"
+                        style="@style/ChipItemEmerald200Style"
+                        app:onSingleClick="@{() -> vm.designPatternClickEvent()}"/>
+
+                </com.google.android.material.chip.ChipGroup>
+
+            </HorizontalScrollView>
+
+            <ImageView
+                android:id="@+id/iv_fragment_question_board_sort"
+                android:layout_width="wrap_content"
+                android:layout_height="0dp"
+                android:paddingStart="20dp"
+                android:paddingEnd="20dp"
+                android:src="@drawable/ic_sort"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintRight_toRightOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:onSingleClick="@{() -> vm.sortClickEvent()}"/>
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+        
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rv_fragment_question_board"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            app:questionBoardList="@{vm.questionList}"
+            app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+            app:layout_constraintTop_toBottomOf="@+id/cl_fragment_question_list"
+            app:layout_constraintBottom_toBottomOf="parent"/>
+        
+        <com.google.android.material.floatingactionbutton.FloatingActionButton
+            android:id="@+id/fab_fragment_question_board"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_margin="30dp"
+            android:src="@drawable/ic_write"
+            android:backgroundTint="@color/emerald_400"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:onSingleClick="@{() -> vm.fabClickEvent()}"/>
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</layout>
