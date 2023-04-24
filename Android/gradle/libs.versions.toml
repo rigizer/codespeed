@@ -94,6 +94,9 @@ hilt_compiler = { module = "com.google.dagger:hilt-compiler", version.ref = "hil
 # Kakao (카카오 로그인)
 kakao-sdk = { module = "com.kakao.sdk:v2-all", version.ref = "kakao_sdk_version" }
 
+# Google Cloud (OAuth)
+google_auth = { module = "com.google.android.gms:play-services-auth", version.ref = "google_auth_version" }
+
 # Jetpack Databinding (모델과 뷰 사이의 데이터 바인딩)
 databinding = { module = "androidx.databinding:databinding-runtime", version.ref = "databinding" }
 databinding_compiler = { module = "com.android.databinding:compiler", version.ref = "databinding" }

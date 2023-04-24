@@ -20,4 +20,13 @@
 
     <!-- Navigation-->
     <string name="navigation_interview">interview</string>
+
+    <!-- dialog_fragment_logout -->
+    <string name="content_logout">로그아웃 하시겠습니까?</string>
+    <string name="title_logout">로그아웃</string>
+    <string name="title_cancel">취소</string>
+
+    <!-- dialog_fragment_delete_account -->
+    <string name="content_delete_account">회원 탈퇴시, 모든 정보가 사라집니다.\n 정말로 탈퇴하시겠습니까?</string>
+    <string name="title_delete_account">회원 탈퇴</string>
 </resources>
