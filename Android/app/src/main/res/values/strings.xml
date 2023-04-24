@@ -31,4 +31,13 @@
     <string name="title_my_page_alarm">알림 설정</string>
     <string name="title_my_page_info_change">회원 정보 수정</string>
     <string name="title_my_page_withdraw">회원 탈퇴</string>
+    <!-- TODO: Remove or change this placeholder text -->
+    <string name="hello_blank_fragment">Hello blank fragment</string>
+    <string name="title_app_info_use">이용약관</string>
+    <string name="title_app_info_privacy">개인정보처리방침</string>
+    <string name="title_app_info_opensource">오픈소스 정보</string>
+    <string name="title_app_info_developer">개발자 정보</string>
+    <string name="title_app_info_version_label">버전 정보</string>
+    <string name="title_app_info_version_content">V 1.0</string>
+    <string name="title_app_info_email">ssafy8th.gumi@gmail.com</string>
 </resources>
