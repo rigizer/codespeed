@@ -90,6 +90,10 @@ dependencies {
     // Ted Permission
     implementation libs.tedpermission
 
+    // shimmer
+    implementation libs.shimmer
+//    implementation 'com.facebook.shimmer:shimmer:0.5.0'
+
     // junit
     testImplementation libs.junit
     androidTestImplementation libs.android.test.junit
