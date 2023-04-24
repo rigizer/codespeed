@@ -155,7 +155,7 @@
                             android:layout_width="0dp"
                             android:layout_height="0dp"
                             android:layout_marginHorizontal="40dp"
-                            android:src="@drawable/interview_pose_v"
+                            android:src="@drawable/ic_interview_pose"
                             app:layout_constraintBottom_toTopOf="@+id/tv_interview_pose"
                             app:layout_constraintDimensionRatio="1:1"
                             app:layout_constraintEnd_toEndOf="parent"
