@@ -87,6 +87,21 @@ dependencies {
     // naver clova
     implementation libs.clova.csr
 
+    // lottie
+    implementation libs.lottie
+
+    // Camera X
+    implementation libs.bundles.camerax
+
+    // MP Android Chart
+    implementation libs.mp.chart
+
+    // Ted Permission
+    implementation libs.tedpermission
+
+    // shimmer
+    implementation libs.shimmer
+
     // junit
     testImplementation libs.junit
     androidTestImplementation libs.android.test.junit
