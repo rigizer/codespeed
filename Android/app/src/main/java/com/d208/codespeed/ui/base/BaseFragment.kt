@@ -1,5 +1,6 @@
 package com.d208.codespeed.ui.base
 
+import android.app.Dialog
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -13,6 +14,9 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.databinding.DataBindingUtil
 import androidx.databinding.ViewDataBinding
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.NavDirections
 import androidx.navigation.NavOptions
@@ -183,5 +187,23 @@ abstract class BaseFragment<T : ViewDataBinding, R : BaseViewModel> : Fragment()
         val ime =
             requireActivity().getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
         ime.hideSoftInputFromWindow(view?.windowToken, 0)
+    }
+
+    fun showDialog(
+        dialog: Dialog,
+        lifecycleOwner: LifecycleOwner?,
+        cancelable: Boolean = true,
+        dismissHandler: (() -> Unit)? = null,
+    ) {
+        val targetEvent = if (cancelable) Lifecycle.Event.ON_STOP else Lifecycle.Event.ON_DESTROY
+        val observer = LifecycleEventObserver { _: LifecycleOwner, event: Lifecycle.Event ->
+            if (event == targetEvent && dialog.isShowing) {
+                dialog.dismiss()
+                dismissHandler?.invoke()
+            }
+        }
+        dialog.show()
+        lifecycleOwner?.lifecycle?.addObserver(observer)
+        dialog.setOnDismissListener { lifecycleOwner?.lifecycle?.removeObserver(observer) }
     }
 }
