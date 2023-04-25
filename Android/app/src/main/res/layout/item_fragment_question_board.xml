@@ -4,9 +4,6 @@
 
     <data>
         <variable
-            name="vm"
-            type="com.d208.codespeed.ui.question.board.QuestionBoardViewModel" />
-        <variable
             name="onClickListener"
             type="com.d208.codespeed.ui.question.board.QuestionBoardEventHandler" />
         <variable

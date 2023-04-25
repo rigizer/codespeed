@@ -122,7 +122,7 @@
             app:layout_constraintTop_toBottomOf="@+id/cl_fragment_question_list"
             app:layout_constraintBottom_toBottomOf="parent"/>
         
-        <com.google.android.material.floatingactionbutton.FloatingActionButton
+        <com.d208.codespeed.ui.base.MovableFloatingActionButton
             android:id="@+id/fab_fragment_question_board"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"

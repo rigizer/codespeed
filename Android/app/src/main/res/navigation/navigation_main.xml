@@ -85,10 +85,22 @@
         android:name="com.d208.codespeed.ui.question.detail.QuestionDetailFragment"
         android:label="QuestionDetailFragment"
         tools:layout="@layout/fragment_question_detail">
+        <action
+            android:id="@+id/action_questionDetailFragment_to_questionAnswerFragment"
+            app:destination="@id/questionAnswerFragment"
+            app:enterAnim="@animator/animator_enter_from_right"
+            app:popExitAnim="@animator/animator_exit_to_right"/>
+
         <argument
             android:name="commentItem"
             app:nullable="true"
             app:argType="com.d208.codespeed.ui.question.board.QuestionItemContent"/>
     </fragment>
+
+    <fragment
+        android:id="@+id/questionAnswerFragment"
+        android:name="com.d208.codespeed.ui.question.answer.QuestionAnswerFragment"
+        android:label="QuestionAnswerFragment"
+        tools:layout="@layout/fragment_question_answer"/>
 
 </navigation>
