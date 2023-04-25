@@ -1,5 +1,6 @@
 package com.d208.cs.app.api.controller.test;
 
+import com.d208.cs.app.api.dto.DataResponseDTO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -20,9 +21,12 @@ import org.springframework.web.bind.annotation.RestController;
 public class TestController {
     @GetMapping()
     @Operation(description = "success")
-    public ResponseEntity success()  {
-
-        log.debug("success");
-        return new ResponseEntity<>("success", HttpStatus.OK);
+    public DataResponseDTO<?> success()  {
+        return DataResponseDTO.builder()
+                .status(HttpStatus.OK.value())
+                .statusName(HttpStatus.OK.name())
+                .message("테스트 성공")
+                .data("success")
+                .build();
     }
 }
