@@ -26,17 +26,19 @@ public class ChatGPTHistory extends BaseEntity {
 //    private Member member;
 
     @NotNull
+    @Column(length = 600)
     private String content;
 
     @NotNull
-    String message;
+    @Column(length = 600)
+    private String message;
 
     @NotNull
-    int promptTokens;
+    private int promptTokens;
 
     @NotNull
-    int completionTokens;
+    private int completionTokens;
 
     @NotNull
-    int totalTokens;
+    private int totalTokens;
 }

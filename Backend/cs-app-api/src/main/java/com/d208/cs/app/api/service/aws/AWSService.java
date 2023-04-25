@@ -2,6 +2,10 @@ package com.d208.cs.app.api.service.aws;
 
 import com.amazonaws.services.s3.AmazonS3Client;
 import com.amazonaws.services.s3.model.ObjectMetadata;
+import com.d208.cs.app.api.dto.response.amazon.AudioResponseDTO;
+import com.d208.cs.app.api.dto.response.amazon.ImageResponseDTO;
+import com.d208.cs.common.entity.amazon.AWSS3History;
+import com.d208.cs.common.repository.amazon.AWSS3HistoryRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FilenameUtils;
@@ -18,6 +22,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class AWSService {
     private final AmazonS3Client amazonS3Client;
+    private final AWSS3HistoryRepository awss3HistoryRepository;
 
     @Value("${cloud.aws.s3.bucket}")
     private String bucket;
@@ -25,12 +30,20 @@ public class AWSService {
     @Value("${cloud.aws.s3.base-url}")
     private String baseUrl;
 
-    public String imageUpload(MultipartFile file) {
-        return fileUpload("image", file);
+    public ImageResponseDTO imageUpload(MultipartFile file) {
+        String imageUrl = fileUpload("image", file);
+
+        return ImageResponseDTO.builder()
+                .imageUrl(imageUrl)
+                .build();
     }
 
-    public String audioUpload(MultipartFile file) {
-        return fileUpload("audio", file);
+    public AudioResponseDTO audioUpload(MultipartFile file) {
+        String audioUrl = fileUpload("audio", file);
+
+        return AudioResponseDTO.builder()
+                .audioUrl(audioUrl)
+                .build();
     }
 
     public String fileUpload(String directory, MultipartFile file) {
@@ -40,23 +53,37 @@ public class AWSService {
 
         try {
             String fileFullName = file.getOriginalFilename();
-
             String fileName = FilenameUtils.getBaseName(file.getOriginalFilename());
             String fileExtension = FilenameUtils.getExtension(file.getOriginalFilename());
-
             String s3FileName = fileName + "_" + UUID.randomUUID() + "." + fileExtension;
+            String contentType = file.getContentType();
+            Long size = file.getSize();
 
             ObjectMetadata metadata = new ObjectMetadata();
-            metadata.setContentType(file.getContentType());
-            metadata.setContentLength(file.getSize());
+            metadata.setContentType(contentType);
+            metadata.setContentLength(size);
             // metadata.setContentLength(file.getInputStream().available());
 
             amazonS3Client.putObject(bucket, directory + "/" + s3FileName, file.getInputStream(), metadata);
+            String fileUrl = amazonS3Client.getUrl(bucket, directory + "/" + s3FileName).toString();
 
-            return amazonS3Client.getUrl(bucket, directory + "/" + s3FileName).toString();
+            historyLog(fileUrl, contentType, size, s3FileName, fileExtension);
+
+            return fileUrl;
         } catch (Exception e) {
             e.printStackTrace();
             throw new RuntimeException("AWS S3 파일 업로드 실패");
         }
+    }
+
+    private void historyLog(String fileUrl, String contentType, Long size, String name, String extensions) {
+        AWSS3History awss3History = new AWSS3History();
+        awss3History.setFileUrl(fileUrl);
+        awss3History.setContentType(contentType);
+        awss3History.setSize(size);
+        awss3History.setName(name);
+        awss3History.setExtension(extensions);
+
+        awss3HistoryRepository.save(awss3History);
     }
 }

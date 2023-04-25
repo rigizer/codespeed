@@ -11,17 +11,17 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class AWSS3Config {
     @Value("${cloud.aws.credentials.access-key}")
-    private String accessKey;
+    private String ACCESS_KEY;
     @Value("${cloud.aws.credentials.secret-key}")
-    private String secretKey;
+    private String SECRET_KEY;
     @Value("${cloud.aws.region.static}")
-    private String region;
+    private String REGION;
 
     @Bean
     public AmazonS3Client amazonS3Client() {
-        BasicAWSCredentials awsCredentials = new BasicAWSCredentials(accessKey, secretKey);
+        BasicAWSCredentials awsCredentials = new BasicAWSCredentials(ACCESS_KEY, SECRET_KEY);
         return (AmazonS3Client) AmazonS3ClientBuilder.standard()
-                .withRegion(region)
+                .withRegion(REGION)
                 .withCredentials(new AWSStaticCredentialsProvider(awsCredentials))
                 .build();
     }

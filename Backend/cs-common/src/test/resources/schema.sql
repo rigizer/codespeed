@@ -197,3 +197,26 @@ CREATE TABLE IF NOT EXISTS "term"
     "content" varchar(500) NOT NULL,
     "title"   varchar(200) NOT NULL
 );
+
+-- 테이블 coredb.aws_s3_history 구조 내보내기
+CREATE TABLE IF NOT EXISTS "aws_s3_history"
+(
+    "id"            INTEGER         NOT NULL AUTO_INCREMENT,
+    "file_url"      varchar(600)    NOT NULL,
+    "content_type"  varchar(200)    NOT NULL,
+    "size"          BIGINT          NOT NULL,
+    "name"          varchar(200)    NOT NULL,
+    "extension"     varchar(200)    NOT NULL,
+    "created_at"  BIGINT DEFAULT NULL,
+    "updated_at"  BIGINT DEFAULT NULL
+);
+
+-- 테이블 coredb.naver_clova_history 구조 내보내기
+CREATE TABLE IF NOT EXISTS "naver_clova_history"
+(
+    "id"        INTEGER         NOT NULL AUTO_INCREMENT,
+    "content"   varchar(600)    NOT NULL,
+    "name"      varchar(200)    NOT NULL,
+    "created_at"  BIGINT DEFAULT NULL,
+    "updated_at"  BIGINT DEFAULT NULL
+);

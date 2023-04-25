@@ -7,11 +7,13 @@ import jakarta.validation.constraints.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import lombok.ToString;
 
 @Entity
 @Table(name = "QUESTION_LIKE")
 @Getter
 @Setter
+@ToString
 @NoArgsConstructor
 public class QuestionLike extends BaseEntity {
     @Id
