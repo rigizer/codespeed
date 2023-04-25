@@ -7,6 +7,12 @@ import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.util.Date;
+
 public class NaverCloudPlatformTest {
     private final Logger logger = LoggerFactory.getLogger(this.getClass());
 
@@ -39,8 +45,20 @@ public class NaverCloudPlatformTest {
                 throw new RuntimeException("통신 오류: " + post.getUrl());
             }
 
-            System.out.println(post.getReasonPhrase());
+            InputStream is = post.getResultInputStream();
+            int read = 0;
+            byte[] bytes = new byte[1024];
 
+            String randomName = Long.valueOf(new Date().getTime()).toString();
+            File f = new File(randomName + ".mp3");
+            f.createNewFile();
+
+            OutputStream outputStream = new FileOutputStream(f);
+            while ((read = is.read(bytes)) != -1) {
+                outputStream.write(bytes, 0, read);
+            }
+
+            is.close();
         } catch (Exception e) {
             e.printStackTrace();
         }
