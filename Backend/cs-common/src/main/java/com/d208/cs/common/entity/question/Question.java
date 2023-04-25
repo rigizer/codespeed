@@ -40,5 +40,5 @@ public class Question extends BaseEntity {
     String title;
 
     @NotNull
-    private boolean isDeleted;
+    private boolean isDeleted = Boolean.FALSE;
 }

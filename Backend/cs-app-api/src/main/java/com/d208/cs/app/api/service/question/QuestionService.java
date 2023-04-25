@@ -18,10 +18,8 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -116,7 +114,6 @@ public class QuestionService implements BoardServiceWithFilter {
             question.setCategory(category);
             question.setTitle(data.getTitle());
             question.setMember(null);
-            question.setDeleted(BoardUtils.BOARD_DELETE_STATUS_FALSE);
 
             question = questionRepository.save(question);
 
