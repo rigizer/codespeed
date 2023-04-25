@@ -1,12 +1,11 @@
-package com.d208.cs.app.api.dto.response;
+package com.d208.cs.app.api.dto.response.question;
 
 import lombok.*;
 
-@NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Getter
 @Setter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class BestQuestionResponseDTO {
-
     private int categoryId;
     private String title;
     private int questionId;
