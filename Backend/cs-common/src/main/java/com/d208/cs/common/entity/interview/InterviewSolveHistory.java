@@ -5,11 +5,13 @@ import jakarta.validation.constraints.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import lombok.ToString;
 
 @Entity
 @Table(name = "INTERVIEW_SOLVE_HISTORY")
 @Getter
 @Setter
+@ToString
 @NoArgsConstructor
 public class InterviewSolveHistory {
     @Id

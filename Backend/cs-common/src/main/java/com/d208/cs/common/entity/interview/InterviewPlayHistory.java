@@ -7,11 +7,13 @@ import jakarta.validation.constraints.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import lombok.ToString;
 
 @Entity
 @Table(name = "INTERVIEW_PLAY_HISTORY")
 @Getter
 @Setter
+@ToString
 @NoArgsConstructor
 public class InterviewPlayHistory extends BaseEntity {
     @Id

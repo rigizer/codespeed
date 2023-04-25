@@ -1,5 +1,8 @@
-package com.d208.cs.app.api.controller.test;
+package com.d208.cs.app.api.controller.amazon;
 
+import com.d208.cs.app.api.dto.DataResponseDTO;
+import com.d208.cs.app.api.dto.response.amazon.AudioResponseDTO;
+import com.d208.cs.app.api.dto.response.amazon.ImageResponseDTO;
 import com.d208.cs.app.api.service.aws.AWSService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -23,17 +26,27 @@ public class AWSController {
 
     @PostMapping(value = "/s3/image", consumes = MediaType.MULTIPART_FORM_DATA_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     @Operation(description = "AWS S3 이미지 업로드")
-    public ResponseEntity s3Image(@RequestPart MultipartFile multipartFile)  {
-        String imageUrl = awsService.imageUpload(multipartFile);
+    public DataResponseDTO<?> s3Image(@RequestPart MultipartFile multipartFile)  {
+        ImageResponseDTO image = awsService.imageUpload(multipartFile);
 
-        return new ResponseEntity<>(imageUrl, HttpStatus.OK);
+        return DataResponseDTO.builder()
+                .status(HttpStatus.OK.value())
+                .statusName(HttpStatus.OK.name())
+                .message("이미지를 정상적으로 저장했습니다")
+                .data(image)
+                .build();
     }
 
     @PostMapping(value = "/s3/audio", consumes = MediaType.MULTIPART_FORM_DATA_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     @Operation(description = "AWS S3 오디오 업로드")
-    public ResponseEntity s3Audio()  {
+    public DataResponseDTO<?> s3Audio(@RequestPart MultipartFile multipartFile)  {
+        AudioResponseDTO audio = awsService.audioUpload(multipartFile);
 
-        log.debug("success");
-        return new ResponseEntity<>("success", HttpStatus.OK);
+        return DataResponseDTO.builder()
+                .status(HttpStatus.OK.value())
+                .statusName(HttpStatus.OK.name())
+                .message("오디오를 정상적으로 저장했습니다")
+                .data(audio)
+                .build();
     }
 }
