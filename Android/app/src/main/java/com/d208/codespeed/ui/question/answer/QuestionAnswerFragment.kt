@@ -27,7 +27,10 @@ class QuestionAnswerFragment : BaseFragment<FragmentQuestionAnswerBinding, Quest
         viewModel.answerEventHandler.observe(viewLifecycleOwner){
             when(it){
                 is QuestionAnswerSideEffects.WriteAnsFabClick -> {
-
+                    navigate(
+                        QuestionAnswerFragmentDirections
+                            .actionQuestionAnswerFragmentToQuestionAnswerWriteFragment()
+                    )
                 }
             }
         }
