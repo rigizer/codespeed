@@ -43,4 +43,7 @@
     <string name="content_noanswer">아직 Best 답변이 존재하지 않아요</string>
     <string name="contet_noanswer_hero">답변을 달아서\nBest 답변의 주인공이 되어보아요</string>
 
+    <!-- fragment_question_answer -->
+    <string name="title_question_answer">답변목록</string>
+
 </resources>

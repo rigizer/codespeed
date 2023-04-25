@@ -19,7 +19,6 @@ class QuestionBoardAdapter(
     ): RecyclerView.ViewHolder(binding.root){
         fun bind(data: QuestionItemContent){
             with(binding){
-                vm = viewModel
                 onClickListener = viewModel
                 questionItem = data
 

@@ -39,7 +39,9 @@ class QuestionDetailFragment: BaseFragment<FragmentQuestionDetailBinding, Questi
                     changeRecommendImg(args.commentItem!!.recommendState)
                 }
                 is QuestionDetailSideEffects.CommentClick -> {
-
+                    navigate(
+                        QuestionDetailFragmentDirections.actionQuestionDetailFragmentToQuestionAnswerFragment()
+                    )
                 }
             }
         }
