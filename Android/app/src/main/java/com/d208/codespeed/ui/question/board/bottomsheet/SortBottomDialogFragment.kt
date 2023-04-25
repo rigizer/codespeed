@@ -15,7 +15,7 @@ class SortBottomDialogFragment
 
     override fun initStartView() {
         with(binding){
-            vm = viewModel
+            onClickListener = viewModel
         }
         requireView().setBackgroundResource(R.drawable.bg_rect_radius20_white)
     }
