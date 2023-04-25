@@ -25,6 +25,7 @@ class QuestionBoardFragment: BaseFragment<FragmentQuestionBoardBinding, Question
     override fun initStartView() {
         with(binding){
             vm = viewModel
+            onClickListener = viewModel
         }
         initToolbar()
         viewModel.getChipsClickStateMap()
@@ -79,6 +80,11 @@ class QuestionBoardFragment: BaseFragment<FragmentQuestionBoardBinding, Question
 
                 }
                 is QuestionBoardSideEffects.ListItemClick -> {
+                    navigate(
+                        QuestionBoardFragmentDirections.actionQuestionBoardFragmentToQuestionDetailFragment(
+                            it.questionItemContent
+                        )
+                    )
                 }
             }
         }

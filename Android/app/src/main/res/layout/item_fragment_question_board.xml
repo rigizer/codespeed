@@ -6,7 +6,9 @@
         <variable
             name="vm"
             type="com.d208.codespeed.ui.question.board.QuestionBoardViewModel" />
-
+        <variable
+            name="onClickListener"
+            type="com.d208.codespeed.ui.question.board.QuestionBoardEventHandler" />
         <variable
             name="questionItem"
             type="com.d208.codespeed.ui.question.board.QuestionItemContent" />
@@ -26,7 +28,7 @@
             app:cardCornerRadius="12dp"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintBottom_toBottomOf="parent"
-            app:onSingleClick="@{() -> vm.listItemClickEvent()}">
+            app:onSingleClick="@{() -> onClickListener.listItemClickEvent(questionItem)}">
 
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:layout_width="match_parent"

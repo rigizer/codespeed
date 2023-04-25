@@ -1,5 +1,9 @@
 package com.d208.codespeed.ui.question.board
 
+import android.os.Parcelable
+import kotlinx.android.parcel.Parcelize
+
+@Parcelize
 data class QuestionItemContent(
     val profileImgUrl: String?,
     val nickname: String,
@@ -7,4 +11,4 @@ data class QuestionItemContent(
     val recommendCnt: Int,
     val category: String,
     val content: String
-)
+): Parcelable

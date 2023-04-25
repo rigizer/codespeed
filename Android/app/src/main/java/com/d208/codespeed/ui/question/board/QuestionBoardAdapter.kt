@@ -20,6 +20,7 @@ class QuestionBoardAdapter(
         fun bind(data: QuestionItemContent){
             with(binding){
                 vm = viewModel
+                onClickListener = viewModel
                 questionItem = data
 
                 changeRecommendImg(

@@ -151,9 +151,11 @@ class QuestionBoardViewModel: BaseViewModel(), QuestionBoardEventHandler {
         )
     }
 
-    override fun listItemClickEvent() {
+    override fun listItemClickEvent(questionItemContent: QuestionItemContent) {
         _questionSideEffect.postValue(
-            QuestionBoardSideEffects.ListItemClick
+            QuestionBoardSideEffects.ListItemClick(
+                questionItemContent
+            )
         )
     }
 }
