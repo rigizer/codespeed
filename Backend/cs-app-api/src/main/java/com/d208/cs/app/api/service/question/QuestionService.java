@@ -1,8 +1,9 @@
 package com.d208.cs.app.api.service.question;
 
-import com.d208.cs.app.api.dto.response.BestQuestionResponseDTO;
-import com.d208.cs.app.api.service.BoardServiceWithFilter;
 import com.d208.cs.app.api.dto.request.question.QuestionRequestDTO;
+import com.d208.cs.app.api.dto.response.question.BestQuestionResponseDTO;
+import com.d208.cs.app.api.dto.response.question.QuestionResponseDTO;
+import com.d208.cs.app.api.service.BoardServiceWithFilter;
 import com.d208.cs.common.entity.category.Category;
 import com.d208.cs.common.entity.question.Question;
 import com.d208.cs.common.repository.category.CategoryRepository;
@@ -13,11 +14,14 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.TypeMismatchException;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -29,19 +33,12 @@ public class QuestionService implements BoardServiceWithFilter {
     private final CategoryRepository categoryRepository;
 
     @Override
-    public Page<Question> getList(int page, int rowPerPage, int orderBy, String categoryFilter) {
-        List<Integer> filter = Arrays.asList(
-                categoryFilter
-                    .replace(" ", "")
-                    .split(",")
-            ).stream()
-            .map(i -> Integer.parseInt(i))
-            .collect(Collectors.toList());
-
+    public Page<QuestionResponseDTO> getList(int page, int rowPerPage, int orderBy, String categoryFilter) {
         try {
-            if (StringUtils.isNullOrEmpty(categoryFilter)) {
+            Page<Question> questions;
+            if (StringUtils.isNullOrEmpty(categoryFilter) == true) {
                 // 특정한 카테고리 지정없이, 전체 카테고리를 대상으로 조회하는 경우
-                return questionRepository.findAll(
+                questions = questionRepository.findAll(
                     BoardUtils.pageRequestInit(
                         page
                         ,rowPerPage
@@ -51,8 +48,15 @@ public class QuestionService implements BoardServiceWithFilter {
                 );
             } else {
                 // 특정 카테고리들에 대해 지정하여 조회하는 경우
-                return questionRepository.findAllInFilter(
-                    filter
+                questions = questionRepository.findAllByCategoryIdIn(
+                     Arrays.asList(
+                             categoryFilter
+                                    .trim()
+                                    .replace(" ", "")
+                                    .split(",")
+                        ).stream()
+                        .map(i -> Integer.parseInt(i))
+                        .collect(Collectors.toList())
                     ,BoardUtils.pageRequestInit(
                         page
                         ,rowPerPage
@@ -61,13 +65,23 @@ public class QuestionService implements BoardServiceWithFilter {
                     )
                 );
             }
+
+            return questions.map(question ->
+                    QuestionResponseDTO.builder()
+                            .id(question.getId())
+                            .memberId(question.getMember().getId())
+                            .memberNickname((question.getMember().getNickname()))
+                            .categoryId(question.getCategory().getId())
+                            .title(question.getTitle())
+                            .isDeleted(question.isDeleted())
+                            .build());
         } catch (RuntimeException e) {
             throw new RuntimeException("글 목록 조회이(가) 실패했습니다");
         }
     }
 
     @Override
-    public Question getDetail(int id) {
+    public QuestionResponseDTO getDetail(int id) {
         Question question = questionRepository.findById(id).orElseThrow(() -> {
             throw new NullPointerException("존재하지 않는 게시물입니다");
         });
@@ -76,7 +90,14 @@ public class QuestionService implements BoardServiceWithFilter {
             throw new RuntimeException("삭제된 게시물입니다");
         }
 
-        return question;
+        return QuestionResponseDTO.builder()
+                .id(question.getId())
+                .memberId(question.getMember().getId())
+                .memberNickname((question.getMember().getNickname()))
+                .categoryId(question.getCategory().getId())
+                .title(question.getTitle())
+                .isDeleted(question.isDeleted())
+                .build();
     }
 
     @Override
@@ -138,26 +159,32 @@ public class QuestionService implements BoardServiceWithFilter {
         });
 
         try {
-            question.setDeleted(BoardUtils.BOARD_DELETE_STATUS_TRUE);
-            questionRepository.save(question);
+            questionRepository.delete(question);
         } catch (RuntimeException e) {
             throw new RuntimeException("글 삭제이(가) 실패했습니다");
         }
     }
 
     public List<BestQuestionResponseDTO> bestQuestionByCategory() {
-        List<Question> questions = questionRepository.bestQuestionByCategory().orElseThrow(() -> {
-            throw new RuntimeException("카테고리별 베스트 질문 조회 중 오류가 발생했습니다");
-        });
+        List<Category> categories;
+        try {
+            categories = categoryRepository.findAll(Sort.by(Sort.Direction.ASC, "id"));
+        } catch (RuntimeException e) {
+            throw new RuntimeException("카테고리 조회 중 오류가 발생했습니다");
+        }
 
-        List<BestQuestionResponseDTO> bestQuestions = questions.stream()
-                .map(question -> BestQuestionResponseDTO.builder()
-                        .questionId(question.getId())
-                        .categoryId(question.getCategory().getId())
-                        .title(question.getTitle())
-                        .build())
+        return categories.stream()
+                .map(category -> {
+                    Question question = questionRepository.bestQuestionByCategoryId(category.getId()).orElseThrow(() -> {
+                        throw new RuntimeException("카테고리별 베스트 질문 조회 중 오류가 발생했습니다");
+                    });
+
+                    return BestQuestionResponseDTO.builder()
+                            .questionId(question.getId())
+                            .categoryId(question.getCategory().getId())
+                            .title(question.getTitle())
+                            .build();
+                })
                 .collect(Collectors.toList());
-
-       return bestQuestions;
     }
 }

@@ -1,9 +1,10 @@
 package com.d208.cs.app.api.controller.question;
 
 import com.d208.cs.app.api.dto.DataResponseDTO;
-import com.d208.cs.app.api.dto.response.BestQuestionResponseDTO;
-import com.d208.cs.app.api.service.question.QuestionService;
 import com.d208.cs.app.api.dto.request.question.QuestionRequestDTO;
+import com.d208.cs.app.api.dto.response.question.BestQuestionResponseDTO;
+import com.d208.cs.app.api.dto.response.question.QuestionResponseDTO;
+import com.d208.cs.app.api.service.question.QuestionService;
 import com.d208.cs.common.entity.question.Question;
 import com.d208.cs.common.util.network.BaseResponse;
 import io.swagger.v3.oas.annotations.Operation;
@@ -36,19 +37,24 @@ public class QuestionController {
         ,@Parameter(name = "orderBy", description = "정렬 방식 (0: 최신순, 1: 추천순)")
         ,@Parameter(name = "categoryFilter", description = "특정 카테고리 조회 (예: 1,2,4), 전체 카테고리 조회 (예: 0)")
     })
-    public ResponseEntity<?> getList(
+    public DataResponseDTO<?> getList(
             @PathVariable(name = "page") int page
             ,@PathVariable(name = "rowPerPage") int rowPerPage
             ,@PathVariable(name = "orderBy") int orderBy
             ,@PathVariable(name = "categoryFilter", required = false) String categoryFilter) {
         // 전체 조회
-        if (categoryFilter == "0") {
+        if (categoryFilter.trim().equals("0")) {
             categoryFilter = "";
         }
 
-        Page<Question> questions = questionService.getList(page, rowPerPage, orderBy, categoryFilter);
+        Page<QuestionResponseDTO> questions = questionService.getList(page, rowPerPage, orderBy, categoryFilter);
 
-        return BaseResponse.toResponseEntity(HttpStatus.OK, questions);
+        return DataResponseDTO.builder()
+                .status(HttpStatus.OK.value())
+                .statusName(HttpStatus.OK.name())
+                .message("질문목록을 정상적으로 조회했습니다")
+                .data(questions)
+                .build();
     }
 
     @GetMapping("/{id}")
@@ -56,49 +62,69 @@ public class QuestionController {
     @Parameters({
         @Parameter(name = "id", description = "질문 ID")
     })
-    public ResponseEntity<?> getDetail(@PathVariable(name = "id") int id) {
-        Question question = questionService.getDetail(id);
+    public DataResponseDTO<?> getDetail(@PathVariable(name = "id") int id) {
+        QuestionResponseDTO question = questionService.getDetail(id);
 
-        return BaseResponse.toResponseEntity(HttpStatus.OK, question);
+        return DataResponseDTO.builder()
+                .status(HttpStatus.OK.value())
+                .statusName(HttpStatus.OK.name())
+                .message("질문을 정상적으로 조회했습니다")
+                .data(question)
+                .build();
     }
 
     @PostMapping()
     @Operation(description = "질문 등록")
-    public ResponseEntity<?> insert(@RequestBody QuestionRequestDTO question) {
+    public DataResponseDTO<?> insert(@RequestBody QuestionRequestDTO question) {
         int id = questionService.insert(question);
 
-        return BaseResponse.toResponseEntity(HttpStatus.OK, id);
+        return DataResponseDTO.builder()
+                .status(HttpStatus.OK.value())
+                .statusName(HttpStatus.OK.name())
+                .message("질문을 정상적으로 등록했습니다")
+                .data(id)
+                .build();
     }
 
     @PatchMapping()
     @Operation(description = "질문 수정")
-    public ResponseEntity<?> update(@RequestBody QuestionRequestDTO question) {
+    public DataResponseDTO<?> update(@RequestBody QuestionRequestDTO question) {
         int id = questionService.update(question);
 
-        return BaseResponse.toResponseEntity(HttpStatus.OK, id);
+        return DataResponseDTO.builder()
+                .status(HttpStatus.OK.value())
+                .statusName(HttpStatus.OK.name())
+                .message("질문을 정상적으로 수정했습니다")
+                .data(id)
+                .build();
     }
 
-    @DeleteMapping()
+    @DeleteMapping("/{id}")
     @Operation(description = "질문 삭제")
     @Parameters({
         @Parameter(name = "id", description = "질문 ID")
     })
-    public ResponseEntity<?> delete(@PathVariable(name = "id") int id) {
+    public DataResponseDTO<?> delete(@PathVariable(name = "id") int id) {
         questionService.delete(id);
 
-        return BaseResponse.toResponseEntity(HttpStatus.OK, id);
+        return DataResponseDTO.builder()
+                .status(HttpStatus.OK.value())
+                .statusName(HttpStatus.OK.name())
+                .message("질문을 정상적으로 삭제했습니다")
+                .data(id)
+                .build();
     }
 
     @GetMapping("/best-question")
     @Operation(description = "카테고리별 베스트 질문")
     public DataResponseDTO<?> bestQuestionByCategory() {
-        List<BestQuestionResponseDTO> bestQuestionResponseDTOList = questionService.bestQuestionByCategory();
+        List<BestQuestionResponseDTO> bestQuestions = questionService.bestQuestionByCategory();
 
         return DataResponseDTO.builder()
                 .status(HttpStatus.OK.value())
                 .statusName(HttpStatus.OK.name())
-                .message("카테고리별 베스트 질문목록을 정상적으로 전송했습니다.")
-                .data(bestQuestionResponseDTOList)
+                .message("카테고리별 베스트 질문목록을 정상적으로 조회했습니다")
+                .data(bestQuestions)
                 .build();
     }
 }
