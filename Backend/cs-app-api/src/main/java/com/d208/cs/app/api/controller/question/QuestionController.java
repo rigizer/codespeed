@@ -95,9 +95,9 @@ public class QuestionController {
         List<BestQuestionResponseDTO> bestQuestionResponseDTOList = questionService.bestQuestionByCategory();
 
         return DataResponseDTO.builder()
-                .statusCode(HttpStatus.OK.value())
-                .statusMessage("카테고리별 베스트 질문목록을 정상적으로 전송했습니다.")
+                .status(HttpStatus.OK.value())
                 .statusName(HttpStatus.OK.name())
+                .message("카테고리별 베스트 질문목록을 정상적으로 전송했습니다.")
                 .data(bestQuestionResponseDTOList)
                 .build();
     }
