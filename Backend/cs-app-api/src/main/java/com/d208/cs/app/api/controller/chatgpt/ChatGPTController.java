@@ -1,5 +1,6 @@
 package com.d208.cs.app.api.controller.chatgpt;
 
+import com.d208.cs.app.api.dto.DataResponseDTO;
 import com.d208.cs.app.api.service.chatgpt.ChatGPTService;
 import com.d208.cs.common.util.StringUtils;
 import com.d208.cs.common.util.network.BaseResponse;
@@ -31,12 +32,17 @@ public class ChatGPTController {
     @Parameters({
         @Parameter(name = "content", description = "질의문")
     })
-    public ResponseEntity<?> chatgpt(@PathVariable(name = "content") String content) {
+    public DataResponseDTO<?> chatgpt(@PathVariable(name = "content") String content) {
         if (StringUtils.isNullOrEmpty(content.trim())) {
             throw new RuntimeException("질의문이 없습니다");
         }
 
         String answer = chatGPTService.chatgpt(content);
-        return BaseResponse.toResponseEntity(HttpStatus.OK, answer);
+        return DataResponseDTO.builder()
+                .status(HttpStatus.OK.value())
+                .statusName(HttpStatus.OK.name())
+                .message("ChatGPT API를 정상적으로 조회했습니다")
+                .data(answer)
+                .build();
     }
 }

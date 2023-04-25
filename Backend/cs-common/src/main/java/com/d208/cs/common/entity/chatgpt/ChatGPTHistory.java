@@ -7,11 +7,13 @@ import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import lombok.ToString;
 
 @Entity
 @Table(name = "CHAT_GPT_HISTORY")
 @Getter
 @Setter
+@ToString
 @NoArgsConstructor
 public class ChatGPTHistory extends BaseEntity {
     @Id
