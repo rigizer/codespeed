@@ -47,10 +47,16 @@ logging:
   log4j2:
     config: log4j2.yml
 
-aws:
-  access-key: ''
-  secret-key: ''
-  region: 'ap-northeast-2'
-  s3:
-    bucket: kkaddak
-    base-url: 'https://kkaddak.s3.ap-northeast-2.amazonaws.com/'
+cloud:
+  aws:
+    s3:
+      bucket: codespeed
+      base-url: https://codespeed.s3.ap-northeast-2.amazonaws.com/
+    credentials:
+      access-key: AKIA33TDD7VUAU5KN7WA
+      secret-key: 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
+    region:
+      static: ap-northeast-2
+      auto: false
+    stack:
+      auto: false
