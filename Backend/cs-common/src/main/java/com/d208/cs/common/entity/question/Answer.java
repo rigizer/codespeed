@@ -7,12 +7,18 @@ import jakarta.validation.constraints.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import lombok.ToString;
+import org.hibernate.annotations.SQLDelete;
+import org.hibernate.annotations.Where;
 
 @Entity
 @Table(name = "ANSWER")
 @Getter
 @Setter
+@ToString
 @NoArgsConstructor
+@SQLDelete(sql = "UPDATE answer SET IS_DELETED = true WHERE ID = ?")
+@Where(clause = "IS_DELETED = false")
 public class Answer extends BaseEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -33,5 +39,5 @@ public class Answer extends BaseEntity {
     private String content;
 
     @NotNull
-    private boolean isDeleted;
+    private boolean isDeleted = Boolean.FALSE;
 }

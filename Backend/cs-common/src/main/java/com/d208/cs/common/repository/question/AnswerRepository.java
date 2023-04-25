@@ -3,30 +3,17 @@ package com.d208.cs.common.repository.question;
 import com.d208.cs.common.entity.question.Answer;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
+import java.util.Optional;
+
 @Repository
 public interface AnswerRepository extends JpaRepository<Answer, Integer> {
-    @Query(
-        value = """
-            SELECT
-                *
-            FROM answer AS a
-            WHERE a.question_id = :questionId
-                AND a.is_deleted = false
-        """
-        ,countQuery = """
-            SELECT
-                COUNT(*)
-            FROM answer AS a
-            WHERE a.question_id = :questionId
-                AND a.is_deleted = false
-        """
-        ,nativeQuery = true
-    )
-    Page<Answer> findAll(int questionId, Pageable pageable);
+    @EntityGraph(attributePaths = {"answerLike"})
+    Page<Answer> findAllByQuestionId(int questionId, Pageable pageable);
 
     @Query(
         value = """
@@ -35,26 +22,22 @@ public interface AnswerRepository extends JpaRepository<Answer, Integer> {
             FROM answer AS a
             WHERE a.id = (
                 SELECT
-                    t.answer_id
+                    t.id
                 FROM (
                     SELECT
                         a.id, a.created_at
                     FROM answer AS a
-                    JOIN answer_like AS al
+                    LEFT JOIN answer_like AS al
                         ON a.id = al.answer_id
-                    JOIN question AS q
-                        ON a.question_id = q.id
-                    WHERE q.is_deleted = false
-                        AND a.is_deleted = false
-                        AND q.id = :questionId
+                    WHERE a.is_deleted = false
+                        AND a.question_id = :questionId
                     GROUP BY a.id
-                    HAVING IFNULL(MAX(al.id), 0)
                 ) AS t
-                ORDER BY t.created_at DESC, t.answer_id DESC
+                ORDER BY t.created_at DESC, t.id DESC
                 LIMIT 1
             )
         """
         ,nativeQuery = true
     )
-    Answer bestAnswer(int questionId);
+    Optional<Answer> bestAnswer(int questionId);
 }
