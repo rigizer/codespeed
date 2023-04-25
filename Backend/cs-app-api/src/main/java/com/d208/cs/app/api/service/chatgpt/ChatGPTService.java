@@ -12,21 +12,36 @@ import com.google.gson.JsonObject;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.http.HttpStatus;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.Optional;
 
 @Slf4j
 @Service
 @Transactional
 @RequiredArgsConstructor
 public class ChatGPTService {
-    private static String API_URL = "https://api.openai.com/v1/chat/completions";
-    private static String API_KEY = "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";
-    private static String MODEL = "gpt-3.5-turbo";
+    @Value("${openai.chatgpt.api-url}")
+    private String API_URL;
+
+    @Value("${openai.chatgpt.api-key}")
+    private String API_KEY;
+
+    @Value("${openai.chatgpt.model}")
+    private String MODEL;
 
     private final ChatGPTHistoryRepository chatGPTHistoryRepository;
 
     public String chatgpt(String content) {
+        // 기존에 동일한 내용으로 조회된 content가 있는지 확인
+        // 있으면 기존에 ChatGPT로부터 받아온 답변을 보내준다
+        Optional<ChatGPTHistory> chatGPTHistory = chatGPTHistoryRepository.findByContent(content);
+        if (chatGPTHistory.isPresent()) {
+            return chatGPTHistory.get().getMessage();
+        }
+
         JsonObject request = request(content);
         String message = parse(content, request);
 
