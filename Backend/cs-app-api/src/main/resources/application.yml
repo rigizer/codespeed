@@ -70,6 +70,6 @@ cloud:
   naver:
     clova:
       api-url: https://naveropenapi.apigw.ntruss.com/tts-premium/v1/tts
-    credentials:
-      client-id: g2qn6s5pja
-      client-secret: klqbFd1xE2xmX9MYObqUFtqNKHkV7kEDWMojtMUF
+      credentials:
+        client-id: g2qn6s5pja
+        client-secret: klqbFd1xE2xmX9MYObqUFtqNKHkV7kEDWMojtMUF
