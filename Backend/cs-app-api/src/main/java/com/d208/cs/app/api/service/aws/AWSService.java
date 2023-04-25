@@ -4,6 +4,7 @@ import com.amazonaws.services.s3.AmazonS3Client;
 import com.amazonaws.services.s3.model.ObjectMetadata;
 import com.d208.cs.app.api.dto.response.amazon.AudioResponseDTO;
 import com.d208.cs.app.api.dto.response.amazon.ImageResponseDTO;
+import com.d208.cs.app.api.dto.response.naver.VoiceResponseDTO;
 import com.d208.cs.common.entity.amazon.AWSS3History;
 import com.d208.cs.common.repository.amazon.AWSS3HistoryRepository;
 import lombok.RequiredArgsConstructor;
@@ -14,6 +15,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.File;
 import java.util.UUID;
 
 @Slf4j
@@ -46,6 +48,46 @@ public class AWSService {
                 .build();
     }
 
+    public VoiceResponseDTO voiceUpload(File file) {
+        String voiceUrl = fileUpload("audio", file);
+
+        return VoiceResponseDTO.builder()
+                .voiceUrl(voiceUrl)
+                .build();
+    }
+
+    // File Upload
+    public String fileUpload(String directory, File file) {
+        if (file == null) {
+            throw new NullPointerException("정상적인 파일 형태가 아닙니다");
+        }
+
+        try {
+            String fileFullName = file.getName();
+            String fileName = FilenameUtils.getBaseName(file.getName());
+            String fileExtension = FilenameUtils.getExtension(file.getName());
+            String s3FileName = fileName + "_" + UUID.randomUUID() + "." + fileExtension;
+            String contentType = "audio/mp3";
+            Long size = file.length();
+
+            ObjectMetadata metadata = new ObjectMetadata();
+            metadata.setContentType(contentType);
+            metadata.setContentLength(size);
+            // metadata.setContentLength(file.getInputStream().available());
+
+            amazonS3Client.putObject(bucket, directory + "/" + s3FileName, file);
+            String fileUrl = amazonS3Client.getUrl(bucket, directory + "/" + s3FileName).toString();
+
+            historyLog(fileUrl, contentType, size, s3FileName, fileExtension);
+
+            return fileUrl;
+        } catch (Exception e) {
+            e.printStackTrace();
+            throw new RuntimeException("AWS S3 파일 업로드 실패");
+        }
+    }
+
+    // Multipart Upload
     public String fileUpload(String directory, MultipartFile file) {
         if (file == null) {
             throw new NullPointerException("정상적인 파일 형태가 아닙니다");

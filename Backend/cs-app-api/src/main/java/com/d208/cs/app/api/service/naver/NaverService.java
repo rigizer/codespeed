@@ -12,6 +12,10 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.io.File;
+import java.io.InputStream;
+import java.util.Date;
+
 @Slf4j
 @Service
 @Transactional
@@ -28,7 +32,7 @@ public class NaverService {
     @Value("${cloud.naver.clova.credentials.client-secret}")
     public String CLIENT_SECRET;
 
-    public VoiceResponseDTO clovaVoice(String content) {
+    public File clovaVoice(String content) {
         try {
             Header header = new Header()
                     .append("X-NCP-APIGW-API-KEY-ID", CLIENT_ID)
@@ -49,14 +53,29 @@ public class NaverService {
 
                 throw new RuntimeException("알 수 없는 통신 오류");
             }
+
+            File file =  getFile(post.getResultInputStream());
+            historyLog(content, file.getName());
+
+            return file;
         } catch (Exception e) {
             throw new RuntimeException("통신 오류");
         }
+    }
 
-        
+    private File getFile(InputStream is) {
+        try {
+            int read = 0;
+            byte[] bytes = new byte[1024];
 
+            String randomName = Long.valueOf(new Date().getTime()).toString();
+            File f = new File(randomName + ".mp3");
+            f.createNewFile();
 
-        return null;
+            return f;
+        } catch (Exception e) {
+            throw new RuntimeException("파일 생성중 오류가 발생했습니다");
+        }
     }
 
     private void historyLog(String content, String name) {
