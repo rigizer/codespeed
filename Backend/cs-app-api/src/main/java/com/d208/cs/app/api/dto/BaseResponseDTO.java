@@ -8,14 +8,14 @@ import lombok.*;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class BaseResponseDTO {
 
-    private int statusCode;
-    private String statusMessage;
+    private int status;
     private String statusName;
+    private String message;
     private final Long timestamp = System.currentTimeMillis();
 
-    public BaseResponseDTO(int statusCode, String statusMessage, String statusName) {
-        this.statusCode = statusCode;
-        this.statusMessage = statusMessage;
+    public BaseResponseDTO(int status, String statusName, String message) {
+        this.status = status;
         this.statusName = statusName;
+        this.message = message;
     }
 }
