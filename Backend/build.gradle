@@ -105,6 +105,9 @@ project(':cs-app-api') {
         // aws s3
         implementation 'org.springframework.cloud:spring-cloud-starter-aws:2.2.6.RELEASE'
 
+        // apache-commons-io
+        implementation 'commons-io:commons-io:2.11.0'
+
         // swagger-openapi
         implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.0.2'
     }
