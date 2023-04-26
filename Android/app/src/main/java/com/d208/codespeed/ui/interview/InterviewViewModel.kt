@@ -55,11 +55,14 @@ class InterviewViewModel @Inject constructor(
 
     fun getVoice() = baseViewModelScope.launch {
         _voice.postValue(UiState.Loading)
+        showLoading()
         getVoiceUseCase(questions[questionNum])
             .onSuccess {
                 _voice.postValue(UiState.Success(it))
+                dismissLoading()
             }
             .onError { e ->
+                dismissLoading()
                 when (e) {
                     is ServerNotFoundException -> Log.e(TAG, "checkAppState: 서버 찾지 못함")
                     is InternalServerErrorException -> Log.e(TAG, "checkAppState: 서버 내부 오류")
