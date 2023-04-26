@@ -39,8 +39,8 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding,InterviewViewMod
 
     override val viewModel: InterviewViewModel by viewModels()
 
-    private lateinit var cameraManager: CameraManager
-    private lateinit var timer: CountDownTimer
+    private var cameraManager: CameraManager? = null
+    private var timer: CountDownTimer? = null
     private val smileProbResult = arrayListOf<Float>()
     private val attitudeResult = arrayListOf<Int>()
 
@@ -81,9 +81,14 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding,InterviewViewMod
         super.onStop()
         // NOTE : release() must be called on stop time.
         naverRecognizer!!.getSpeechRecognizer()!!.release()
-//        timer.cancel()
         releaseVoice()
 
+        if (timer != null) {
+            timer!!.cancel()
+        }
+        if (cameraManager != null) {
+            cameraManager!!.stopCamera()
+        }
     }
 
     override fun initStartView() {
@@ -115,8 +120,13 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding,InterviewViewMod
                 attitudeResult.add(questionRes)
                 smileProbResult.clear()
 
-                cameraManager.stopCamera()
-                timer.cancel()
+                if (timer != null) {
+                    timer!!.cancel()
+                }
+                if (cameraManager != null) {
+                    cameraManager!!.stopCamera()
+                }
+
                 viewModel.setInterviewMode(false)
 
                 if (viewModel.questionNum == 2) {
@@ -201,9 +211,9 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding,InterviewViewMod
             this,
             binding.previewInterview,
             this
-        )
-
-        cameraManager.startCamera()
+        ).also {
+            it.startCamera()
+        }
     }
 
     private fun startTimer() {
@@ -221,7 +231,9 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding,InterviewViewMod
                     }
                 }
                 override fun onFinish() {
-                    cameraManager.stopCamera()
+                    if (cameraManager != null) {
+                        cameraManager!!.stopCamera()
+                    }
                     viewInterviewBlack.visibility = View.VISIBLE
                     toastMessage("답변 시간이 종료되었습니다.\n계속해서 다음 문제를 진행해주세요.")
                 }
