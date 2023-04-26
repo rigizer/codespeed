@@ -68,15 +68,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
 
         viewModel.errorEvent.observe(viewLifecycleOwner) {
             when (it) {
-                is ServerNotFoundException -> {
-                }
-            }
-        }
 
-        viewModel.errorEvent.observe(viewLifecycleOwner) {
-            when (it) {
-                is ServerNotFoundException -> {
-                }
             }
         }
     }
