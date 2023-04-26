@@ -24,8 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 @Tag(name = "ChatGPT", description = "ChatGPT")
 public class ChatGPTController {
-    @Autowired
-    ChatGPTService chatGPTService;
+    private final ChatGPTService chatGPTService;
 
     @GetMapping("/{content}")
     @Operation(description = "ChatGPT 질의")
