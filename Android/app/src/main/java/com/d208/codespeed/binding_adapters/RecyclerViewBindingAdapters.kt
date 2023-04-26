@@ -9,18 +9,18 @@ import com.d208.codespeed.ui.base.UiState
 import com.d208.codespeed.ui.base.successOrNull
 import com.d208.codespeed.ui.home.BestQuestionUiModel
 import com.d208.codespeed.ui.home.HomeAdapter
-import com.d208.codespeed.ui.home.HomeUiModel
 import com.facebook.shimmer.ShimmerFrameLayout
 
 // 리사이클러뷰의 데이터 바인딩
 private const val TAG = "RecyclerViewBindingAdapters_코드스피드"
+
 object RecyclerViewBindingAdapters {
     @SuppressLint("LongLogTag")
     @BindingAdapter("homes")
     @JvmStatic
     fun RecyclerView.bindDataList(data: UiState<List<BestQuestionUiModel>>) {
         val bindAdapter = this.adapter
-        if(bindAdapter is HomeAdapter){
+        if (bindAdapter is HomeAdapter) {
             bindAdapter.submitList(data.successOrNull())
         }
     }
@@ -28,11 +28,12 @@ object RecyclerViewBindingAdapters {
     @BindingAdapter("shimmer")
     @JvmStatic
     fun ShimmerFrameLayout.bindData(data: UiState<List<*>>) {
-        when(data){
-            is UiState.Success ->{
+        when (data) {
+            is UiState.Success -> {
                 this.stopShimmer()
                 this.visibility = View.INVISIBLE
-            }else ->{
+            }
+            else -> {
                 this.startShimmer()
                 this.visibility = View.VISIBLE
             }

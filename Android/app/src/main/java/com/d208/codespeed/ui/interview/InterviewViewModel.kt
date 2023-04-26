@@ -4,6 +4,7 @@ import androidx.lifecycle.LiveData
 import com.d208.codespeed.common.SingleLiveEvent
 import com.d208.codespeed.ui.base.BaseViewModel
 
+private const val TAG = "InterviewViewModel_코드스피드"
 class InterviewViewModel: BaseViewModel() {
     private var _isAnswerMode = SingleLiveEvent<Boolean>()
     val isAnswerMode: LiveData<Boolean> get() = _isAnswerMode

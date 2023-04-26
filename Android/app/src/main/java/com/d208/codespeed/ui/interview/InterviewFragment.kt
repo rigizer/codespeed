@@ -5,10 +5,9 @@ import android.view.View
 import androidx.appcompat.widget.Toolbar
 import androidx.core.content.ContextCompat
 import android.content.Context
-import android.os.Environment
-import android.os.Handler
-import android.os.Looper
-import android.os.Message
+import android.media.AudioManager
+import android.media.MediaPlayer
+import android.os.*
 import android.util.Log
 import androidx.fragment.app.viewModels
 import com.d208.codespeed.R
@@ -18,12 +17,17 @@ import com.d208.codespeed.ui.base.BaseFragment
 import com.d208.codespeed.ui.interview.facedetect.CameraManager
 import kotlin.math.roundToInt
 import com.naver.speech.clientapi.SpeechRecognitionResult
+import dagger.hilt.android.AndroidEntryPoint
+import java.io.*
 import java.lang.ref.WeakReference
 
-private const val TAG = "InterviewFragment_코드스피드"
-class InterviewFragment : BaseFragment<FragmentInterviewBinding, InterviewViewModel>() {
 
-    override val layoutResourceId: Int = R.layout.fragment_interview
+private const val TAG = "InterviewFragment_코드스피드"
+@AndroidEntryPoint
+class InterviewFragment : BaseFragment<FragmentInterviewBinding,InterviewViewModel>() {
+    override val layoutResourceId: Int
+        get() = R.layout.fragment_interview
+
     override val viewModel: InterviewViewModel by viewModels()
 
     private lateinit var cameraManager: CameraManager
@@ -38,6 +42,8 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding, InterviewViewMo
     private var writer: AudioWriterPCM? = null
 
     private lateinit var mainActivity: MainActivity
+
+    private var mediaPlayer: MediaPlayer? = null
 
     override fun onAttach(context: Context) {
         super.onAttach(context)
@@ -83,6 +89,8 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding, InterviewViewMo
     override fun initAfterBinding() {
         initToolbar()
         setObserver()
+        handler = RecognitionHandler(this)
+        naverRecognizer = NaverRecognizer(requireContext(), handler, resources.getString(R.string.NAVER_CLIENT_ID))
 
         binding.btnInterview.setOnClickListener {
             if (viewModel.isAnswerMode.value == true) {
@@ -121,9 +129,23 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding, InterviewViewMo
     }
 
     private fun setAnswerMode() {
+
+        val url = "http://example.com:40083/Files/USB-64GB/rec.m4a" // your URL here
+        try {
+            val mediaPlayer: MediaPlayer = MediaPlayer().apply {
+//                setAudioStreamType(AudioManager.STREAM_MUSIC)
+                reset()
+                setDataSource(url)
+                prepare() // might take long! (for buffering, etc)
+                start()
+            }
+        }catch (e:Exception){
+            Log.d(TAG, "initAfterBinding: ${e.message}")
+        }
+
         binding.apply {
             val questionNum = viewModel.questionNum.plus(1)
-
+            Log.d(TAG, "setAnswerMode: $questionNum")
             tvInterviewProgressCur.text = questionNum.toString()
             tvInterviewQuestion.text = viewModel.questions[viewModel.questionNum]
             viewInterviewBlack.visibility = View.GONE
@@ -199,8 +221,6 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding, InterviewViewMo
 
     fun onImageAnalyzed(smileProb: Float) {
         smileProbResult.add(smileProb)
-        handler = RecognitionHandler(this)
-        naverRecognizer = NaverRecognizer(requireContext(), handler, resources.getString(R.string.NAVER_CLIENT_ID))
     }
 
     fun speechStart(){
