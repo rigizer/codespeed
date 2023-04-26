@@ -4,23 +4,87 @@ import android.os.CountDownTimer
 import android.view.View
 import androidx.appcompat.widget.Toolbar
 import androidx.core.content.ContextCompat
+import android.content.Context
+import android.content.Context.AUDIO_SERVICE
+import android.media.AudioAttributes
+import android.media.AudioFocusRequest
+import android.media.AudioManager
+import android.media.MediaPlayer
+import android.os.*
+import android.util.Log
+import androidx.annotation.RequiresApi
+import androidx.core.content.ContextCompat.getSystemService
+import androidx.core.content.getSystemService
 import androidx.fragment.app.viewModels
 import com.d208.codespeed.R
 import com.d208.codespeed.databinding.FragmentInterviewBinding
+import com.d208.codespeed.ui.activities.MainActivity
 import com.d208.codespeed.ui.base.BaseFragment
+import com.d208.codespeed.ui.base.UiState
 import com.d208.codespeed.ui.interview.facedetect.CameraManager
 import kotlin.math.roundToInt
+import com.naver.speech.clientapi.SpeechRecognitionResult
+import dagger.hilt.android.AndroidEntryPoint
+import java.io.*
+import java.lang.ref.WeakReference
+import java.util.concurrent.TimeUnit
+
 
 private const val TAG = "InterviewFragment_코드스피드"
-class InterviewFragment : BaseFragment<FragmentInterviewBinding, InterviewViewModel>() {
+@RequiresApi(Build.VERSION_CODES.O)
+@AndroidEntryPoint
+class InterviewFragment : BaseFragment<FragmentInterviewBinding,InterviewViewModel>(),AudioManager.OnAudioFocusChangeListener {
+    override val layoutResourceId: Int
+        get() = R.layout.fragment_interview
 
-    override val layoutResourceId: Int = R.layout.fragment_interview
     override val viewModel: InterviewViewModel by viewModels()
 
     private lateinit var cameraManager: CameraManager
     private lateinit var timer: CountDownTimer
     private val smileProbResult = arrayListOf<Float>()
     private val attitudeResult = arrayListOf<Int>()
+
+    private var recognitionHandler: RecognitionHandler? = null
+    private var naverRecognizer: NaverRecognizer? = null
+
+    private var mResult: String? = null
+    private var writer: AudioWriterPCM? = null
+
+    private lateinit var mainActivity: MainActivity
+
+    private var mediaPlayer: MediaPlayer? = null
+    private lateinit var audioManager: AudioManager
+    private lateinit var audioFocusRequest: AudioFocusRequest
+
+    override fun onAttach(context: Context) {
+        super.onAttach(context)
+        mainActivity = context as MainActivity
+    }
+
+    override fun onStart() {
+        super.onStart()
+        // NOTE : initialize() must be called on start time.
+        naverRecognizer!!.getSpeechRecognizer()!!.initialize()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        mResult = ""
+        with(binding) {
+            tvSttResult.text = ""
+            btnStt.setText(R.string.title_start)
+            btnStt.isEnabled = true
+        }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        // NOTE : release() must be called on stop time.
+        naverRecognizer!!.getSpeechRecognizer()!!.release()
+//        timer.cancel()
+        releaseVoice()
+
+    }
 
     override fun initStartView() {
         with(binding){
@@ -29,11 +93,17 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding, InterviewViewMo
     }
 
     override fun initDataBinding() {
+        binding.tvSttResult.text = resources.getString(R.string.KAKAO_NATIVE_KEY)
+        binding.btnStt.setOnClickListener {
+            speechStart()
+        }
     }
 
     override fun initAfterBinding() {
         initToolbar()
         setObserver()
+        recognitionHandler = RecognitionHandler(this)
+        naverRecognizer = NaverRecognizer(requireContext(), recognitionHandler, resources.getString(R.string.NAVER_CLIENT_ID))
 
         binding.btnInterview.setOnClickListener {
             if (viewModel.isAnswerMode.value == true) {
@@ -69,12 +139,21 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding, InterviewViewMo
                 setQuestionMode()
             }
         }
+
+        viewModel.voice.observe(viewLifecycleOwner){
+            when(it){
+                is UiState.Success -> {
+                    startVoice(it.data.voiceUrl)
+                }
+                else -> {}
+            }
+        }
     }
 
     private fun setAnswerMode() {
+        releaseVoice()
         binding.apply {
             val questionNum = viewModel.questionNum.plus(1)
-
             tvInterviewProgressCur.text = questionNum.toString()
             tvInterviewQuestion.text = viewModel.questions[viewModel.questionNum]
             viewInterviewBlack.visibility = View.GONE
@@ -91,9 +170,9 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding, InterviewViewMo
     }
 
     private fun setQuestionMode() {
+        viewModel.getVoice()
         binding.apply {
             val questionNum = viewModel.questionNum.plus(1)
-
             lpiInterview.progress = questionNum
             tvInterviewProgressCur.text = questionNum.toString()
             tvInterviewQuestion.text = viewModel.questions[viewModel.questionNum]
@@ -105,6 +184,8 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding, InterviewViewMo
             llInterviewCameraAnswer.visibility = View.GONE
         }
     }
+
+
 
     private fun initToolbar() {
         val toolbar : Toolbar = binding.layoutToolbar.tbToolbar
@@ -148,12 +229,155 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding, InterviewViewMo
         }
     }
 
-    override fun onStop() {
-        super.onStop()
-        timer.cancel()
-    }
-
     fun onImageAnalyzed(smileProb: Float) {
         smileProbResult.add(smileProb)
     }
+
+    fun speechStart(){
+        with(binding) {
+            if(!naverRecognizer?.getSpeechRecognizer()?.isRunning!!) {
+                // Start button is pushed when SpeechRecognizer's state is inactive.
+                // Run SpeechRecongizer by calling recognize().
+                mResult = ""
+                tvSttResult.text = "Connecting..."
+                btnStt.setText(R.string.title_stop)
+                naverRecognizer?.recognize()
+            } else {
+                Log.d(TAG, "stop and wait Final Result")
+                btnStt.isEnabled = false;
+                naverRecognizer?.getSpeechRecognizer()?.stop()
+            }
+        }
+    }
+
+    // Handle speech recognition Messages.
+    private fun handleMessage(msg: Message) {
+        with(binding) {
+            when (msg.what) {
+                R.id.clientReady -> {
+                    // Now an user can speak.
+                    tvSttResult.text = "Connected"
+                    writer = AudioWriterPCM(
+                        Environment.getExternalStorageDirectory().absolutePath + "/NaverSpeechTest"
+                    )
+                    writer!!.open("Test")
+                }
+                R.id.audioRecording -> writer!!.write((msg.obj as ShortArray))
+                R.id.partialResult -> {
+                    // Extract obj property typed with String.
+                    mResult = msg.obj.toString()
+                    tvSttResult.text = mResult
+                }
+                R.id.finalResult -> {
+                    // Extract obj property typed with String array.
+                    // The first element is recognition result for speech.
+                    val speechRecognitionResult = msg.obj as SpeechRecognitionResult
+                    val results = speechRecognitionResult.results
+                    val strBuf = StringBuilder()
+                    for (result in results) {
+                        strBuf.append(result)
+                        strBuf.append("\n")
+                    }
+                    mResult = strBuf.toString()
+                    tvSttResult.text = mResult
+                }
+                R.id.recognitionError -> {
+                    if (writer != null) {
+                        writer!!.close()
+                    }
+                    mResult = "Error code : " + msg.obj.toString()
+                    tvSttResult.text = mResult
+                    btnStt.setText(R.string.title_start)
+                    btnStt.isEnabled = true
+                }
+                R.id.clientInactive -> {
+                    if (writer != null) {
+                        writer!!.close()
+                    }
+                    btnStt.setText(R.string.title_start)
+                    btnStt.isEnabled = true
+                }
+            }
+        }
+    }
+
+    // Declare handler for handling SpeechRecognizer thread's Messages.
+    internal class RecognitionHandler(fragment: InterviewFragment) : Handler(Looper.getMainLooper()) {
+        private val mFragment: WeakReference<InterviewFragment> = WeakReference(fragment)
+
+        override fun handleMessage(msg: Message) {
+            val fragment = mFragment.get()
+            fragment?.handleMessage(msg)
+        }
+    }
+
+    // 서버에서 받은 Clova Voice 재생
+    private fun startVoice(voiceUrl: String){
+        try {
+            mediaPlayer = MediaPlayer().apply {
+                setAudioAttributes(
+                    AudioAttributes.Builder()
+                        .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                        .setUsage(AudioAttributes.USAGE_MEDIA)
+                        .build()
+                )
+                reset()
+                setDataSource(voiceUrl)
+                prepareAsync()
+                setOnPreparedListener {
+                    it.start()
+                }
+            }
+        }catch (e:Exception){
+            Log.d(TAG, "재생 오류 발생: ${e.message}")
+        }
+
+        audioManager = requireContext().getSystemService(AUDIO_SERVICE) as AudioManager
+
+        // 오디오 포커스 요청
+        val audioAttributes = AudioAttributes.Builder()
+            .setUsage(AudioAttributes.USAGE_MEDIA)
+            .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+            .build()
+
+        audioFocusRequest = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
+            .setAudioAttributes(audioAttributes)
+            .setAcceptsDelayedFocusGain(true)
+            .setOnAudioFocusChangeListener(this)
+            .build()
+
+        audioManager.requestAudioFocus(audioFocusRequest)
+    }
+
+    // MediaPlayer 해지
+    private fun releaseVoice(){
+        if(mediaPlayer != null) {
+            mediaPlayer!!.release()
+            mediaPlayer = null
+        }
+    }
+
+    // AudioFocus 따른 Listener
+    override fun onAudioFocusChange(focusChange: Int) {
+        when (focusChange) {
+            AudioManager.AUDIOFOCUS_GAIN -> {
+                // 오디오 포커스 재획득 시
+                mediaPlayer?.start()
+            }
+            AudioManager.AUDIOFOCUS_LOSS -> {
+                // 오디오 포커스 상실 시
+                mediaPlayer?.stop()
+                releaseVoice()
+            }
+            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> {
+                // 오디오 포커스 일시적 상실 시
+                mediaPlayer?.pause()
+            }
+            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> {
+                // 오디오 포커스 일시적 상실 (볼륨 낮춤) 시
+                mediaPlayer?.setVolume(0.2f, 0.2f)
+            }
+        }
+    }
 }
+

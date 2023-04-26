@@ -5,14 +5,19 @@ plugins {
     id 'kotlin-kapt'
 }
 
+def Properties properties = new Properties()
+properties.load(project.rootProject.file('local.properties').newDataInputStream())
+
 android {
     namespace 'com.d208.codespeed.data'
-    compileSdk 32
+    compileSdk 33
 
     defaultConfig {
         minSdk 21
-        targetSdk 32
+        targetSdk 33
 
+        buildConfigField("String", "NAVER_CLIENT_ID", properties.getProperty('naver.client.id'))
+        buildConfigField("String", "NAVER_CLIENT_SECRET", properties.getProperty('naver.client.secret'))
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         consumerProguardFiles "consumer-rules.pro"
     }

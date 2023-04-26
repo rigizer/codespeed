@@ -1,6 +1,7 @@
 package com.d208.codespeed.data.di
 
 import com.d208.codespeed.data.api.AuthApi
+import com.d208.codespeed.data.api.InterviewApi
 import com.d208.codespeed.data.api.QuestionApi
 import dagger.Module
 import dagger.Provides
@@ -39,5 +40,13 @@ internal object ApiModule {
         @Named("NoAuth") retrofit: Retrofit
     ) : QuestionApi{
         return retrofit.create(QuestionApi::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun provideInterviewApi(
+        @Named("NoAuth") retrofit: Retrofit
+    ): InterviewApi{
+        return retrofit.create(InterviewApi::class.java)
     }
 }

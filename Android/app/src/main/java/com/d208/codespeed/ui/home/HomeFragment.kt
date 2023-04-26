@@ -5,19 +5,21 @@ import android.util.Log
 import androidx.activity.OnBackPressedCallback
 import androidx.fragment.app.viewModels
 import com.d208.codespeed.R
+import com.d208.codespeed.data.remote.ServerNotFoundException
 import com.d208.codespeed.databinding.FragmentHomeBinding
 import com.d208.codespeed.ui.activities.MainActivity
 import com.d208.codespeed.ui.base.BaseFragment
 import dagger.hilt.android.AndroidEntryPoint
 
 private const val TAG = "HomeFragment_코드스피드"
+
 @AndroidEntryPoint
-class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>(){
+class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
     override val layoutResourceId: Int
         get() = R.layout.fragment_home
 
     override val viewModel: HomeViewModel by viewModels()
-    private lateinit var homeAdapter : HomeAdapter
+    private lateinit var homeAdapter: HomeAdapter
 
     private lateinit var callback: OnBackPressedCallback
     private lateinit var mainActivity: MainActivity
@@ -39,10 +41,10 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>(){
     }
 
     override fun initStartView() {
-        with(binding){
+        with(binding) {
             vm = viewModel
             onClickListener = viewModel
-            homeAdapter = HomeAdapter(viewModel,rvHome)
+            homeAdapter = HomeAdapter(viewModel, rvHome)
         }
         viewModel.getList()
 
@@ -50,8 +52,8 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>(){
 
     // 뷰모델
     override fun initDataBinding() {
-        viewModel.homeSideEffects.observe(viewLifecycleOwner){
-            when(it){
+        viewModel.homeSideEffects.observe(viewLifecycleOwner) {
+            when (it) {
                 is HomeSideEffects.ShowToast -> {
                     toastMessage(it.content)
                 }
@@ -60,9 +62,17 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>(){
                 }
             }
         }
+
+        viewModel.errorEvent.observe(viewLifecycleOwner) {
+            when (it) {
+                is ServerNotFoundException -> {
+                }
+            }
+        }
     }
 
     override fun initAfterBinding() {
+        binding.rvHome.itemAnimator = null
         binding.rvHome.adapter = homeAdapter
     }
 }
