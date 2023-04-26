@@ -5,8 +5,12 @@
 
     <data>
         <variable
-            name="appInfoFragment"
-            type="com.d208.codespeed.ui.mypage.appinfo.AppInfoMainFragment" />
+            name="vm"
+            type="com.d208.codespeed.ui.mypage.appinfo.AppInfoMainViewModel" />
+
+        <variable
+            name="onClickListener"
+            type="com.d208.codespeed.ui.mypage.appinfo.AppInfoMainEventHandler" />
     </data>
 
     <androidx.constraintlayout.widget.ConstraintLayout
@@ -30,7 +34,7 @@
             android:gravity="center"
             android:orientation="horizontal"
             android:paddingVertical="16dp"
-            android:onClick="@{()->appInfoFragment.moveToUseTermFragment()}"
+            onSingleClick="@{()->onClickListener.navigateUseTermFragment()}"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/layout_toolbar">
@@ -69,7 +73,7 @@
             android:gravity="center"
             android:orientation="horizontal"
             android:paddingVertical="16dp"
-            android:onClick="@{()->appInfoFragment.moveToPrivacyTermFragment()}"
+            onSingleClick="@{()->onClickListener.navigatePrivacyTermFragment()}"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/view_app_info_divider_1">
@@ -108,7 +112,7 @@
             android:gravity="center"
             android:orientation="horizontal"
             android:paddingVertical="16dp"
-            android:onClick="@{()->appInfoFragment.moveToOpenSourceFragment()}"
+            onSingleClick="@{()->onClickListener.navigateOpenSourceFragment()}"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/view_app_info_divider_2">
@@ -147,7 +151,7 @@
             android:gravity="center"
             android:orientation="horizontal"
             android:paddingVertical="16dp"
-            android:onClick="@{()->appInfoFragment.moveToDeveloperFragment()}"
+            onSingleClick="@{()->onClickListener.navigateDeveloperFragment()}"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/view_app_info_divider_3">

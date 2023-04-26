@@ -8,6 +8,7 @@ plugins {
     id 'kotlin-parcelize'
     id 'kotlin-android'
     id 'kotlin-kapt'
+    id 'com.google.android.gms.oss-licenses-plugin'
 }
 
 Properties properties = new Properties()
@@ -89,6 +90,9 @@ dependencies {
 
     // Ted Permission
     implementation libs.tedpermission
+
+    // oss licenses
+    implementation libs.oss.licenses
 
     // junit
     testImplementation libs.junit
