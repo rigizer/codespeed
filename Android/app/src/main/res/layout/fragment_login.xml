@@ -4,8 +4,8 @@
 
     <data>
         <variable
-            name="vm"
-            type="com.d208.codespeed.ui.login.LoginViewModel" />
+            name="onClickListener"
+            type="com.d208.codespeed.ui.login.LoginEventHandler" />
     </data>
 
     <androidx.constraintlayout.widget.ConstraintLayout
@@ -56,7 +56,7 @@
                     android:layout_height="wrap_content"
                     android:src="@drawable/ic_login_kakao"
                     app:layout_constraintTop_toTopOf="parent"
-                    app:onSingleClick="@{() -> vm.btnClickEvent(0)}" />
+                    app:onSingleClick="@{() -> onClickListener.btnClickEvent(0)}" />
 
                 <androidx.constraintlayout.widget.ConstraintLayout
                     android:layout_width="match_parent"
@@ -64,7 +64,7 @@
                     android:background="@drawable/bg_rectangle_radius8_emerald400"
                     android:backgroundTint="@color/white"
                     app:layout_constraintTop_toBottomOf="@+id/iv_fragment_login_kakao"
-                    app:onSingleClick="@{() -> vm.btnClickEvent(1)}">
+                    app:onSingleClick="@{() -> onClickListener.btnClickEvent(1)}">
 
                     <ImageView
                         android:id="@+id/iv_fragment_login_google_icon"

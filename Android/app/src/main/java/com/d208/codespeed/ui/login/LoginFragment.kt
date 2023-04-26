@@ -27,7 +27,7 @@ class LoginFragment: BaseFragment<FragmentLoginBinding, LoginViewModel>() {
 
     override fun initStartView() {
         with(binding){
-            vm = viewModel
+            onClickListener = viewModel
         }
     }
 
@@ -65,6 +65,7 @@ class LoginFragment: BaseFragment<FragmentLoginBinding, LoginViewModel>() {
                     UserApiClient.instance.loginWithKakaoAccount(requireContext(), callback = callback)
                 } else if (token != null){
                     Log.i(TAG, "카카오톡으로 로그인 성공 ${token.accessToken}")
+                    navigateFragment(false)
                 }
             }
         } else{

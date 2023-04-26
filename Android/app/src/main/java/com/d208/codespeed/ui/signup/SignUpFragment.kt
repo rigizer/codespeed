@@ -4,14 +4,18 @@ import android.Manifest
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.net.Uri
 import android.provider.MediaStore.Images
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
+import androidx.core.widget.addTextChangedListener
 import androidx.fragment.app.viewModels
 import com.d208.codespeed.R
 import com.d208.codespeed.databinding.FragmentSignupBinding
 import com.d208.codespeed.ui.base.BaseFragment
+import com.d208.codespeed.ui.base.successOrNull
 import com.d208.codespeed.util.gallery.FileSize
 import com.d208.codespeed.util.gallery.OpenSettingPermission
 
@@ -37,6 +41,7 @@ class SignUpFragment: BaseFragment<FragmentSignupBinding, SignUpViewModel>() {
 
         with(binding){
             vm = viewModel
+            onClickListener = viewModel
         }
     }
 
@@ -48,11 +53,8 @@ class SignUpFragment: BaseFragment<FragmentSignupBinding, SignUpViewModel>() {
                 }
                 is SignUpSideEffects.ChkNickname -> {
                     hideKeyboard()
-                    navigate(SignUpFragmentDirections.actionSignUpFragmentToHomeFragment())
                 }
                 is SignUpSideEffects.SignUp -> {
-                }
-                is SignUpSideEffects.NavigateHomeFragment -> {
                     navigate(SignUpFragmentDirections.actionSignUpFragmentToHomeFragment())
                 }
             }
@@ -60,6 +62,7 @@ class SignUpFragment: BaseFragment<FragmentSignupBinding, SignUpViewModel>() {
     }
 
     override fun initAfterBinding() {
+        changeSignupBtnState()
     }
 
     // 프로필 다이얼로그 만들기
@@ -133,6 +136,36 @@ class SignUpFragment: BaseFragment<FragmentSignupBinding, SignUpViewModel>() {
                 openGallery()
             } else{
                 openSettingPermission.disagreePermission()
+            }
+        }
+    }
+
+    // editText의 값이 비어있지 않으면 버튼 활성화
+    private fun changeSignupBtnState(){
+        with(binding){
+            teFragmentSignupNickname.addTextChangedListener {
+                val possible = viewModel.nicknameState.value?.successOrNull()
+                if (possible == 2){ // 유효성 검사 완료 상태라면
+                    btnFragmentSignupComplete.apply {
+                        isClickable = true
+                        backgroundTintList = ColorStateList.valueOf(
+                            ContextCompat.getColor(
+                                requireContext(),
+                                R.color.emerald_400
+                            )
+                        )
+                    }
+                } else{
+                    btnFragmentSignupComplete.apply {
+                        isClickable = false
+                        backgroundTintList = ColorStateList.valueOf(
+                            ContextCompat.getColor(
+                                requireContext(),
+                                R.color.grey_300
+                            )
+                        )
+                    }
+                }
             }
         }
     }
