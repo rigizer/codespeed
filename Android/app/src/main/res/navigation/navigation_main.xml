@@ -33,6 +33,10 @@
         tools:layout="@layout/fragment_login">
 
         <action
+            android:id="@+id/action_loginFragment_to_signupFragment"
+            app:destination="@+id/signUpFragment"/>
+
+        <action
             android:id="@+id/action_loginFragment_to_homeFragment"
             app:destination="@id/homeFragment"
             app:enterAnim="@animator/animator_enter_from_right"
@@ -41,9 +45,29 @@
     </fragment>
 
     <fragment
+        android:id="@+id/signUpFragment"
+        android:name="com.d208.codespeed.ui.signup.SignUpFragment"
+        android:label="SignUpFragment"
+        tools:layout="@layout/fragment_signup">
+        <action
+            android:id="@+id/action_signUpFragment_to_homeFragment"
+            app:destination="@id/homeFragment"/>
+    </fragment>
+
+    <fragment
         android:id="@+id/homeFragment"
         android:name="com.d208.codespeed.ui.home.HomeFragment"
         android:label="HomeFragment"
-        tools:layout="@layout/fragment_home"/>
+        tools:layout="@layout/fragment_home">
+        <action
+            android:id="@+id/action_homeFragment_to_interviewFragment"
+            app:destination="@id/interviewFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/interviewFragment"
+        android:name="com.d208.codespeed.ui.interview.InterviewFragment"
+        android:label="InterviewFragment"
+        tools:layout="@layout/fragment_interview"/>
 
 </navigation>
