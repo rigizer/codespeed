@@ -5,8 +5,8 @@
     <data>
 
         <variable
-            name="home"
-            type="com.d208.codespeed.ui.home.HomeUiModel" />
+            name="bestQuestion"
+            type="com.d208.codespeed.ui.home.BestQuestionUiModel" />
 
         <variable
             name="onClickListener"
@@ -14,23 +14,24 @@
     </data>
 
     <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/cl_best_question"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:paddingVertical="2dp"
-        app:onSingleClick="@{() -> onClickListener.listClickEvent(home.content)}">
+        app:onSingleClick="@{() -> onClickListener.listClickEvent(String.valueOf(bestQuestion.questionId))}">
 
         <TextView
             android:id="@+id/tv_title"
             style="@style/TextViewBold.Size12"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:paddingHorizontal="2dp"
+            android:layout_marginHorizontal="8dp"
             android:gravity="center"
-            android:text="@{String.valueOf(home.title)}"
+            android:paddingHorizontal="2dp"
+            android:text="@{bestQuestion.categoryName}"
             android:textColor="@color/emerald_500"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toStartOf="@id/tv_content"
-            app:layout_constraintHorizontal_weight="1"
+            app:layout_constraintHorizontal_weight="2"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
@@ -39,13 +40,14 @@
             style="@style/TextViewRegular.Size12"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginEnd="10dp"
             android:ellipsize="end"
             android:maxLines="1"
             android:paddingHorizontal="2dp"
-            android:text="@{home.content}"
+            android:text="@{bestQuestion.title}"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintHorizontal_weight="3"
+            app:layout_constraintHorizontal_weight="5"
             app:layout_constraintStart_toEndOf="@id/tv_title"
             app:layout_constraintTop_toTopOf="parent" />
 
