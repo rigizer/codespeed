@@ -6,8 +6,7 @@ import retrofit2.http.GET
 import retrofit2.http.Path
 
 internal interface InterviewApi {
-
     // TTS 음성 파일 주소 Api
-    @GET("tts/{content}")
+    @GET("naver/clova-voice/{content}")
     suspend fun getVoice(@Path("content") text: String): BaseResponse<GetVoiceResponseDto>
 }

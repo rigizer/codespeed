@@ -5,26 +5,35 @@ import android.view.View
 import androidx.appcompat.widget.Toolbar
 import androidx.core.content.ContextCompat
 import android.content.Context
+import android.content.Context.AUDIO_SERVICE
+import android.media.AudioAttributes
+import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.media.MediaPlayer
 import android.os.*
 import android.util.Log
+import androidx.annotation.RequiresApi
+import androidx.core.content.ContextCompat.getSystemService
+import androidx.core.content.getSystemService
 import androidx.fragment.app.viewModels
 import com.d208.codespeed.R
 import com.d208.codespeed.databinding.FragmentInterviewBinding
 import com.d208.codespeed.ui.activities.MainActivity
 import com.d208.codespeed.ui.base.BaseFragment
+import com.d208.codespeed.ui.base.UiState
 import com.d208.codespeed.ui.interview.facedetect.CameraManager
 import kotlin.math.roundToInt
 import com.naver.speech.clientapi.SpeechRecognitionResult
 import dagger.hilt.android.AndroidEntryPoint
 import java.io.*
 import java.lang.ref.WeakReference
+import java.util.concurrent.TimeUnit
 
 
 private const val TAG = "InterviewFragment_코드스피드"
+@RequiresApi(Build.VERSION_CODES.O)
 @AndroidEntryPoint
-class InterviewFragment : BaseFragment<FragmentInterviewBinding,InterviewViewModel>() {
+class InterviewFragment : BaseFragment<FragmentInterviewBinding,InterviewViewModel>(),AudioManager.OnAudioFocusChangeListener {
     override val layoutResourceId: Int
         get() = R.layout.fragment_interview
 
@@ -35,7 +44,7 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding,InterviewViewMod
     private val smileProbResult = arrayListOf<Float>()
     private val attitudeResult = arrayListOf<Int>()
 
-    private var handler: RecognitionHandler? = null
+    private var recognitionHandler: RecognitionHandler? = null
     private var naverRecognizer: NaverRecognizer? = null
 
     private var mResult: String? = null
@@ -44,6 +53,8 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding,InterviewViewMod
     private lateinit var mainActivity: MainActivity
 
     private var mediaPlayer: MediaPlayer? = null
+    private lateinit var audioManager: AudioManager
+    private lateinit var audioFocusRequest: AudioFocusRequest
 
     override fun onAttach(context: Context) {
         super.onAttach(context)
@@ -70,7 +81,9 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding,InterviewViewMod
         super.onStop()
         // NOTE : release() must be called on stop time.
         naverRecognizer!!.getSpeechRecognizer()!!.release()
-        timer.cancel()
+//        timer.cancel()
+        releaseVoice()
+
     }
 
     override fun initStartView() {
@@ -89,8 +102,8 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding,InterviewViewMod
     override fun initAfterBinding() {
         initToolbar()
         setObserver()
-        handler = RecognitionHandler(this)
-        naverRecognizer = NaverRecognizer(requireContext(), handler, resources.getString(R.string.NAVER_CLIENT_ID))
+        recognitionHandler = RecognitionHandler(this)
+        naverRecognizer = NaverRecognizer(requireContext(), recognitionHandler, resources.getString(R.string.NAVER_CLIENT_ID))
 
         binding.btnInterview.setOnClickListener {
             if (viewModel.isAnswerMode.value == true) {
@@ -126,26 +139,21 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding,InterviewViewMod
                 setQuestionMode()
             }
         }
+
+        viewModel.voice.observe(viewLifecycleOwner){
+            when(it){
+                is UiState.Success -> {
+                    startVoice(it.data.voiceUrl)
+                }
+                else -> {}
+            }
+        }
     }
 
     private fun setAnswerMode() {
-
-        val url = "http://example.com:40083/Files/USB-64GB/rec.m4a" // your URL here
-        try {
-            val mediaPlayer: MediaPlayer = MediaPlayer().apply {
-//                setAudioStreamType(AudioManager.STREAM_MUSIC)
-                reset()
-                setDataSource(url)
-                prepare() // might take long! (for buffering, etc)
-                start()
-            }
-        }catch (e:Exception){
-            Log.d(TAG, "initAfterBinding: ${e.message}")
-        }
-
+        releaseVoice()
         binding.apply {
             val questionNum = viewModel.questionNum.plus(1)
-            Log.d(TAG, "setAnswerMode: $questionNum")
             tvInterviewProgressCur.text = questionNum.toString()
             tvInterviewQuestion.text = viewModel.questions[viewModel.questionNum]
             viewInterviewBlack.visibility = View.GONE
@@ -162,9 +170,9 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding,InterviewViewMod
     }
 
     private fun setQuestionMode() {
+        viewModel.getVoice()
         binding.apply {
             val questionNum = viewModel.questionNum.plus(1)
-
             lpiInterview.progress = questionNum
             tvInterviewProgressCur.text = questionNum.toString()
             tvInterviewQuestion.text = viewModel.questions[viewModel.questionNum]
@@ -176,6 +184,8 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding,InterviewViewMod
             llInterviewCameraAnswer.visibility = View.GONE
         }
     }
+
+
 
     private fun initToolbar() {
         val toolbar : Toolbar = binding.layoutToolbar.tbToolbar
@@ -298,6 +308,75 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding,InterviewViewMod
         override fun handleMessage(msg: Message) {
             val fragment = mFragment.get()
             fragment?.handleMessage(msg)
+        }
+    }
+
+    // 서버에서 받은 Clova Voice 재생
+    private fun startVoice(voiceUrl: String){
+        try {
+            mediaPlayer = MediaPlayer().apply {
+                setAudioAttributes(
+                    AudioAttributes.Builder()
+                        .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                        .setUsage(AudioAttributes.USAGE_MEDIA)
+                        .build()
+                )
+                reset()
+                setDataSource(voiceUrl)
+                prepareAsync()
+                setOnPreparedListener {
+                    it.start()
+                }
+            }
+        }catch (e:Exception){
+            Log.d(TAG, "재생 오류 발생: ${e.message}")
+        }
+
+        audioManager = requireContext().getSystemService(AUDIO_SERVICE) as AudioManager
+
+        // 오디오 포커스 요청
+        val audioAttributes = AudioAttributes.Builder()
+            .setUsage(AudioAttributes.USAGE_MEDIA)
+            .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+            .build()
+
+        audioFocusRequest = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
+            .setAudioAttributes(audioAttributes)
+            .setAcceptsDelayedFocusGain(true)
+            .setOnAudioFocusChangeListener(this)
+            .build()
+
+        audioManager.requestAudioFocus(audioFocusRequest)
+    }
+
+    // MediaPlayer 해지
+    private fun releaseVoice(){
+        if(mediaPlayer != null) {
+            mediaPlayer!!.release()
+            mediaPlayer = null
+        }
+    }
+
+    // AudioFocus 따른 Listener
+    override fun onAudioFocusChange(focusChange: Int) {
+        when (focusChange) {
+            AudioManager.AUDIOFOCUS_GAIN -> {
+                // 오디오 포커스 재획득 시
+                mediaPlayer?.start()
+            }
+            AudioManager.AUDIOFOCUS_LOSS -> {
+                // 오디오 포커스 상실 시
+                mediaPlayer?.stop()
+                releaseVoice()
+            }
+            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> {
+                // 오디오 포커스 일시적 상실 시
+                mediaPlayer?.pause()
+            }
+            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> {
+                // 오디오 포커스 일시적 상실 (볼륨 낮춤) 시
+                mediaPlayer?.setVolume(0.2f, 0.2f)
+            }
         }
     }
 }
