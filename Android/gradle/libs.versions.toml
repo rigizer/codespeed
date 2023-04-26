@@ -65,6 +65,9 @@ mp_chart_version = "v3.1.0"
 #tedpermission
 tedpermission_version = "3.3.0"
 
+# oss licenses
+oss_licenses_version = "17.0.1"
+
 ## 사용 라이브러리 (module = 사용 라이브러리, version.ref = 사용버전(위에서 작성한 버전))
 [libraries]
 
@@ -155,6 +158,9 @@ camera-lifecycle = { module = "androidx.camera:camera-lifecycle", version.ref = 
 camera-video = { module = "androidx.camera:camera-video", version.ref = "camerax_version" }
 camera-view = { module = "androidx.camera:camera-view", version.ref = "camerax_version" }
 camera-extensions = { module = "androidx.camera:camera-extensions", version.ref = "camerax_version" }
+
+# oss licenses
+oss_licenses = { module = "com.google.android.gms:play-services-oss-licenses", version.ref = "oss_licenses_version"}
 
 ## bundles는 여러 라이브러리를 한가지로 묶기 위함
 [bundles]

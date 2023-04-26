@@ -56,6 +56,9 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>(){
                     Log.d(TAG, "initDataBinding: navigate interview")
                     navigate(HomeFragmentDirections.actionHomeFragmentToInterviewGraph())
                 }
+                is HomeSideEffects.NavigateMyPageMainFragment -> {
+                    navigate(HomeFragmentDirections.actionHomeFragmentToMyPageFragment())
+                }
             }
         }
     }
