@@ -49,6 +49,10 @@ class InterviewViewModel @Inject constructor(
         _isAnswerMode.postValue(false)
     }
 
+    // 에러가 발생하였을 때 재요청 하는 함수 LiveData
+    private val _errorFunction = MutableLiveData<Int>(-1)
+    val errorFunction: LiveData<Int> get() = _errorFunction
+
     // TTS 음성 파일 Url
     private val _voice = MutableLiveData<UiState<VoiceModel>>(UiState.Loading)
     val voice: LiveData<UiState<VoiceModel>> get() = _voice
@@ -60,14 +64,11 @@ class InterviewViewModel @Inject constructor(
             .onSuccess {
                 _voice.postValue(UiState.Success(it))
                 dismissLoading()
+                _errorFunction.postValue(-1)
             }
             .onError { e ->
-                dismissLoading()
-                when (e) {
-                    is ServerNotFoundException -> Log.e(TAG, "checkAppState: 서버 찾지 못함")
-                    is InternalServerErrorException -> Log.e(TAG, "checkAppState: 서버 내부 오류")
-                    else -> catchError(e)
-                }
+                catchError(e)
+                _errorFunction.postValue(0)
             }
     }
 
