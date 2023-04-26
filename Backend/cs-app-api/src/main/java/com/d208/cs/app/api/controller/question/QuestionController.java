@@ -13,6 +13,7 @@ import io.swagger.v3.oas.annotations.Parameters;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -26,8 +27,8 @@ import java.util.List;
 @RequiredArgsConstructor
 @Tag(name = "Question", description = "질문")
 public class QuestionController {
-
-    private final QuestionService questionService;
+    @Autowired
+    QuestionService questionService;
 
     @GetMapping("/list/{page}/{rowPerPage}/{orderBy}/{categoryFilter}")
     @Operation(description = "질문 목록")
@@ -125,6 +126,23 @@ public class QuestionController {
                 .statusName(HttpStatus.OK.name())
                 .message("카테고리별 베스트 질문목록을 정상적으로 조회했습니다")
                 .data(bestQuestions)
+                .build();
+    }
+
+    @GetMapping("/like/{id}")
+    @Operation(description = "질문 좋아요 (단, 좋아요가 되어있는 상태에서 요청하면 좋아요 취소)")
+    @Parameters({
+        @Parameter(name = "id", description = "질문 ID")
+    })
+    public DataResponseDTO<?> questionLike(@PathVariable(name = "id") int id) {
+        boolean result = questionService.questionLike(id);
+        String message = result ? "질문 좋아요 등록" : "질문 좋아요 취소";
+
+        return DataResponseDTO.builder()
+                .status(HttpStatus.OK.value())
+                .statusName(HttpStatus.OK.name())
+                .message(message)
+                .data(result)
                 .build();
     }
 }
