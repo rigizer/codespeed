@@ -21,8 +21,7 @@ import org.springframework.web.multipart.MultipartFile;
 @RequiredArgsConstructor
 @Tag(name = "AWS", description = "AWS 테스트 API")
 public class AWSController {
-    @Autowired
-    AWSService awsService;
+    private final AWSService awsService;
 
     @PostMapping(value = "/s3/image", consumes = MediaType.MULTIPART_FORM_DATA_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     @Operation(description = "AWS S3 이미지 업로드")

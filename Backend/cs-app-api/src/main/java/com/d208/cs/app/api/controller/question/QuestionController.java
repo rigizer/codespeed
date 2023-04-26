@@ -27,8 +27,7 @@ import java.util.List;
 @RequiredArgsConstructor
 @Tag(name = "Question", description = "질문")
 public class QuestionController {
-    @Autowired
-    QuestionService questionService;
+    private final QuestionService questionService;
 
     @GetMapping("/list/{page}/{rowPerPage}/{orderBy}/{categoryFilter}")
     @Operation(description = "질문 목록")

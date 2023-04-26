@@ -26,11 +26,8 @@ import java.io.File;
 @RequiredArgsConstructor
 @Tag(name = "Naver", description = "Naver")
 public class NaverController {
-    @Autowired
-    NaverService naverService;
-
-    @Autowired
-    AWSService awsService;
+    private final NaverService naverService;
+    private final AWSService awsService;
 
     @GetMapping("/clova-voice/{content}")
     @Operation(description = "네이버 클로바 보이스 (TTS) MP3 생성")
