@@ -65,7 +65,8 @@ class HomeViewModel @Inject constructor(
     }
 
     // AI 면접 화면으로 이동
-    override fun navigateInterviewFragment() {
-        _homeSideEffect.postValue(HomeSideEffects.NavigateInterViewFragment)
-    }
+    override fun navigateInterviewFragment() = _homeSideEffect.postValue(HomeSideEffects.NavigateInterViewFragment)
+
+    // 마이페이지 화면으로 이동
+    override fun navigateMyPageMainFragment() = _homeSideEffect.postValue(HomeSideEffects.NavigateMyPageMainFragment)
 }

@@ -45,6 +45,7 @@
                 android:paddingTop="10dp"
                 android:paddingEnd="20dp"
                 android:src="@drawable/ic_profile_default"
+                onSingleClick="@{() -> onClickListener.navigateMyPageMainFragment()}"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
                 tools:ignore="RtlSymmetry" />

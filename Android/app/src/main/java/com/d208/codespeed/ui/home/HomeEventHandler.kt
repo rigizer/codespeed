@@ -4,4 +4,5 @@ package com.d208.codespeed.ui.home
 interface HomeEventHandler {
     fun listClickEvent(questionId: String)
     fun navigateInterviewFragment()
+    fun navigateMyPageMainFragment()
 }
