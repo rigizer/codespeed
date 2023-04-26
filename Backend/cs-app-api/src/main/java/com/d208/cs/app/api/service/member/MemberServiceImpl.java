@@ -1,0 +1,212 @@
+package com.d208.cs.app.api.service.member;
+
+import com.d208.cs.app.api.config.jwt.JwtProvider;
+import com.d208.cs.app.api.dto.*;
+import com.d208.cs.app.api.dto.auth.*;
+import com.d208.cs.app.api.dto.request.login.LoginRequestDTO;
+import com.d208.cs.app.api.dto.request.signup.ProfileReqDto;
+import com.d208.cs.app.api.dto.response.amazon.ImageResponseDTO;
+import com.d208.cs.app.api.service.MemberService;
+import com.d208.cs.app.api.service.aws.AWSService;
+import com.d208.cs.common.entity.member.Member;
+import com.d208.cs.common.repository.member.MemberRepository;
+import com.d208.cs.common.repository.redis.RedisDao;
+import com.d208.cs.common.type.Provider;
+import com.d208.cs.common.type.Role;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.*;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.stereotype.Service;
+import org.springframework.util.MultiValueMap;
+import org.springframework.web.client.RestTemplate;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Objects;
+import java.util.concurrent.TimeUnit;
+
+@RequiredArgsConstructor
+@Service
+public class MemberServiceImpl implements MemberService {
+
+    private final MemberRepository memberRepository;
+    private final JwtProvider jwtProvider;
+    private final RedisDao redisDao;
+
+    private final AWSService awsService;
+
+    @Override
+    public DataResponseDTO<?> kakaoLogin(String accessToken) throws JsonProcessingException
+    {
+        // 1. "인가 코드"로 "액세스 토큰" 요청 -> 안드로이드에서 엑세스 토큰을 전송해주기 때문에 생략
+//        String accessToken = getAccessToken(code);
+        // 2. 토큰으로 카카오 API 호출
+        UserInfoDTO kakaoUserInfo = getKakaoUserInfo(accessToken);
+        // 3. 카카오ID로 회원가입 처리
+        Map<String, Object> resMap = signupKakaoUserIfNeed(kakaoUserInfo);
+        // 4. 강제 로그인 처리
+        Authentication authentication = forceLogin((Member)resMap.get("member"));
+        // 5. response Header에 JWT 토큰 추가
+        TokenResDto token = KakaoMemberAuthenticationInput(authentication, (Boolean)resMap.get("isExist"));
+        return DataResponseDTO.builder()
+                .data(token)
+                .status(HttpStatus.OK.value())
+                .message("카카오 로그인이 승인되었습니다.")
+                .statusName(HttpStatus.OK.name())
+                .build();
+    }
+
+    @Override
+    public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException
+    {
+        Member member = memberRepository.findMemberByEmail(email).orElseThrow
+                (() -> new UsernameNotFoundException("사용자를 찾을 수 없습니다."));
+        return new MemberDetails(member);
+    }
+
+    @Override
+    public DataResponseDTO<?> signup(ProfileReqDto profileReqDto, Member member) {
+        ImageResponseDTO imageResponseDTO = awsService.imageUpload(profileReqDto.getProfileImg());
+        Member newMember = Member.builder()
+                .profileImg(imageResponseDTO.getImageUrl())
+                .nickname(profileReqDto.getNickname())
+                .email(member.getEmail())
+                .provider(Provider.KAKAO)
+                .role(Role.ROLE_USER)
+                .build();
+
+        Member savedMember = memberRepository.save(newMember);
+        return DataResponseDTO.builder().
+                data(savedMember)
+                .status(HttpStatus.OK.value())
+                .statusName(HttpStatus.OK.name())
+                .message("회원 가입이 정상적으로 완료됐습니다.")
+                .build();
+    }
+
+    @Override
+    public DataResponseDTO<?> checkNicknameDuplicate(String nickname) {
+        Boolean isDuplicate = memberRepository.findByNickname(nickname).isPresent();
+        return DataResponseDTO.builder()
+                .data(isDuplicate)
+                .status(HttpStatus.OK.value())
+                .statusName(HttpStatus.OK.name())
+                .message("닉네임 중복검사가 성공적으로 완료됐습니다.")
+                .build();
+    }
+
+    @Override
+    public DataResponseDTO<?> googleLogin(LoginRequestDTO loginRequestDTO) {
+        return null;
+    }
+
+    @Override
+    public DataResponseDTO<?> logout(Member member, LogoutRequestDto logoutReqDto) {
+        // refresh token 삭제
+        if(redisDao.getValues(member.getEmail()) != null) {
+            redisDao.deleteValues(member.getEmail());
+        }
+
+        // 해당 Access Token 유효시간 가지고 와서 BlackList 로 저장하기
+        Long expiration = jwtProvider.getExpiration(logoutReqDto.getAtk());
+        redisDao.setValues(logoutReqDto.getAtk(), "logout", expiration, TimeUnit.MILLISECONDS);
+        return DataResponseDTO.builder()
+                .message("로그아웃되었습니다.")
+                .data(true)
+                .statusName(HttpStatus.OK.name())
+                .status(HttpStatus.OK.value())
+                .build();
+    }
+
+    private UserInfoDTO getKakaoUserInfo(String accessToken) throws JsonProcessingException
+    {
+        // HTTP Header 생성
+        HttpHeaders headers = new HttpHeaders();
+        headers.add("Authorization", "Bearer " + accessToken);
+        headers.add("Content-type", "application/x-www-form-urlencoded;charset=utf-8");
+
+        // HTTP 요청
+        HttpEntity<MultiValueMap<String, String>> kakaoUserInfoRequest = new HttpEntity<>(headers);
+        RestTemplate rt = new RestTemplate();
+        ResponseEntity<String> response = rt.exchange(
+                "https://kapi.kakao.com/v2/user/me",
+                HttpMethod.POST,
+                kakaoUserInfoRequest,
+                String.class
+        );
+
+        // responseBody에 있는 정보를 꺼냄
+        String responseBody = response.getBody();
+        ObjectMapper objectMapper = new ObjectMapper();
+        JsonNode jsonNode = objectMapper.readTree(responseBody);
+
+        String email = jsonNode.get("kakao_account").get("email").asText();
+        String profileImg = jsonNode.get("kakao_account").get("profile").get("profile_image_url").asText();
+        String nickname = jsonNode.get("kakao_account").get("profile").get("nickname").asText();
+        return UserInfoDTO.builder()
+                .email(email)
+                .nickname(nickname)
+                .profileImg(profileImg).build();
+    }
+
+    /** 3. 카카오 email로 회원가입 처리
+     * @param kakaoMemberInfo : 카카오로부터 받은 user info
+     * @return Map<String, Object> : member 정보와 기존에 존재하던 사용자인지 아닌지 여부 정보
+     */
+    private Map<String, Object> signupKakaoUserIfNeed(UserInfoDTO kakaoMemberInfo)
+    {
+        Map<String, Object> resMap = new HashMap<>();
+        boolean isExist = true;
+        Member member = memberRepository.findMemberByEmail(kakaoMemberInfo.getEmail())
+                .orElse(null);
+
+        // DB에 중복된 email 있는지 확인
+        if (Objects.equals(member, null)){
+            isExist = false;
+            member = Member.builder()
+                    .email(kakaoMemberInfo.getEmail())
+                    .role(Role.ROLE_USER)
+                    .profileImg(kakaoMemberInfo.getProfileImg())
+                    .nickname(kakaoMemberInfo.getNickname())
+                    .provider(Provider.KAKAO)
+                    .build();
+            memberRepository.save(member);
+        }
+
+        resMap.put("member", member);
+        resMap.put("isExist", isExist);
+        return resMap;
+    }
+
+    /** 4. 강제 로그인 처리
+     * @param member : 회원가입처리가 된 사용자 정보
+     * @return authentication : 로그인 인증서
+     */
+    private Authentication forceLogin(Member member)
+    {
+        UserDetails userDetails = new UserDetailsImpl(member);
+        Authentication authentication = new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
+        SecurityContextHolder.getContext().setAuthentication(authentication);
+        return authentication;
+    }
+
+    /** 5. response Header에 JWT 토큰 추가
+     * @param authentication : 발급된 인증서
+     * @param isExist : 기존 사용자 or 신규 사용자 구분 여부
+     * @return TokenResDto :
+     */
+    private TokenResDto KakaoMemberAuthenticationInput(Authentication authentication, Boolean isExist) throws JsonProcessingException
+    {
+        // response header token 추가
+        UserDetailsImpl userDetailsImpl = ((UserDetailsImpl) authentication.getPrincipal());
+        String email = userDetailsImpl.getEmail();
+        return jwtProvider.createTokenByLogin(memberRepository.findMemberByEmail(email).get(), isExist);
+    }
+}
