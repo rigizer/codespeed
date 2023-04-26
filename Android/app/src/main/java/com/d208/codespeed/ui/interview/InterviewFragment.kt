@@ -1,9 +1,5 @@
 package com.d208.codespeed.ui.interview
 
-import android.os.CountDownTimer
-import android.view.View
-import androidx.appcompat.widget.Toolbar
-import androidx.core.content.ContextCompat
 import android.content.Context
 import android.content.Context.AUDIO_SERVICE
 import android.media.AudioAttributes
@@ -12,9 +8,10 @@ import android.media.AudioManager
 import android.media.MediaPlayer
 import android.os.*
 import android.util.Log
+import android.view.View
 import androidx.annotation.RequiresApi
-import androidx.core.content.ContextCompat.getSystemService
-import androidx.core.content.getSystemService
+import androidx.appcompat.widget.Toolbar
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.viewModels
 import com.d208.codespeed.R
 import com.d208.codespeed.databinding.FragmentInterviewBinding
@@ -22,12 +19,11 @@ import com.d208.codespeed.ui.activities.MainActivity
 import com.d208.codespeed.ui.base.BaseFragment
 import com.d208.codespeed.ui.base.UiState
 import com.d208.codespeed.ui.interview.facedetect.CameraManager
-import kotlin.math.roundToInt
 import com.naver.speech.clientapi.SpeechRecognitionResult
 import dagger.hilt.android.AndroidEntryPoint
 import java.io.*
 import java.lang.ref.WeakReference
-import java.util.concurrent.TimeUnit
+import kotlin.math.roundToInt
 
 
 private const val TAG = "InterviewFragment_코드스피드"
