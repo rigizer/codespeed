@@ -23,8 +23,8 @@ import javax.inject.Singleton
 internal object NetworkModule {
 
     // 로컬 서버, 싸피 서버 URL
-    private const val BASE_URL = "http://j8d204.p.ssafy.io/rumeet/"
-    private const val BASE_URL_3 = "http://192.168.137.166:8080/rumeet/"
+    private const val BASE_URL = "https://codespeed.kr/api/v1/"
+    private const val BASE_URL_3 = "http://192.168.100.80:8081/api/v1/"
 
     @Provides
     @Singleton
@@ -80,7 +80,7 @@ internal object NetworkModule {
         @Named("NoAuthHttpClient") okHttpClient: OkHttpClient
     ): Retrofit =
         Retrofit.Builder()
-            .baseUrl(BASE_URL)
+            .baseUrl(BASE_URL_3)
             .client(okHttpClient)
             .addConverterFactory(GsonConverterFactory.create())
             .addConverterFactory(ScalarsConverterFactory.create())

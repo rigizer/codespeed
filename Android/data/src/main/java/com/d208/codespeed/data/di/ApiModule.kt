@@ -1,6 +1,8 @@
 package com.d208.codespeed.data.di
 
 import com.d208.codespeed.data.api.AuthApi
+import com.d208.codespeed.data.api.InterviewApi
+import com.d208.codespeed.data.api.QuestionApi
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -8,7 +10,6 @@ import dagger.hilt.components.SingletonComponent
 import retrofit2.Retrofit
 import javax.inject.Named
 import javax.inject.Singleton
-
 
 /**
  * Hilt의 의존성 주입 시기는 컴파일(즉, 컴파일에서 의존성 주입 오류가 나오면 실행이 안된다)
@@ -31,5 +32,21 @@ internal object ApiModule {
         @Named("Auth") retrofit: Retrofit
     ) : AuthApi{
         return retrofit.create(AuthApi::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun provideQuestionApi(
+        @Named("NoAuth") retrofit: Retrofit
+    ) : QuestionApi{
+        return retrofit.create(QuestionApi::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun provideInterviewApi(
+        @Named("NoAuth") retrofit: Retrofit
+    ): InterviewApi{
+        return retrofit.create(InterviewApi::class.java)
     }
 }

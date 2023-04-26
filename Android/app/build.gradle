@@ -27,7 +27,13 @@ android {
 
         resValue "string", "KAKAO_NATIVE_KEY", properties['kakao.native.key']
         resValue "string", "KAKAO_MANIFEST_KEY", properties['kakao.manifest.key']
+        resValue "string", "NAVER_CLIENT_ID", properties['naver.client.id']
+        resValue "string", "NAVER_CLIENT_SECRET", properties['naver.client.secret']
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+
+        ndk {
+            abiFilters 'arm64-v8a', 'armeabi-v7a'
+        }
     }
 
     buildTypes {
@@ -79,6 +85,9 @@ dependencies {
     implementation libs.glide
     kapt libs.glide.compiler
 
+    // naver clova
+    implementation libs.clova.csr
+
     // lottie
     implementation libs.lottie
 
@@ -90,6 +99,9 @@ dependencies {
 
     // Ted Permission
     implementation libs.tedpermission
+
+    // shimmer
+    implementation libs.shimmer
 
     // oss licenses
     implementation libs.oss.licenses
