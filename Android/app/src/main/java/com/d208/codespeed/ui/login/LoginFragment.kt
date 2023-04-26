@@ -73,8 +73,11 @@ class LoginFragment: BaseFragment<FragmentLoginBinding, LoginViewModel>() {
     }
 
     private fun googleLogin(){
+        val googleClientId = resources.getString(R.string.GOOGLE_CLIENT_ID)
         val gso = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
             .requestEmail()
+            .requestIdToken(googleClientId)
+            .requestServerAuthCode(googleClientId, true)
             .build()
 
         val client = GoogleSignIn.getClient(requireActivity(), gso)
@@ -94,8 +97,21 @@ class LoginFragment: BaseFragment<FragmentLoginBinding, LoginViewModel>() {
     private fun handleSignInResult(task: Task<GoogleSignInAccount>){
         try {
             val authCode = task.result.serverAuthCode
-        }catch (e: ApiException){
+        } catch (e: ApiException){
             Log.e(TAG, "구글 로그인 실패 ${e.message}")
+        }
+    }
+
+    // 회원 여부에 따른 화면 전환
+    private fun navigateFragment(member: Boolean){
+        if (!member){
+            navigate(
+                LoginFragmentDirections.actionLoginFragmentToSignupFragment()
+            )
+        } else{
+            navigate(
+                LoginFragmentDirections.actionLoginFragmentToHomeFragment()
+            )
         }
     }
 }
