@@ -1,6 +1,13 @@
 server:
   port: 8081
 
+  servlet:
+    context-path: /api/v1
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+
 spring:
   #  빈 정의를 덮어쓰도록 허용하는 방법
   #  임시 대책이기 때문에 근본대책 필요
@@ -40,10 +47,29 @@ logging:
   log4j2:
     config: log4j2.yml
 
-aws:
-  access-key: ''
-  secret-key: ''
-  region: 'ap-northeast-2'
-  s3:
-    bucket: kkaddak
-    base-url: 'https://kkaddak.s3.ap-northeast-2.amazonaws.com/'
+openai:
+  chatgpt:
+    api-url: https://api.openai.com/v1/chat/completions
+    api-key: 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
+    model: gpt-3.5-turbo
+
+cloud:
+  aws:
+    s3:
+      bucket: codespeed
+      base-url: https://codespeed.s3.ap-northeast-2.amazonaws.com/
+    credentials:
+      access-key: AKIA33TDD7VUAU5KN7WA
+      secret-key: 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
+    region:
+      static: ap-northeast-2
+      auto: false
+    stack:
+      auto: false
+
+  naver:
+    clova:
+      api-url: https://naveropenapi.apigw.ntruss.com/tts-premium/v1/tts
+      credentials:
+        client-id: g2qn6s5pja
+        client-secret: klqbFd1xE2xmX9MYObqUFtqNKHkV7kEDWMojtMUF

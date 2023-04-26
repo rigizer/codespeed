@@ -52,11 +52,27 @@ project(':cs-common') {
     jar { enabled = true }
 
     dependencies {
+        // mariadb
+        implementation group: 'org.mariadb.jdbc', name: 'mariadb-java-client', version: '3.0.8'
+
+        // jpa
         implementation group: 'org.springframework.data', name: 'spring-data-jpa', version: '3.0.0'
+
+        // jpa notnull
+        implementation 'org.springframework.boot:spring-boot-starter-validation'
+
+        // spring boot starter web
         implementation 'org.springframework.boot:spring-boot-starter-web'
+
+        // gson
+        implementation 'com.google.code.gson:gson:2.10.1'
+
+        // http
+        implementation 'org.apache.httpcomponents:httpclient:4.5.13'
+        implementation 'commons-logging:commons-logging:1.2'
+
         testImplementation 'org.springframework.boot:spring-boot-starter-test'
         testImplementation 'com.h2database:h2'
-        implementation group: 'org.mariadb.jdbc', name: 'mariadb-java-client', version: '3.0.8'
     }
 }
 
@@ -66,9 +82,31 @@ project(':cs-app-api') {
 
     dependencies {
         implementation project(':cs-common') // 컴파일 시 cs-common project 로딩
-        implementation 'org.springframework.boot:spring-boot-starter-web'
-        implementation group: 'org.springframework.data', name: 'spring-data-jpa', version: '3.0.0'
+
+        // mariadb
         implementation group: 'org.mariadb.jdbc', name: 'mariadb-java-client', version: '3.0.8'
+
+        // jpa
+        implementation group: 'org.springframework.data', name: 'spring-data-jpa', version: '3.0.0'
+
+        // spring boot validation
+        implementation 'org.springframework.boot:spring-boot-starter-validation'
+
+        // spring boot starter web
+        implementation 'org.springframework.boot:spring-boot-starter-web'
+
+        // gson
+        implementation 'com.google.code.gson:gson:2.10.1'
+
+        // http
+        implementation 'org.apache.httpcomponents:httpclient:4.5.13'
+        implementation 'commons-logging:commons-logging:1.2'
+
+        // aws s3
+        implementation 'org.springframework.cloud:spring-cloud-starter-aws:2.2.6.RELEASE'
+
+        // apache-commons-io
+        implementation 'commons-io:commons-io:2.11.0'
 
         // swagger-openapi
         implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.0.2'
@@ -81,8 +119,9 @@ project(':cs-app-batch') {
 
     dependencies {
         implementation project(':cs-common') // 컴파일 시 cs-common project 로딩
-        implementation group: 'org.springframework.data', name: 'spring-data-jpa', version: '3.0.0'
         implementation group: 'org.mariadb.jdbc', name: 'mariadb-java-client', version: '3.0.8'
+        implementation group: 'org.springframework.data', name: 'spring-data-jpa', version: '3.0.0'
+        implementation 'org.springframework.boot:spring-boot-starter-validation'
     }
 }
 
