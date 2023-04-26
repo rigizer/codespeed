@@ -7,6 +7,7 @@ import com.d208.cs.app.api.service.BoardServiceWithFilter;
 import com.d208.cs.common.entity.category.Category;
 import com.d208.cs.common.entity.member.Member;
 import com.d208.cs.common.entity.question.Question;
+import com.d208.cs.common.entity.question.QuestionBookmark;
 import com.d208.cs.common.entity.question.QuestionLike;
 import com.d208.cs.common.repository.category.CategoryRepository;
 import com.d208.cs.common.repository.question.QuestionBookmarkRepository;
@@ -34,6 +35,7 @@ import java.util.stream.Collectors;
 public class QuestionService implements BoardServiceWithFilter {
     private final QuestionRepository questionRepository;
     private final QuestionLikeRepository questionLikeRepository;
+    private final QuestionBookmarkRepository questionBookmarkRepository;
     private final CategoryRepository categoryRepository;
 
     @Override
@@ -210,6 +212,30 @@ public class QuestionService implements BoardServiceWithFilter {
             return true;
         } else {
             questionLikeRepository.delete(like.get());
+
+            return false;
+        }
+    }
+
+    public boolean questionBookmark(int id) {
+        Question question = questionRepository.findById(id).orElseThrow(() -> {
+            throw new NullPointerException("존재하지 않는 게시물입니다");
+        });
+
+        if (question.isDeleted()) {
+            throw new RuntimeException("삭제된 게시물입니다");
+        }
+
+        Optional<QuestionBookmark> bookmark = questionBookmarkRepository.findByQuestionAndMember(question, new Member());
+        if (bookmark.isPresent()) {
+            QuestionBookmark questionBookmark = new QuestionBookmark();
+//        questionBookmark.setMember();
+//        questionBookmark.setQuestion();
+            questionBookmarkRepository.save(questionBookmark);
+
+            return true;
+        } else {
+            questionBookmarkRepository.delete(bookmark.get());
 
             return false;
         }
