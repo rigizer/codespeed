@@ -118,4 +118,21 @@ public class AnswerController {
                 .data(answer)
                 .build();
     }
+
+    @GetMapping("/like/{id}")
+    @Operation(description = "답변 좋아요 (단, 좋아요가 되어있는 상태에서 요청하면 좋아요 취소)")
+    @Parameters({
+        @Parameter(name = "id", description = "답변 ID")
+    })
+    public DataResponseDTO<?> answerLike(@PathVariable(name = "id") int id) {
+        boolean result = answerService.answerLike(id);
+        String message = result ? "답변 좋아요 등록" : "답변 좋아요 취소";
+
+        return DataResponseDTO.builder()
+                .status(HttpStatus.OK.value())
+                .statusName(HttpStatus.OK.name())
+                .message(message)
+                .data(result)
+                .build();
+    }
 }
