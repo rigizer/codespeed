@@ -35,11 +35,6 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
         mainActivity.onBackPressedDispatcher.addCallback(this, callback)
     }
 
-    override fun onDestroy() {
-        super.onDestroy()
-        Log.d(TAG, "onDestroy: 하이")
-    }
-    
     override fun onDetach() {
         super.onDetach()
         callback.remove()
