@@ -1,0 +1,187 @@
+package com.d208.cs.app.api.service.question;
+
+import com.d208.cs.app.api.dto.request.question.QuestionRequestDTO;
+import com.d208.cs.app.api.dto.response.question.BestQuestionResponseDTO;
+import com.d208.cs.app.api.dto.response.question.QuestionResponseDTO;
+import com.d208.cs.app.api.service.BoardServiceWithFilter;
+import com.d208.cs.common.entity.category.Category;
+import com.d208.cs.common.entity.question.Question;
+import com.d208.cs.common.repository.category.CategoryRepository;
+import com.d208.cs.common.repository.question.QuestionRepository;
+import com.d208.cs.common.util.StringUtils;
+import com.d208.cs.common.util.board.BoardUtils;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.TypeMismatchException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Sort;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.Arrays;
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Slf4j
+@Service
+@Transactional
+@RequiredArgsConstructor
+public class QuestionService implements BoardServiceWithFilter {
+    private final QuestionRepository questionRepository;
+    private final CategoryRepository categoryRepository;
+
+    @Override
+    public Page<QuestionResponseDTO> getList(int page, int rowPerPage, int orderBy, String categoryFilter) {
+        try {
+            Page<Question> questions;
+            if (StringUtils.isNullOrEmpty(categoryFilter) == true) {
+                // 특정한 카테고리 지정없이, 전체 카테고리를 대상으로 조회하는 경우
+                questions = questionRepository.findAll(
+                    BoardUtils.pageRequestInit(
+                        page
+                        ,rowPerPage
+                        ,(orderBy == 1 ? BoardUtils.SORT_BY_LIKE : BoardUtils.SORT_BY_ID)
+                        ,BoardUtils.ORDER_BY_DESC
+                    )
+                );
+            } else {
+                // 특정 카테고리들에 대해 지정하여 조회하는 경우
+                questions = questionRepository.findAllByCategoryIdIn(
+                     Arrays.asList(
+                             categoryFilter
+                                    .trim()
+                                    .replace(" ", "")
+                                    .split(",")
+                        ).stream()
+                        .map(i -> Integer.parseInt(i))
+                        .collect(Collectors.toList())
+                    ,BoardUtils.pageRequestInit(
+                        page
+                        ,rowPerPage
+                        ,(orderBy == 1 ? BoardUtils.SORT_BY_LIKE : BoardUtils.SORT_BY_ID)
+                        ,BoardUtils.ORDER_BY_DESC
+                    )
+                );
+            }
+
+            return questions.map(question ->
+                    QuestionResponseDTO.builder()
+                            .id(question.getId())
+                            .memberId(question.getMember().getId())
+                            .memberNickname((question.getMember().getNickname()))
+                            .categoryId(question.getCategory().getId())
+                            .title(question.getTitle())
+                            .isDeleted(question.isDeleted())
+                            .build());
+        } catch (RuntimeException e) {
+            throw new RuntimeException("글 목록 조회이(가) 실패했습니다");
+        }
+    }
+
+    @Override
+    public QuestionResponseDTO getDetail(int id) {
+        Question question = questionRepository.findById(id).orElseThrow(() -> {
+            throw new NullPointerException("존재하지 않는 게시물입니다");
+        });
+
+        if (question.isDeleted()) {
+            throw new RuntimeException("삭제된 게시물입니다");
+        }
+
+        return QuestionResponseDTO.builder()
+                .id(question.getId())
+                .memberId(question.getMember().getId())
+                .memberNickname((question.getMember().getNickname()))
+                .categoryId(question.getCategory().getId())
+                .title(question.getTitle())
+                .isDeleted(question.isDeleted())
+                .build();
+    }
+
+    @Override
+    public <T> int insert(T board) {
+        if (board instanceof QuestionRequestDTO == false) {
+            throw new TypeMismatchException("올바른 타입이(가) 아닙니다", QuestionRequestDTO.class);
+        }
+
+        QuestionRequestDTO data = (QuestionRequestDTO) board;
+        Category category = categoryRepository.findById(data.getCategoryId()).orElseThrow(() -> {
+            throw new NullPointerException("존재하지 않는 카테고리입니다");
+        });
+
+        try {
+            Question question = new Question();
+            question.setCategory(category);
+            question.setTitle(data.getTitle());
+            question.setMember(null);
+
+            question = questionRepository.save(question);
+
+            return question.getId();
+        } catch (RuntimeException e) {
+            throw new RuntimeException("글 저장이(가) 실패했습니다");
+        }
+    }
+
+    @Override
+    public <T> int update(T board) {
+        if (board instanceof QuestionRequestDTO == false) {
+            throw new TypeMismatchException("올바른 타입이(가) 아닙니다", QuestionRequestDTO.class);
+        }
+
+        QuestionRequestDTO data = (QuestionRequestDTO) board;
+        Category category = categoryRepository.findById(data.getCategoryId()).orElseThrow(() -> {
+            throw new NullPointerException("존재하지 않는 카테고리입니다");
+        });
+        Question question = questionRepository.findById(data.getQuestionId()).orElseThrow(() -> {
+            throw new NullPointerException("존재하지 않는 게시물입니다");
+        });
+
+        try {
+            question.setCategory(category);
+            question.setTitle(data.getTitle());
+
+            questionRepository.save(question);
+
+            return question.getId();
+        } catch (RuntimeException e) {
+            throw new RuntimeException("글 수정이(가) 실패했습니다");
+        }
+    }
+
+    @Override
+    public void delete(int id) {
+        Question question = questionRepository.findById(id).orElseThrow(() -> {
+            throw new NullPointerException("존재하지 않는 게시물입니다");
+        });
+
+        try {
+            questionRepository.delete(question);
+        } catch (RuntimeException e) {
+            throw new RuntimeException("글 삭제이(가) 실패했습니다");
+        }
+    }
+
+    public List<BestQuestionResponseDTO> bestQuestionByCategory() {
+        List<Category> categories;
+        try {
+            categories = categoryRepository.findAll(Sort.by(Sort.Direction.ASC, "id"));
+        } catch (RuntimeException e) {
+            throw new RuntimeException("카테고리 조회 중 오류가 발생했습니다");
+        }
+
+        return categories.stream()
+                .map(category -> {
+                    Question question = questionRepository.bestQuestionByCategoryId(category.getId()).orElseThrow(() -> {
+                        throw new RuntimeException("카테고리별 베스트 질문 조회 중 오류가 발생했습니다");
+                    });
+
+                    return BestQuestionResponseDTO.builder()
+                            .questionId(question.getId())
+                            .categoryId(question.getCategory().getId())
+                            .title(question.getTitle())
+                            .build();
+                })
+                .collect(Collectors.toList());
+    }
+}
