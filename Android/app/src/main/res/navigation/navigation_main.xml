@@ -30,6 +30,9 @@
         <action
             android:id="@+id/action_homeFragment_to_myPageFragment"
             app:destination="@id/myPageFragment" />
+        <action
+            android:id="@+id/action_homeFragment_to_csArchiveGraph"
+            app:destination="@id/csArchiveGraph" />
     </fragment>
     <navigation
         android:id="@+id/interviewGraph"
@@ -109,5 +112,29 @@
             android:id="@+id/developerFragment"
             android:name="com.d208.codespeed.ui.mypage.appinfo.DeveloperFragment"
             android:label="DeveloperFragment" />
+    </navigation>
+    <navigation
+        android:id="@+id/csArchiveGraph"
+        app:startDestination="@id/csArchiveStartFragment">
+        <fragment
+            android:id="@+id/csArchiveStartFragment"
+            android:name="com.d208.codespeed.ui.archive.CsArchiveStartFragment"
+            android:label="CsArchiveStartFragment" >
+            <action
+                android:id="@+id/action_csArchiveStartFragment_to_csArchiveFragment"
+                app:destination="@id/csArchiveFragment" />
+        </fragment>
+        <fragment
+            android:id="@+id/csArchiveFragment"
+            android:name="com.d208.codespeed.ui.archive.CsArchiveFragment"
+            android:label="CsArchiveFragment" >
+            <action
+                android:id="@+id/action_csArchiveFragment_to_csArchiveFinishFragment"
+                app:destination="@id/csArchiveFinishFragment" />
+        </fragment>
+        <fragment
+            android:id="@+id/csArchiveFinishFragment"
+            android:name="com.d208.codespeed.ui.archive.CsArchiveFinishFragment"
+            android:label="CsArchiveFinishFragment" />
     </navigation>
 </navigation>
