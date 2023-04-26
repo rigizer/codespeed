@@ -60,6 +60,16 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
                 is HomeSideEffects.NavigateInterViewFragment -> {
                     navigate(HomeFragmentDirections.actionHomeFragmentToInterviewGraph())
                 }
+                is HomeSideEffects.NavigateMyPageMainFragment -> {
+                    navigate(HomeFragmentDirections.actionHomeFragmentToMyPageFragment())
+                }
+            }
+        }
+
+        viewModel.errorEvent.observe(viewLifecycleOwner) {
+            when (it) {
+                is ServerNotFoundException -> {
+                }
             }
         }
 
