@@ -50,6 +50,7 @@ public class AWSService {
 
     public VoiceResponseDTO voiceUpload(File file) {
         String voiceUrl = fileUpload("audio", file);
+        file.delete();
 
         return VoiceResponseDTO.builder()
                 .voiceUrl(voiceUrl)

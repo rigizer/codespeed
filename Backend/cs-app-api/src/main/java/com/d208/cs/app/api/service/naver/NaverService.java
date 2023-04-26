@@ -13,7 +13,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.io.File;
+import java.io.FileOutputStream;
 import java.io.InputStream;
+import java.io.OutputStream;
 import java.util.Date;
 
 @Slf4j
@@ -54,7 +56,7 @@ public class NaverService {
                 throw new RuntimeException("알 수 없는 통신 오류");
             }
 
-            File file =  getFile(post.getResultInputStream());
+            File file = getFile(post.getResultInputStream());
             historyLog(content, file.getName());
 
             return file;
@@ -71,6 +73,14 @@ public class NaverService {
             String randomName = Long.valueOf(new Date().getTime()).toString();
             File f = new File(randomName + ".mp3");
             f.createNewFile();
+
+            OutputStream os = new FileOutputStream(f);
+            while ((read = is.read(bytes)) != -1) {
+                os.write(bytes, 0, read);
+            }
+
+            is.close();
+            os.close();
 
             return f;
         } catch (Exception e) {
