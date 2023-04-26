@@ -63,6 +63,9 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
                 is HomeSideEffects.NavigateMyPageMainFragment -> {
                     navigate(HomeFragmentDirections.actionHomeFragmentToMyPageFragment())
                 }
+                HomeSideEffects.NavigateCsArchiveStartFragment -> {
+                    navigate(HomeFragmentDirections.actionHomeFragmentToCsArchiveGraph())
+                }
             }
         }
 
