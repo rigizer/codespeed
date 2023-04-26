@@ -13,8 +13,11 @@ import com.github.mikephil.charting.data.BarDataSet
 import com.github.mikephil.charting.data.BarEntry
 import com.github.mikephil.charting.formatter.IndexAxisValueFormatter
 import com.github.mikephil.charting.formatter.ValueFormatter
+import dagger.hilt.android.AndroidEntryPoint
 
 private const val TAG = "InterviewFinish_코드스피드"
+
+@AndroidEntryPoint
 class InterviewFinishFragment : BaseFragment<FragmentInterviewFinishBinding, InterviewViewModel>() {
     override val layoutResourceId: Int = R.layout.fragment_interview_finish
     override val viewModel: InterviewViewModel by navGraphViewModels(R.id.interviewGraph) {
