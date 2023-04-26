@@ -3,7 +3,10 @@ package com.d208.cs.app.api.service.question;
 import com.d208.cs.app.api.dto.response.question.AnswerResponseDTO;
 import com.d208.cs.app.api.service.BaseBoardService;
 import com.d208.cs.app.api.dto.request.question.AnswerRequestDTO;
+import com.d208.cs.common.entity.member.Member;
 import com.d208.cs.common.entity.question.Answer;
+import com.d208.cs.common.entity.question.AnswerLike;
+import com.d208.cs.common.repository.question.AnswerLikeRepository;
 import com.d208.cs.common.repository.question.AnswerRepository;
 import com.d208.cs.common.repository.question.QuestionRepository;
 import com.d208.cs.common.util.board.BoardUtils;
@@ -14,12 +17,15 @@ import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Optional;
+
 @Slf4j
 @Service
 @Transactional
 @RequiredArgsConstructor
 public class AnswerService implements BaseBoardService {
     private final AnswerRepository answerRepository;
+    private final AnswerLikeRepository answerLikeRepository;
     private final QuestionRepository questionRepository;
 
     public Page<AnswerResponseDTO> getList(int questionId, int page, int rowPerPage) {
@@ -145,5 +151,29 @@ public class AnswerService implements BaseBoardService {
                 .content(answer.getContent())
                 .isDeleted(answer.isDeleted())
                 .build();
+    }
+
+    public boolean answerLike(int id) {
+        Answer answer = answerRepository.findById(id).orElseThrow(() -> {
+           throw new NullPointerException("존재하지 않는 게시물입니다");
+        });
+
+        if (answer.isDeleted()) {
+            throw new RuntimeException("삭제된 게시물입니다");
+        }
+
+        Optional<AnswerLike> like = answerLikeRepository.findByAnswerAndMember(answer, new Member());
+        if (like.isPresent()) {
+            AnswerLike answerLike = new AnswerLike();
+//            answerLike.setMember();
+//            answerLike.setAnswer();
+            answerLikeRepository.save(answerLike);
+
+            return true;
+        } else {
+            answerLikeRepository.delete(like.get());
+
+            return false;
+        }
     }
 }
