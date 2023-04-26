@@ -145,4 +145,21 @@ public class QuestionController {
                 .data(result)
                 .build();
     }
+
+    @GetMapping("/bookmark/{id}")
+    @Operation(description = "질문 북마크 (단, 북마크가 되어있는 상태에서 요청하면 북마크 취소)")
+    @Parameters({
+        @Parameter(name = "id", description = "질문 ID")
+    })
+    public DataResponseDTO<?> questionBookmark(@PathVariable(name = "id") int id) {
+        boolean result = questionService.questionBookmark(id);
+        String message = result ? "질문 북마크 등록" : "질문 북마크 취소";
+
+        return DataResponseDTO.builder()
+                .status(HttpStatus.OK.value())
+                .statusName(HttpStatus.OK.name())
+                .message(message)
+                .data(result)
+                .build();
+    }
 }
