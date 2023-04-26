@@ -3,9 +3,9 @@ package com.d208.codespeed.data.remote.dto
 import com.google.gson.annotations.SerializedName
 
 data class BaseResponse<T>(
-    @SerializedName("statusCode")
+    @SerializedName("status")
     val code: Int,
-    @SerializedName("statusMessage")
+    @SerializedName("message")
     val message: String? = "",
     @SerializedName("data")
     val result: T,
@@ -15,8 +15,10 @@ data class BaseResponse<T>(
 )
 
 data class ErrorResponse(
-    @SerializedName("code")
+    @SerializedName("status")
     val code: Int,
     @SerializedName("message")
-    val message: String?
+    val message: String?,
+    val statusName: String?,
+    val timestamp: Long
 )

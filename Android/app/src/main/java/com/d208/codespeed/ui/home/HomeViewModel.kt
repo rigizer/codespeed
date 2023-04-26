@@ -38,9 +38,10 @@ class HomeViewModel @Inject constructor(
     fun getList() {
         // 예시 코드, 해당 블럭에서 서버 통신 진행
         baseViewModelScope.launch {
-            delay(1000)
             // 나중에 서버에서 받은 데이터를 postValue 하면된다.
             // 해당 데이터는 데이터바인딩으로 통해 자동으로 갱신된다.
+            _bestList.postValue(UiState.Loading)
+            delay(1000)
             getBestQuestionListUseCase()
                 .onSuccess {
                     // 데이터 통신 성공, 데이터바인딩을 하거나 이벤트(화면전환, 다이얼로그 표시 등)을 표시
@@ -64,6 +65,7 @@ class HomeViewModel @Inject constructor(
     }
 
     // AI 면접 화면으로 이동
-    override fun navigateInterviewFragment() =
+    override fun navigateInterviewFragment() {
         _homeSideEffect.postValue(HomeSideEffects.NavigateInterViewFragment)
+    }
 }
