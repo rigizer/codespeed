@@ -16,9 +16,11 @@ import com.kakao.sdk.auth.model.OAuthToken
 import com.kakao.sdk.common.model.ClientError
 import com.kakao.sdk.common.model.ClientErrorCause
 import com.kakao.sdk.user.UserApiClient
+import dagger.hilt.android.AndroidEntryPoint
 
 private const val TAG = "코스_LoginFragment"
 
+@AndroidEntryPoint
 class LoginFragment: BaseFragment<FragmentLoginBinding, LoginViewModel>() {
     override val layoutResourceId: Int
         get() = R.layout.fragment_login
@@ -40,6 +42,9 @@ class LoginFragment: BaseFragment<FragmentLoginBinding, LoginViewModel>() {
                 is LoginSideEffects.SignInGoogle -> {
                     googleLogin()
                 }
+                is LoginSideEffects.NavigateFragment -> {
+                    navigateFragment(it.isExist)
+                }
             }
         }
     }
@@ -47,12 +52,14 @@ class LoginFragment: BaseFragment<FragmentLoginBinding, LoginViewModel>() {
     override fun initAfterBinding() {
     }
 
+    // 카카오 로그인
     private fun kakaoLogin(){
         val callback: (OAuthToken?, Throwable?) -> Unit = { token, error ->
             if (error != null){
                 Log.e(TAG, "카카오 로그인 실패", error)
             } else if (token != null){
-                Log.i(TAG, "카카오 로그인 성공 ${token.accessToken}")
+                Log.i(TAG, "카카오 로그인 성공")
+                viewModel.getUserInfoByKakao(token.accessToken)
             }
         }
 
@@ -64,8 +71,8 @@ class LoginFragment: BaseFragment<FragmentLoginBinding, LoginViewModel>() {
                     }
                     UserApiClient.instance.loginWithKakaoAccount(requireContext(), callback = callback)
                 } else if (token != null){
-                    Log.i(TAG, "카카오톡으로 로그인 성공 ${token.accessToken}")
-                    navigateFragment(false)
+                    Log.i(TAG, "카카오톡으로 로그인 성공")
+                    viewModel.getUserInfoByKakao(token.accessToken)
                 }
             }
         } else{
@@ -73,6 +80,7 @@ class LoginFragment: BaseFragment<FragmentLoginBinding, LoginViewModel>() {
         }
     }
 
+    // 구글 로그인
     private fun googleLogin(){
         val googleClientId = resources.getString(R.string.GOOGLE_CLIENT_ID)
         val gso = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
@@ -86,6 +94,7 @@ class LoginFragment: BaseFragment<FragmentLoginBinding, LoginViewModel>() {
         launcher.launch(signInIntent)
     }
 
+    // 구글 로그인 창 열기
     private val launcher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ){
@@ -95,6 +104,7 @@ class LoginFragment: BaseFragment<FragmentLoginBinding, LoginViewModel>() {
         }
     }
 
+    // 구글 로그인 결과 받아오기
     private fun handleSignInResult(task: Task<GoogleSignInAccount>){
         try {
             val authCode = task.result.serverAuthCode
