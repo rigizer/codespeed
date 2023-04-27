@@ -6,7 +6,7 @@ import lombok.*;
 @ToString
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class TokenResDto {
+public class TokenResponseDTO {
 
     @Schema(description = "access 토큰")
     private String accessToken;
@@ -18,7 +18,7 @@ public class TokenResDto {
     private Boolean isExist;
 
     @Builder
-    public TokenResDto(String accessToken, String refreshToken, Boolean isExist) {
+    public TokenResponseDTO(String accessToken, String refreshToken, Boolean isExist) {
         this.accessToken = accessToken;
         this.tokenType = "Bearer";
         this.refreshToken = refreshToken;

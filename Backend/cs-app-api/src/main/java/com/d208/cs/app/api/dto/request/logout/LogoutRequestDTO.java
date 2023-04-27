@@ -8,7 +8,7 @@ import lombok.NoArgsConstructor;
 
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class LogoutReqDto {
+public class LogoutRequestDTO {
 
 
     @Schema(description = "엑세스 토큰", example = "eyJhbGciOiJIUzI1NiJ9...")
@@ -18,7 +18,7 @@ public class LogoutReqDto {
     private String rtk;
 
     @Builder
-    public LogoutReqDto(String atk, String rtk) {
+    public LogoutRequestDTO(String atk, String rtk) {
         this.atk = atk;
         this.rtk = rtk;
     }
