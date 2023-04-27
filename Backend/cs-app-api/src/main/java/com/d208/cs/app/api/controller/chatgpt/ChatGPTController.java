@@ -1,6 +1,7 @@
 package com.d208.cs.app.api.controller.chatgpt;
 
 import com.d208.cs.app.api.dto.DataResponseDTO;
+import com.d208.cs.app.api.dto.response.chatgpt.ChatGPTResponseDTO;
 import com.d208.cs.app.api.service.chatgpt.ChatGPTService;
 import com.d208.cs.common.util.StringUtils;
 import com.d208.cs.common.util.network.BaseResponse;
@@ -24,8 +25,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 @Tag(name = "ChatGPT", description = "ChatGPT")
 public class ChatGPTController {
-    @Autowired
-    ChatGPTService chatGPTService;
+    private final ChatGPTService chatGPTService;
 
     @GetMapping("/{content}")
     @Operation(description = "ChatGPT 질의")
@@ -37,12 +37,17 @@ public class ChatGPTController {
             throw new RuntimeException("질의문이 없습니다");
         }
 
-        String answer = chatGPTService.chatgpt(content);
+        String comment = chatGPTService.chatgpt(content);
+
+        ChatGPTResponseDTO dto = ChatGPTResponseDTO.builder()
+                .comment(comment)
+                .build();
+
         return DataResponseDTO.builder()
                 .status(HttpStatus.OK.value())
                 .statusName(HttpStatus.OK.name())
                 .message("ChatGPT API를 정상적으로 조회했습니다")
-                .data(answer)
+                .data(dto)
                 .build();
     }
 }

@@ -21,8 +21,7 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 @Tag(name = "Answer", description = "답변")
 public class AnswerController {
-    @Autowired
-    AnswerService answerService;
+    private final AnswerService answerService;
 
     @GetMapping("/{questionId}/list/{page}/{rowPerPage}")
     @Operation(description = "답변 목록")
