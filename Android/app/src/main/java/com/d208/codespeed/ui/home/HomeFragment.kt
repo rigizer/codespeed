@@ -63,12 +63,9 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
                 is HomeSideEffects.NavigateMyPageMainFragment -> {
                     navigate(HomeFragmentDirections.actionHomeFragmentToMyPageFragment())
                 }
-            }
-        }
-
-        viewModel.errorEvent.observe(viewLifecycleOwner) {
-            when (it) {
-
+                is HomeSideEffects.NavigateQuizStartFragment -> {
+                    navigate(HomeFragmentDirections.actionHomeFragmentToQuizGraph())
+                }
             }
         }
     }
