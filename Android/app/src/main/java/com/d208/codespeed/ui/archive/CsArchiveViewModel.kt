@@ -5,13 +5,17 @@ import androidx.lifecycle.LiveData
 import com.d208.codespeed.common.SingleLiveEvent
 import com.d208.codespeed.ui.base.BaseViewModel
 
-class CsArchiveViewModel: BaseViewModel(), CsArchiveStartEventHandler {
+class CsArchiveViewModel: BaseViewModel(), CsArchiveStartEventHandler, CsArchiveEventHandler {
 
     private val _csArchiveStartSideEffects = SingleLiveEvent<CsArchiveStartSideEffects>()
     val csArchiveStartSideEffects: LiveData<CsArchiveStartSideEffects> get() = _csArchiveStartSideEffects
 
     override fun cardViewClickEvent(cardView: CardView, category: String) {
         _csArchiveStartSideEffects.postValue(CsArchiveStartSideEffects.CardViewClickEvent(cardView, category))
+    }
+
+    override fun navigateCsArchiveFragment(category: String) {
+        _csArchiveStartSideEffects.postValue(CsArchiveStartSideEffects.NavigateCsArchiveFragment(category))
     }
 
     private var _selectedCardView = SingleLiveEvent<CardView>()
