@@ -36,11 +36,7 @@ public class NaverController {
             throw new RuntimeException("음성 생성 문구이(가) 없습니다");
         }
 
-        String voiceUrl = naverService.clovaVoice(content);
-
-        VoiceResponseDTO voice = VoiceResponseDTO.builder()
-                .voiceUrl(voiceUrl)
-                .build();
+        VoiceResponseDTO voice = naverService.clovaVoice(content);
 
         return DataResponseDTO.builder()
                 .status(HttpStatus.OK.value())

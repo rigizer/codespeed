@@ -36,19 +36,26 @@ public class NaverService {
     @Value("${cloud.naver.clova.credentials.client-secret}")
     public String CLIENT_SECRET;
 
-    public String clovaVoice(String content) {
+    public VoiceResponseDTO clovaVoice(String content) {
         // 기존에 동일한 내용으로 조회된 content가 있는지 확인
         // 있으면 네이버 클로바로부터 요청한 기존의 url을 보내준다
         Optional<NaverClovaHistory> naverClovaHistory = naverClovaHistoryRepository.findByContent(content);
         if (naverClovaHistory.isPresent()) {
-            return naverClovaHistory.get().getName();
+            String voiceUrl = naverClovaHistory.get().getName();
+
+            return VoiceResponseDTO.builder()
+                    .voiceUrl(voiceUrl)
+                    .build();
         }
 
         File file = voiceRequest(content);
         String voiceUrl = AWSS3Utils.voiceUpload(file);
+
         historyLog(content, voiceUrl);
 
-        return voiceUrl;
+        return VoiceResponseDTO.builder()
+                .voiceUrl(voiceUrl)
+                .build();
     }
 
     private File voiceRequest(String content) {
