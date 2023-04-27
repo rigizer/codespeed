@@ -11,10 +11,10 @@ import lombok.NoArgsConstructor;
 public class LogoutRequestDTO {
 
 
-    @Schema(description = "엑세스 토큰", example = "eyJhbGciOiJIUzI1NiJ9...")
+    @Schema(description = "access_token")
     private String atk;
 
-    @Schema(description = "리프레시 토큰", example = "eyJhbGciOiJIUzI1NiJ9...")
+    @Schema(example = "refresh_token")
     private String rtk;
 
     @Builder
