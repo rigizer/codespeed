@@ -75,12 +75,24 @@
         <item name="android:textSize">48sp</item>
     </style>
 
+    <style name="TextViewBold.Size36" parent="TextViewBold">
+        <item name="android:textSize">36sp</item>
+    </style>
+
+    <style name="TextViewBold.Size30" parent="TextViewBold">
+        <item name="android:textSize">30sp</item>
+    </style>
+
     <style name="TextViewBold.Size24" parent="TextViewBold">
         <item name="android:textSize">24sp</item>
     </style>
 
     <style name="TextViewBold.Size20" parent="TextViewBold">
         <item name="android:textSize">20sp</item>
+    </style>
+
+    <style name="TextViewBold.Size18" parent="TextViewBold">
+        <item name="android:textSize">18sp</item>
     </style>
 
     <style name="TextViewBold.Size16" parent="TextViewBold">

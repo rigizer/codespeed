@@ -27,11 +27,11 @@ private const val TAG = "HomeViewModel_코드스피드"
 class HomeViewModel @Inject constructor(
     private val getBestQuestionListUseCase: GetBestQuestionListUseCase
 ) : BaseViewModel(), HomeEventHandler {
-    // 초기값은 UiState.Loading
 
     private val _homeSideEffect = SingleLiveEvent<HomeSideEffects>()
     val homeSideEffects: LiveData<HomeSideEffects> get() = _homeSideEffect
 
+    // 초기값은 UiState.Loading
     private val _bestList = MutableLiveData<UiState<List<BestQuestionUiModel>>>(UiState.Loading)
     val bestList: LiveData<UiState<List<BestQuestionUiModel>>> get() = _bestList
 
@@ -42,12 +42,10 @@ class HomeViewModel @Inject constructor(
             // 해당 데이터는 데이터바인딩으로 통해 자동으로 갱신된다.
             _bestList.postValue(UiState.Loading)
             delay(1000)
-            getBestQuestionListUseCase()
-                .onSuccess {
+            getBestQuestionListUseCase().onSuccess {
                     // 데이터 통신 성공, 데이터바인딩을 하거나 이벤트(화면전환, 다이얼로그 표시 등)을 표시
                     _bestList.postValue(UiState.Success(it.map { data -> data.toUi() }))
-                }
-                .onError { e ->
+                }.onError { e ->
                     // 해당 오류가 어떤 오류인지 분류 -> 커스텀 예외에 걸린다면 해당 로직에 맞게 처리 가능
                     when (e) {
                         is ServerNotFoundException -> Log.e(TAG, "checkAppState: 서버 찾지 못함")
@@ -58,15 +56,20 @@ class HomeViewModel @Inject constructor(
         }
     }
 
-
     // 리사이클러뷰의 아이템 뷰를 클릭했을 때 이벤트
     override fun listClickEvent(questionId: String) {
         _homeSideEffect.postValue(HomeSideEffects.ShowToast(questionId))
     }
 
     // AI 면접 화면으로 이동
-    override fun navigateInterviewFragment() = _homeSideEffect.postValue(HomeSideEffects.NavigateInterViewFragment)
+    override fun navigateInterviewFragment() =
+        _homeSideEffect.postValue(HomeSideEffects.NavigateInterViewFragment)
 
     // 마이페이지 화면으로 이동
-    override fun navigateMyPageMainFragment() = _homeSideEffect.postValue(HomeSideEffects.NavigateMyPageMainFragment)
+    override fun navigateMyPageMainFragment() =
+        _homeSideEffect.postValue(HomeSideEffects.NavigateMyPageMainFragment)
+
+    //퀴즈 시작 화면으로 이동
+    override fun navigateQuizStartFragment() =
+        _homeSideEffect.postValue(HomeSideEffects.NavigateQuizStartFragment)
 }

@@ -21,10 +21,15 @@
     <string name="title_app_retry">재시도</string>
     <string name="title_app_finish">앱 종료</string>
     <string name="content_error_request">서버에 연결하지 못했습니다. 다시 시도해 주세요.</string>
-    
+
     <!-- Quiz -->
+    <string name="title_quiz">퀴즈</string>
     <string name="title_quiz_start">OX 퀴즈를 풀면서\n공부한 내용을 확인해보세요</string>
-    
+    <string name="title_yes">O</string>
+    <string name="title_no">X</string>
+    <string name="content_result_yes">정답: O</string>
+    <string name="content_result_no">정답: X</string>
+
     <!-- 모의 면접 -->
     <string name="title_interview_start">모의 면접을 통해\n실전 연습을 해보세요</string>
     <string name="content_interview_start_button">시작하기</string>
@@ -33,6 +38,7 @@
     <string name="title_interview_camera_guide">위 사진과 같이 얼굴이 잘 보이게\n카메라 위치를 조정해주세요.</string>
     <string name="content_interview_answer_finish">답변 완료</string>
     <string name="content_interview_answer_start">답변 시작</string>
+    <string name="title_next">다음</string>
 
     <!-- Navigation-->
     <string name="navigation_interview">interview</string>

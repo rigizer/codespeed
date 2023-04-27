@@ -68,6 +68,7 @@ class InterviewViewModel @Inject constructor(
             }
             .onError { e ->
                 catchError(e)
+                dismissLoading()
                 _errorFunction.postValue(0)
             }
     }
