@@ -27,8 +27,11 @@ public class AppConfig {
     // security 설정 활성화
     private static final String[] ALLOWED_ENDPOINT = {
             "/images/**/**",
-            "/api/v1/members/kakao-login/**",
-            "/api/v1/swagger-ui/**",
+            "/members/kakao-login",
+            "/test",
+            "/swagger-ui/**",
+            "/v3/api-docs/swagger-config",
+            "/v3/api-docs",
             "/h2-console"
     };
 
@@ -46,7 +49,7 @@ public class AppConfig {
                 .and()
                 .sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 .and().authorizeRequests()
-                .requestMatchers("/**").permitAll()
+                .requestMatchers(ALLOWED_ENDPOINT).permitAll()
                 .anyRequest().authenticated()
                 .and()
                 .addFilterBefore(new JwtAuthenticationFilter(jwtProvider, memberService, redisDao),
