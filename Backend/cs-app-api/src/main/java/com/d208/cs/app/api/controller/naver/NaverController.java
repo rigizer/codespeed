@@ -11,14 +11,11 @@ import io.swagger.v3.oas.annotations.Parameters;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.io.File;
 
 @Slf4j
 @RestController
@@ -26,11 +23,8 @@ import java.io.File;
 @RequiredArgsConstructor
 @Tag(name = "Naver", description = "Naver")
 public class NaverController {
-    @Autowired
-    NaverService naverService;
-
-    @Autowired
-    AWSService awsService;
+    private final NaverService naverService;
+    private final AWSService awsService;
 
     @GetMapping("/clova-voice/{content}")
     @Operation(description = "네이버 클로바 보이스 (TTS) MP3 생성")
@@ -42,8 +36,7 @@ public class NaverController {
             throw new RuntimeException("음성 생성 문구이(가) 없습니다");
         }
 
-        File file = naverService.clovaVoice(content);
-        VoiceResponseDTO voice = awsService.voiceUpload(file);
+        VoiceResponseDTO voice = naverService.clovaVoice(content);
 
         return DataResponseDTO.builder()
                 .status(HttpStatus.OK.value())
