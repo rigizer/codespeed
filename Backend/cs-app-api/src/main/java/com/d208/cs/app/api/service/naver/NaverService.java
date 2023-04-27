@@ -3,6 +3,7 @@ package com.d208.cs.app.api.service.naver;
 import com.d208.cs.app.api.dto.response.naver.VoiceResponseDTO;
 import com.d208.cs.common.entity.naver.NaverClovaHistory;
 import com.d208.cs.common.repository.naver.NaverClovaHistoryRepository;
+import com.d208.cs.common.util.amazon.AWSS3Utils;
 import com.d208.cs.common.util.network.Header;
 import com.d208.cs.common.util.network.Post;
 import lombok.RequiredArgsConstructor;
@@ -17,6 +18,7 @@ import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.Date;
+import java.util.Optional;
 
 @Slf4j
 @Service
@@ -34,7 +36,22 @@ public class NaverService {
     @Value("${cloud.naver.clova.credentials.client-secret}")
     public String CLIENT_SECRET;
 
-    public File clovaVoice(String content) {
+    public String clovaVoice(String content) {
+        // 기존에 동일한 내용으로 조회된 content가 있는지 확인
+        // 있으면 네이버 클로바로부터 요청한 기존의 url을 보내준다
+        Optional<NaverClovaHistory> naverClovaHistory = naverClovaHistoryRepository.findByContent(content);
+        if (naverClovaHistory.isPresent()) {
+            return naverClovaHistory.get().getName();
+        }
+
+        File file = voiceRequest(content);
+        String voiceUrl = AWSS3Utils.voiceUpload(file);
+        historyLog(content, voiceUrl);
+
+        return voiceUrl;
+    }
+
+    private File voiceRequest(String content) {
         try {
             Header header = new Header()
                     .append("X-NCP-APIGW-API-KEY-ID", CLIENT_ID)
@@ -56,10 +73,7 @@ public class NaverService {
                 throw new RuntimeException("알 수 없는 통신 오류");
             }
 
-            File file = getFile(post.getResultInputStream());
-            historyLog(content, file.getName());
-
-            return file;
+            return getFile(post.getResultInputStream());
         } catch (Exception e) {
             throw new RuntimeException("통신 오류");
         }
