@@ -85,27 +85,27 @@ CREATE TABLE IF NOT EXISTS "interview_solve_history"
 CREATE TABLE IF NOT EXISTS "member"
 (
     "id"         INTEGER      NOT NULL AUTO_INCREMENT,
+    "profile_img" varchar(200) NOT NULL,
     "created_at" BIGINT DEFAULT NULL,
     "updated_at" BIGINT DEFAULT NULL,
     "email"      varchar(50)  NOT NULL,
     "exp"        INTEGER      NOT NULL,
-    "fcm_token"  varchar(200) NOT NULL,
-    "is_leave"   BOOLEAN       NOT NULL,
+    "fcm_token"  varchar(200) NULL,
+    "is_leave"   BOOLEAN      NOT NULL,
     "level"      INTEGER      NOT NULL,
-    "name"       varchar(50)  NOT NULL,
     "nickname"   varchar(50)  NOT NULL,
-    "provider"   TINYINT  NOT NULL,
-    "role"       TINYINT  NOT NULL
+    "provider"   varchar(50)  NOT NULL,
+    "role"       varchar(50)  NOT NULL
 );
 
-INSERT INTO "member" ("id", "created_at", "updated_at", "email", "exp"
-                     , "fcm_token", "is_leave", "level", "name", "nickname"
+INSERT INTO "member" ("id", "profile_img", "created_at", "updated_at", "email", "exp"
+                     , "fcm_token", "is_leave", "level", "nickname"
                      , "provider", "role")
-VALUES (1, 1681949307, 1681949307, 'rigizer@gmail.com', 50
-       , 'fIJP1A4CSMqznr9F3l0l8t:APA91bHxFF6uVqxzeVOnDjJkamMHsPIp8LF', 0, 2, '한재용', '코드스피드'
+VALUES (1, 'https://s3.profileimage.com', 1681949307, 1681949307, 'rigizer@gmail.com', 50
+       , 'fIJP1A4CSMqznr9F3l0l8t:APA91bHxFF6uVqxzeVOnDjJkamMHsPIp8LF', 0, 2, '코드스피드'
        , 1, 0),
-       (2, 1681949307, 1681949307, 'ssafy8th.gumi@gmail.com', 50
-       , 'fIJP1A4CSMqznr9F3l0l8t:APA91bHxFF6uVqxzeVOnDjJkamMHsPIp8LF', 0, 2, '한싸피', '싸피'
+       (2, 'https://s3.profileimage.com', 1681949307, 1681949307, 'ssafy8th.gumi@gmail.com', 50
+       , 'fIJP1A4CSMqznr9F3l0l8t:APA91bHxFF6uVqxzeVOnDjJkamMHsPIp8LF', 0, 2, '싸피'
        , 0, 0);
 -- 테이블 coredb.question 구조 내보내기
 CREATE TABLE IF NOT EXISTS "question"
