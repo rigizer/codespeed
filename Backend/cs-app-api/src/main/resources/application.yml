@@ -66,7 +66,6 @@ cloud:
       auto: false
     stack:
       auto: false
-
   naver:
     clova:
       api-url: https://naveropenapi.apigw.ntruss.com/tts-premium/v1/tts

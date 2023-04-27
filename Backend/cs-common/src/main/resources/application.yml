@@ -25,3 +25,17 @@ spring:
 logging:
   config=classpath:logback-spring:
     xml:
+
+cloud:
+  aws:
+    s3:
+      bucket: codespeed
+      base-url: https://codespeed.s3.ap-northeast-2.amazonaws.com/
+    credentials:
+      access-key: REMOVED
+      secret-key: REMOVED
+    region:
+      static: ap-northeast-2
+      auto: false
+    stack:
+      auto: false

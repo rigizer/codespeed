@@ -36,7 +36,7 @@ public class ChatGPTService {
 
     public String chatgpt(String content) {
         // 기존에 동일한 내용으로 조회된 content가 있는지 확인
-        // 있으면 기존에 ChatGPT로부터 받아온 답변을 보내준다
+        // 있으면 ChatGPT로부터 요청한 기존의 답변을 보내준다
         Optional<ChatGPTHistory> chatGPTHistory = chatGPTHistoryRepository.findByContent(content);
         if (chatGPTHistory.isPresent()) {
             return chatGPTHistory.get().getMessage();
