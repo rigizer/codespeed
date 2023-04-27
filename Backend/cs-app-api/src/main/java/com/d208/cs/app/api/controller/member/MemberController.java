@@ -1,0 +1,81 @@
+package com.d208.cs.app.api.controller.member;
+
+import com.d208.cs.app.api.config.jwt.JwtProvider;
+import com.d208.cs.app.api.dto.DataResponseDTO;
+import com.d208.cs.app.api.dto.auth.MemberDetails;
+import com.d208.cs.app.api.dto.request.signup.ProfileRequestDTO;
+import com.d208.cs.app.api.service.MemberService;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.MediaType;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+
+@Slf4j
+@Tag(name = "Member", description = "회원 관련 API")
+@RestController
+@RequiredArgsConstructor
+@RequestMapping("/members")
+public class MemberController {
+
+    private final MemberService memberService;
+    private final JwtProvider jwtProvider;
+
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "정상적으로 로그인 됐을 경우"),
+            @ApiResponse(responseCode = "400", description = "유효하지 않은 access token 값 입력시 오류"),
+            @ApiResponse(responseCode = "401", description = "유효하지 않은 토큰으로 요청할 경우(responseBody에서 분기 처리되지 않습니다.)"),
+    })
+    @Operation(description = "카카오 로그인")
+    @GetMapping("/kakao-login")
+    public DataResponseDTO<?> kakaoLogin(@RequestParam String accessToken) throws JsonProcessingException {
+        return memberService.kakaoLogin(accessToken);
+    }
+
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "정상적으로 회원가입 됐을 경우"),
+            @ApiResponse(responseCode = "400", description = "파일 타입이 옳지 않거나, 요청 값이 올바르지 않을 경우 응답 메세지"),
+            @ApiResponse(responseCode = "401", description = "유효하지 않은 토큰으로 요청할 경우(responseBody에서 분기 처리되지 않습니다.)"),
+            @ApiResponse(responseCode = "500", description = "이미지 업로드 간 발생한 서버 에러")
+    })
+    @Operation(description = "회원가입")
+    @PostMapping(value = "/sign-up", consumes = {MediaType.APPLICATION_JSON_VALUE, MediaType.MULTIPART_FORM_DATA_VALUE}, produces = MediaType.APPLICATION_JSON_VALUE)
+    public DataResponseDTO<?> signUp(
+            @AuthenticationPrincipal MemberDetails userDetails,
+            @RequestPart MultipartFile profileImage,
+            @RequestPart String nickname) throws Exception {
+        ProfileRequestDTO profileRequestDTO = ProfileRequestDTO.builder()
+                .profileImg(profileImage)
+                .nickname(nickname)
+                .build();
+        return memberService.signup(profileRequestDTO, userDetails.getMember());
+    }
+
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "요청이 정상적으로 처리됐을 경우"),
+            @ApiResponse(responseCode = "401", description = "유효하지 않은 토큰으로 요청할 경우(responseBody에서 분기 처리되지 않습니다.)")
+    })
+    @GetMapping("/nicknames/{nickname}/exists")
+    public DataResponseDTO<?> checkNickname(@PathVariable String nickname) {
+        return memberService.checkNicknameDuplicate(nickname);
+    }
+
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "정상적으로 access token을 재발급했을 경우"),
+            @ApiResponse(responseCode = "401", description = "refresh token이 만료됐을 경우"),
+            @ApiResponse(responseCode = "401", description = "유효하지 않은 토큰으로 요청할 경우(responseBody에서 분기 처리되지 않습니다.)")
+    })
+    @Operation(description = "accessToken 재발급 API")
+    @GetMapping("/reissue")
+    public DataResponseDTO<?> reissue(
+            @AuthenticationPrincipal MemberDetails memberDetails
+    ) throws JsonProcessingException {
+        return jwtProvider.reissueAtk(memberDetails.getMember());
+    }
+}
