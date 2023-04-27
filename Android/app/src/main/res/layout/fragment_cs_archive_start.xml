@@ -279,6 +279,7 @@
             android:layout_marginBottom="30dp"
             android:text="@string/content_archive_start_btn"
             android:enabled="false"
+            onSingleClick="@{() -> onClickListener.navigateCsArchiveFragment(vm.selectedCategory)}"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent" />

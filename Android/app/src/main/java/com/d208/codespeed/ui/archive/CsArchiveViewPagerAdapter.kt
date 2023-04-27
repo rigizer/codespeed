@@ -1,0 +1,35 @@
+package com.d208.codespeed.ui.archive
+
+import android.content.Context
+import android.view.LayoutInflater
+import android.view.ViewGroup
+import androidx.recyclerview.widget.RecyclerView
+import com.d208.codespeed.databinding.ViewpagerCsArchiveContentItemBinding
+
+class CsArchiveViewPagerAdapter(val context: Context, val data: MutableList<CsArchiveContent>): RecyclerView.Adapter<CsArchiveViewPagerAdapter.CsArchiveViewPagerViewHolder>() {
+    inner class CsArchiveViewPagerViewHolder(val binding: ViewpagerCsArchiveContentItemBinding): RecyclerView.ViewHolder(binding.root) {
+        fun bind(data: CsArchiveContent) {
+            binding.apply {
+                tvCsArchiveContentQuestion.text = data.question
+                tvCsArchiveContentAnswer.text = data.answer
+            }
+        }
+    }
+
+    override fun onCreateViewHolder(
+        parent: ViewGroup,
+        viewType: Int
+    ): CsArchiveViewPagerViewHolder {
+        return CsArchiveViewPagerViewHolder(ViewpagerCsArchiveContentItemBinding.inflate(LayoutInflater.from(parent.context), parent, false))
+    }
+
+    override fun onBindViewHolder(holder: CsArchiveViewPagerViewHolder, position: Int) {
+        holder.apply {
+            bind(data[position])
+        }
+    }
+
+    override fun getItemCount(): Int {
+        return data.size
+    }
+}

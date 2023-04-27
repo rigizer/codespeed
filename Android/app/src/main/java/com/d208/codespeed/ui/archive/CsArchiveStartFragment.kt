@@ -29,6 +29,9 @@ class CsArchiveStartFragment : BaseFragment<FragmentCsArchiveStartBinding, CsArc
                     viewModel.setSelectedCardView(it.cardView)
                     viewModel.setSelectedCategory(it.category)
                 }
+                is CsArchiveStartSideEffects.NavigateCsArchiveFragment -> {
+                    navigate(CsArchiveStartFragmentDirections.actionCsArchiveStartFragmentToCsArchiveFragment(it.category))
+                }
             }
         }
 

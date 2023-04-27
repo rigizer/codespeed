@@ -122,7 +122,11 @@
             android:label="CsArchiveStartFragment" >
             <action
                 android:id="@+id/action_csArchiveStartFragment_to_csArchiveFragment"
-                app:destination="@id/csArchiveFragment" />
+                app:destination="@id/csArchiveFragment">
+                <argument
+                    android:name="category"
+                    app:argType="string" />
+            </action>
         </fragment>
         <fragment
             android:id="@+id/csArchiveFragment"
@@ -130,11 +134,27 @@
             android:label="CsArchiveFragment" >
             <action
                 android:id="@+id/action_csArchiveFragment_to_csArchiveFinishFragment"
-                app:destination="@id/csArchiveFinishFragment" />
+                app:destination="@id/csArchiveFinishFragment"
+                app:popUpTo="@id/csArchiveFragment"
+                app:popUpToInclusive="true"/>
+            <argument
+                android:name="category"
+                app:argType="string" />
         </fragment>
         <fragment
             android:id="@+id/csArchiveFinishFragment"
             android:name="com.d208.codespeed.ui.archive.CsArchiveFinishFragment"
-            android:label="CsArchiveFinishFragment" />
+            android:label="CsArchiveFinishFragment">
+            <action
+                android:id="@+id/action_csArchiveFinishFragment_to_csArchiveStartFragment"
+                app:destination="@id/csArchiveStartFragment"
+                app:popUpTo="@id/csArchiveFragment"
+                app:popUpToInclusive="true"/>
+            <action
+                android:id="@+id/action_csArchiveFinishFragment_to_homeFragment"
+                app:destination="@id/homeFragment"
+                app:popUpTo="@id/csArchiveStartFragment"
+                app:popUpToInclusive="true"/>
+        </fragment>
     </navigation>
 </navigation>
