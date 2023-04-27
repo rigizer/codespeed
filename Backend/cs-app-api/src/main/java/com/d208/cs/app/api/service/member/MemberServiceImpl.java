@@ -4,6 +4,7 @@ import com.d208.cs.app.api.config.jwt.JwtProvider;
 import com.d208.cs.app.api.dto.*;
 import com.d208.cs.app.api.dto.auth.*;
 import com.d208.cs.app.api.dto.request.login.LoginRequestDTO;
+import com.d208.cs.app.api.dto.request.logout.LogoutRequestDTO;
 import com.d208.cs.app.api.dto.request.signup.ProfileRequestDTO;
 import com.d208.cs.app.api.dto.response.amazon.ImageResponseDTO;
 import com.d208.cs.app.api.service.MemberService;
@@ -108,7 +109,7 @@ public class MemberServiceImpl implements MemberService {
     }
 
     @Override
-    public DataResponseDTO<?> logout(Member member, LogoutRequestDto logoutReqDto) {
+    public DataResponseDTO<?> logout(Member member, LogoutRequestDTO logoutReqDto) {
         // refresh token 삭제
         if(redisDao.getValues(member.getEmail()) != null) {
             redisDao.deleteValues(member.getEmail());
