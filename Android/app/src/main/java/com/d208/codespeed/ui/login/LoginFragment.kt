@@ -7,6 +7,7 @@ import androidx.fragment.app.viewModels
 import com.d208.codespeed.R
 import com.d208.codespeed.databinding.FragmentLoginBinding
 import com.d208.codespeed.ui.base.BaseFragment
+import com.d208.codespeed.util.fcm.FcmToken
 import com.google.android.gms.auth.api.signin.GoogleSignIn
 import com.google.android.gms.auth.api.signin.GoogleSignInAccount
 import com.google.android.gms.auth.api.signin.GoogleSignInOptions
@@ -42,14 +43,15 @@ class LoginFragment: BaseFragment<FragmentLoginBinding, LoginViewModel>() {
                 is LoginSideEffects.SignInGoogle -> {
                     googleLogin()
                 }
-                is LoginSideEffects.NavigateFragment -> {
-                    navigateFragment(it.isExist)
+                is LoginSideEffects.NavigateHomeFragment -> {
+                    navigate(LoginFragmentDirections.actionLoginFragmentToHomeFragment())
                 }
             }
         }
     }
 
     override fun initAfterBinding() {
+        FcmToken(viewModel).getFCMToken()
     }
 
     // 카카오 로그인
@@ -110,19 +112,6 @@ class LoginFragment: BaseFragment<FragmentLoginBinding, LoginViewModel>() {
             val authCode = task.result.serverAuthCode
         } catch (e: ApiException){
             Log.e(TAG, "구글 로그인 실패 ${e.message}")
-        }
-    }
-
-    // 회원 여부에 따른 화면 전환
-    private fun navigateFragment(member: Boolean){
-        if (!member){
-            navigate(
-                LoginFragmentDirections.actionLoginFragmentToSignupFragment()
-            )
-        } else{
-            navigate(
-                LoginFragmentDirections.actionLoginFragmentToHomeFragment()
-            )
         }
     }
 }
