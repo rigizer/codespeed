@@ -4,7 +4,7 @@ import com.d208.cs.app.api.config.jwt.JwtProvider;
 import com.d208.cs.app.api.dto.*;
 import com.d208.cs.app.api.dto.auth.*;
 import com.d208.cs.app.api.dto.request.login.LoginRequestDTO;
-import com.d208.cs.app.api.dto.request.signup.ProfileReqDto;
+import com.d208.cs.app.api.dto.request.signup.ProfileRequestDTO;
 import com.d208.cs.app.api.dto.response.amazon.ImageResponseDTO;
 import com.d208.cs.app.api.service.MemberService;
 import com.d208.cs.app.api.service.aws.AWSService;
@@ -54,7 +54,7 @@ public class MemberServiceImpl implements MemberService {
         // 4. 강제 로그인 처리
         Authentication authentication = forceLogin((Member)resMap.get("member"));
         // 5. response Header에 JWT 토큰 추가
-        TokenResDto token = KakaoMemberAuthenticationInput(authentication, (Boolean)resMap.get("isExist"));
+        TokenResponseDTO token = KakaoMemberAuthenticationInput(authentication, (Boolean)resMap.get("isExist"));
         return DataResponseDTO.builder()
                 .data(token)
                 .status(HttpStatus.OK.value())
@@ -72,7 +72,7 @@ public class MemberServiceImpl implements MemberService {
     }
 
     @Override
-    public DataResponseDTO<?> signup(ProfileReqDto profileReqDto, Member member) {
+    public DataResponseDTO<?> signup(ProfileRequestDTO profileReqDto, Member member) {
         ImageResponseDTO imageResponseDTO = awsService.imageUpload(profileReqDto.getProfileImg());
         Member newMember = Member.builder()
                 .profileImg(imageResponseDTO.getImageUrl())
@@ -202,7 +202,7 @@ public class MemberServiceImpl implements MemberService {
      * @param isExist : 기존 사용자 or 신규 사용자 구분 여부
      * @return TokenResDto :
      */
-    private TokenResDto KakaoMemberAuthenticationInput(Authentication authentication, Boolean isExist) throws JsonProcessingException
+    private TokenResponseDTO KakaoMemberAuthenticationInput(Authentication authentication, Boolean isExist) throws JsonProcessingException
     {
         // response header token 추가
         UserDetailsImpl userDetailsImpl = ((UserDetailsImpl) authentication.getPrincipal());

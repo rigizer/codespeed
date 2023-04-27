@@ -2,7 +2,7 @@ package com.d208.cs.app.api.config.jwt;
 
 import com.d208.cs.app.api.dto.DataResponseDTO;
 import com.d208.cs.app.api.dto.auth.Subject;
-import com.d208.cs.app.api.dto.auth.TokenResDto;
+import com.d208.cs.app.api.dto.auth.TokenResponseDTO;
 import com.d208.cs.common.entity.member.Member;
 import com.d208.cs.common.repository.redis.RedisDao;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -40,13 +40,13 @@ public class JwtProvider {
         key = Base64.getEncoder().encodeToString(key.getBytes());
     }
 
-    public TokenResDto createTokenByLogin(Member member, boolean isExist) throws JsonProcessingException {
+    public TokenResponseDTO createTokenByLogin(Member member, boolean isExist) throws JsonProcessingException {
         // access token 생성
         String atk = createToken(Subject.atk(member), atkLive);
         String rtk = createToken(Subject.rtk(member), rtkLive);
         // Redis에 refresh token 관리
         redisDao.setValues(member.getEmail(), rtk, Duration.ofMillis(rtkLive));
-        return TokenResDto.builder()
+        return TokenResponseDTO.builder()
                 .accessToken(atk)
                 .refreshToken(rtk)
                 .isExist(isExist)
@@ -77,9 +77,9 @@ public class JwtProvider {
 
     public DataResponseDTO<?> reissueAtk(Member member) throws JsonProcessingException {
         String rtkInRedis = redisDao.getValues(member.getEmail());
-        TokenResDto tokenResDto;
+        TokenResponseDTO tokenResDto;
         if (Objects.isNull(rtkInRedis)){
-            tokenResDto = TokenResDto.builder().isExist(false).build();
+            tokenResDto = TokenResponseDTO.builder().isExist(false).build();
             return DataResponseDTO.builder()
                     .data(tokenResDto)
                     .status(HttpStatus.UNAUTHORIZED.value())
@@ -90,7 +90,7 @@ public class JwtProvider {
 
         Subject atkSubject = Subject.atk(member);
         String atk = createToken(atkSubject, atkLive);
-        tokenResDto = TokenResDto.builder().accessToken(atk).isExist(true).build();
+        tokenResDto = TokenResponseDTO.builder().accessToken(atk).isExist(true).build();
         return DataResponseDTO.builder()
                 .data(tokenResDto)
                 .status(HttpStatus.OK.value())

@@ -3,7 +3,7 @@ package com.d208.cs.app.api.controller.member;
 import com.d208.cs.app.api.config.jwt.JwtProvider;
 import com.d208.cs.app.api.dto.DataResponseDTO;
 import com.d208.cs.app.api.dto.auth.MemberDetails;
-import com.d208.cs.app.api.dto.request.signup.ProfileReqDto;
+import com.d208.cs.app.api.dto.request.signup.ProfileRequestDTO;
 import com.d208.cs.app.api.service.MemberService;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import io.swagger.v3.oas.annotations.Operation;
@@ -15,9 +15,10 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 @Slf4j
-@Tag(name = "Member API", description = "회원 관련 API")
+@Tag(name = "Member", description = "회원 관련 API")
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/members")
@@ -44,10 +45,16 @@ public class MemberController {
             @ApiResponse(responseCode = "500", description = "이미지 업로드 간 발생한 서버 에러")
     })
     @Operation(description = "회원가입")
-    @PostMapping(value = "/sign-up")
+    @PostMapping(value = "/sign-up", consumes = {MediaType.APPLICATION_JSON_VALUE, MediaType.MULTIPART_FORM_DATA_VALUE}, produces = MediaType.APPLICATION_JSON_VALUE)
     public DataResponseDTO<?> signUp(
-            @AuthenticationPrincipal MemberDetails userDetails, ProfileReqDto profileReqDto) throws Exception {
-        return memberService.signup(profileReqDto, userDetails.getMember());
+            @AuthenticationPrincipal MemberDetails userDetails,
+            @RequestPart MultipartFile profileImage,
+            @RequestPart String nickname) throws Exception {
+        ProfileRequestDTO profileRequestDTO = ProfileRequestDTO.builder()
+                .profileImg(profileImage)
+                .nickname(nickname)
+                .build();
+        return memberService.signup(profileRequestDTO, userDetails.getMember());
     }
 
     @ApiResponses({
