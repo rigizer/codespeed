@@ -4,6 +4,7 @@ import com.d208.cs.common.util.network.ErrorResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingPathVariableException;
@@ -79,6 +80,14 @@ public class GlobalControllerExceptionHandler {
         e.printStackTrace();
         log.error(e.getMessage());
         return ErrorResponse.toResponseEntity(HttpStatus.INTERNAL_SERVER_ERROR, e);
+    }
+
+    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
+    @ExceptionHandler(UsernameNotFoundException.class)
+    public ResponseEntity<ErrorResponse> userNotFoundException(UsernameNotFoundException e) {
+        e.printStackTrace();
+        log.error(e.getMessage());
+        return ErrorResponse.toResponseEntity(HttpStatus.BAD_REQUEST, e);
     }
 
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)

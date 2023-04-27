@@ -31,12 +31,8 @@ public class InterviewPlayHistoryRepositoryTest {
         member.setEmail("ssafy8th.gumi@gmail.com");
         member.setProvider(Provider.GOOGLE);
         member.setRole(Role.ROLE_USER);
-        member.setName("한싸피");
         member.setNickname("코드스피드");
         member.setFcmToken("fIJP1A4CSMqznr9F3l0l8t:APA91bHxFF6uVqxzeVOnDjJkamMHsPIp8LF");
-        member.setLevel(1);
-        member.setExp(1);
-        member.setLeave(false);
 
         member = memberRepository.save(member);
 

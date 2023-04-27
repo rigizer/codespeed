@@ -73,6 +73,9 @@ project(':cs-common') {
 
         testImplementation 'org.springframework.boot:spring-boot-starter-test'
         testImplementation 'com.h2database:h2'
+
+        // redis
+        implementation 'org.springframework.boot:spring-boot-starter-data-redis'
     }
 }
 
@@ -110,6 +113,19 @@ project(':cs-app-api') {
 
         // swagger-openapi
         implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.0.2'
+        implementation group: 'com.fasterxml.jackson.core', name: 'jackson-annotations', version: '2.13.3'
+
+        // jwt
+        implementation 'io.jsonwebtoken:jjwt:0.9.1'
+        implementation group: 'org.springframework.security', name: 'spring-security-core', version: '6.0.2'
+
+        // spring security
+        implementation 'org.springframework.boot:spring-boot-starter-security:3.0.4'
+        testImplementation 'org.springframework.security:spring-security-test'
+
+        // bind.DatatypeConverter 관련 dependency 추가
+        implementation group: 'javax.xml.bind', name: 'jaxb-api', version: '2.3.1'
+
     }
 }
 

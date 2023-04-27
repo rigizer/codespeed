@@ -5,10 +5,13 @@ import com.d208.cs.common.type.Provider;
 import com.d208.cs.common.type.Role;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
+import org.hibernate.annotations.SQLDelete;
+import org.hibernate.annotations.Where;
 
 @Entity
 @Table(name = "MEMBER")
@@ -16,6 +19,8 @@ import lombok.ToString;
 @Setter
 @ToString(exclude = "fcmToken")
 @NoArgsConstructor
+@SQLDelete(sql = "UPDATE member SET IS_LEAVE = true WHERE ID = ?")
+@Where(clause = "IS_LEAVE = false")
 public class Member extends BaseEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -26,42 +31,41 @@ public class Member extends BaseEntity {
     private String email;
 
     @NotNull
+    @Enumerated(EnumType.STRING)
     private Provider provider;
 
     @NotNull
+    @Enumerated(EnumType.STRING)
     private Role role;
 
     @NotNull
-    @Column(length = 50)
-    private String name;
+    @Column(length = 500)
+    private String profileImg;
 
     @NotNull
     @Column(length = 50)
     private String nickname;
 
-    @NotNull
     @Column(length = 200)
     private String fcmToken;
 
     @NotNull
-    private int level;
+    private int level = 1;
 
     @NotNull
-    private int exp;
+    private int exp = 0;
 
     @NotNull
-    private boolean isLeave;
+    private boolean isLeave = Boolean.FALSE;
 
-//    public Member(int id, String email, Provider provider, Role role, String name, String nickname, String fcmToken, int level, int exp, boolean isLeave) {
-//        this.id = id;
-//        this.email = email;
-//        this.provider = provider;
-//        this.role = role;
-//        this.name = name;
-//        this.nickname = nickname;
-//        this.fcmToken = fcmToken;
-//        this.level = level;
-//        this.exp = exp;
-//        this.isLeave = isLeave;
-//    }
+    @Builder
+    public Member(int id, String email, Provider provider, Role role, String profileImg, String nickname, String fcmToken) {
+        this.id = id;
+        this.email = email;
+        this.provider = provider;
+        this.role = role;
+        this.profileImg = profileImg;
+        this.nickname = nickname;
+        this.fcmToken = fcmToken;
+    }
 }
