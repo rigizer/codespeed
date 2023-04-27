@@ -4,16 +4,9 @@ import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.d208.codespeed.common.SingleLiveEvent
-import com.d208.codespeed.data.remote.InternalServerErrorException
-import com.d208.codespeed.data.remote.ServerNotFoundException
-import com.d208.codespeed.domain.onError
-import com.d208.codespeed.domain.onSuccess
-import com.d208.codespeed.domain.usecase.auth.GetJwtByKakaoAPI
 import com.d208.codespeed.ui.base.BaseViewModel
-import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 private const val TAG = "코스_SplashViewModel"
 
