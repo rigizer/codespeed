@@ -28,8 +28,12 @@ class LoginViewModel @Inject constructor(
     private val _loginSideEffect = SingleLiveEvent<LoginSideEffects>()
     val loginSideEffects: LiveData<LoginSideEffects> get() = _loginSideEffect
 
-    private val _userInfo = MutableLiveData<UiState<UserInfoModel>>(UiState.Loading)
-    val userInfo: LiveData<UiState<UserInfoModel>> get() = _userInfo
+    private var _fcmToken = ""
+    val fcmToken get() = _fcmToken
+
+    fun setFcmToken(token: String){
+        _fcmToken = token
+    }
 
     // 카카오 액세스 토큰 서버에 보내서 회원 정보 받기
     fun getUserInfoByKakao(accessToken: String){
@@ -37,13 +41,10 @@ class LoginViewModel @Inject constructor(
             showLoading()
             getUserInfoByKakaoAPI(accessToken)
                 .onSuccess {
-                    _userInfo.postValue(
-                        UiState.Success(it)
-                    )
                     setJwtToken(it)
 
                     _loginSideEffect.postValue(
-                        LoginSideEffects.NavigateFragment(it.isExist!!)
+                        LoginSideEffects.NavigateHomeFragment
                     )
                 }.onError { e ->
                     when(e){
