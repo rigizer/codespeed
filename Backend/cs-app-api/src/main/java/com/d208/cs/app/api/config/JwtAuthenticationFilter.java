@@ -1,7 +1,7 @@
 package com.d208.cs.app.api.config;
 
 
-import com.d208.cs.app.api.config.jwt.JwtProvider;
+import com.d208.cs.app.api.service.jwt.JwtService;
 import com.d208.cs.app.api.dto.auth.Subject;
 import com.d208.cs.app.api.service.MemberService;
 import com.d208.cs.common.repository.redis.RedisDao;
@@ -22,7 +22,7 @@ import java.util.Objects;
 
 @RequiredArgsConstructor
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
-    private final JwtProvider jwtProvider;
+    private final JwtService jwtService;
     private final MemberService memberService;
     private final RedisDao redisDao;
 
@@ -37,7 +37,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
              *  3. 로그아웃 후 access token을 삭제하지 않고 재사용 시 블랙리스트 필터링 처리
              */
             try {
-                Subject subject = jwtProvider.extractSubjectFromAtk(atk); // JWT 토큰에서 Subject 객체를 추출
+                Subject subject = jwtService.extractSubjectFromAtk(atk); // JWT 토큰에서 Subject 객체를 추출
                 String requestURI = request.getRequestURI();
                 // refresh token을 담아서 요청보냈을 때 재발급 url로 접근하지 않는 경우 예외 처리
                 if (subject.getType().equals("RTK") && !requestURI.equals("/api/v1/members/reissue")) {

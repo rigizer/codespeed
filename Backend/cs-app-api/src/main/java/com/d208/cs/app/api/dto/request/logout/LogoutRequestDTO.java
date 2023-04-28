@@ -12,14 +12,14 @@ public class LogoutRequestDTO {
 
 
     @Schema(description = "access_token")
-    private String atk;
+    private String accessToken;
 
     @Schema(example = "refresh_token")
-    private String rtk;
+    private String refreshToken;
 
     @Builder
-    public LogoutRequestDTO(String atk, String rtk) {
-        this.atk = atk;
-        this.rtk = rtk;
+    public LogoutRequestDTO(String accessToken, String refreshToken) {
+        this.accessToken = accessToken;
+        this.refreshToken = refreshToken;
     }
 }
