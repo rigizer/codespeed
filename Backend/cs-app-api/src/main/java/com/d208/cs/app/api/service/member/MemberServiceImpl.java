@@ -1,11 +1,11 @@
 package com.d208.cs.app.api.service.member;
 
-import com.d208.cs.app.api.config.jwt.JwtProvider;
+import com.d208.cs.app.api.service.jwt.JwtService;
 import com.d208.cs.app.api.dto.*;
 import com.d208.cs.app.api.dto.auth.*;
 import com.d208.cs.app.api.dto.request.login.LoginRequestDTO;
 import com.d208.cs.app.api.dto.request.logout.LogoutRequestDTO;
-import com.d208.cs.app.api.dto.request.signup.ProfileRequestDTO;
+import com.d208.cs.app.api.dto.request.member.ProfileRequestDTO;
 import com.d208.cs.app.api.dto.response.amazon.ImageResponseDTO;
 import com.d208.cs.app.api.service.MemberService;
 import com.d208.cs.app.api.service.aws.AWSService;
@@ -27,10 +27,12 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestTemplate;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Random;
 import java.util.concurrent.TimeUnit;
 
 @RequiredArgsConstructor
@@ -38,20 +40,19 @@ import java.util.concurrent.TimeUnit;
 public class MemberServiceImpl implements MemberService {
 
     private final MemberRepository memberRepository;
-    private final JwtProvider jwtProvider;
+    private final JwtService jwtService;
     private final RedisDao redisDao;
-
     private final AWSService awsService;
 
     @Override
-    public DataResponseDTO<?> kakaoLogin(String accessToken) throws JsonProcessingException
+    public DataResponseDTO<?> kakaoLogin(LoginRequestDTO loginRequestDTO) throws JsonProcessingException
     {
         // 1. "인가 코드"로 "액세스 토큰" 요청 -> 안드로이드에서 엑세스 토큰을 전송해주기 때문에 생략
 //        String accessToken = getAccessToken(code);
         // 2. 토큰으로 카카오 API 호출
-        UserInfoDTO kakaoUserInfo = getKakaoUserInfo(accessToken);
+        UserInfoDTO kakaoUserInfo = getKakaoUserInfo(loginRequestDTO);
         // 3. 카카오ID로 회원가입 처리
-        Map<String, Object> resMap = signupKakaoUserIfNeed(kakaoUserInfo);
+        Map<String, Object> resMap = signupKakaoUserIfNeed(kakaoUserInfo, loginRequestDTO);
         // 4. 강제 로그인 처리
         Authentication authentication = forceLogin((Member)resMap.get("member"));
         // 5. response Header에 JWT 토큰 추가
@@ -104,6 +105,29 @@ public class MemberServiceImpl implements MemberService {
     }
 
     @Override
+    public DataResponseDTO<?> changeProfile(Member member, ProfileRequestDTO profileRequestDTO) {
+        MultipartFile profileImg = profileRequestDTO.getProfileImg();
+        String nickname = profileRequestDTO.getNickname();
+
+        if (!Objects.isNull(profileRequestDTO.getProfileImg())) {
+            member.setProfileImg(awsService.imageUpload(profileImg).getImageUrl());
+        }
+
+        if (!Objects.isNull(nickname)) {
+            member.setNickname(nickname);
+        }
+
+        memberRepository.save(member);
+
+        return DataResponseDTO.builder()
+                .data(true)
+                .status(HttpStatus.OK.value())
+                .statusName(HttpStatus.OK.name())
+                .message("프로필 수정이 정상적으로 완료됐습니다.")
+                .build();
+    }
+
+    @Override
     public DataResponseDTO<?> googleLogin(LoginRequestDTO loginRequestDTO) {
         return null;
     }
@@ -116,8 +140,8 @@ public class MemberServiceImpl implements MemberService {
         }
 
         // 해당 Access Token 유효시간 가지고 와서 BlackList 로 저장하기
-        Long expiration = jwtProvider.getExpiration(logoutReqDto.getAtk());
-        redisDao.setValues(logoutReqDto.getAtk(), "logout", expiration, TimeUnit.MILLISECONDS);
+        Long expiration = jwtService.getExpiration(logoutReqDto.getAccessToken());
+        redisDao.setValues(logoutReqDto.getRefreshToken(), "logout", expiration, TimeUnit.MILLISECONDS);
         return DataResponseDTO.builder()
                 .message("로그아웃되었습니다.")
                 .data(true)
@@ -126,11 +150,11 @@ public class MemberServiceImpl implements MemberService {
                 .build();
     }
 
-    private UserInfoDTO getKakaoUserInfo(String accessToken) throws JsonProcessingException
+    private UserInfoDTO getKakaoUserInfo(LoginRequestDTO loginRequestDTO) throws JsonProcessingException
     {
         // HTTP Header 생성
         HttpHeaders headers = new HttpHeaders();
-        headers.add("Authorization", "Bearer " + accessToken);
+        headers.add("Authorization", "Bearer " + loginRequestDTO.getAccessToken());
         headers.add("Content-type", "application/x-www-form-urlencoded;charset=utf-8");
 
         // HTTP 요청
@@ -161,7 +185,7 @@ public class MemberServiceImpl implements MemberService {
      * @param kakaoMemberInfo : 카카오로부터 받은 user info
      * @return Map<String, Object> : member 정보와 기존에 존재하던 사용자인지 아닌지 여부 정보
      */
-    private Map<String, Object> signupKakaoUserIfNeed(UserInfoDTO kakaoMemberInfo)
+    private Map<String, Object> signupKakaoUserIfNeed(UserInfoDTO kakaoMemberInfo, LoginRequestDTO loginRequestDTO)
     {
         Map<String, Object> resMap = new HashMap<>();
         boolean isExist = true;
@@ -171,11 +195,14 @@ public class MemberServiceImpl implements MemberService {
         // DB에 중복된 email 있는지 확인
         if (Objects.equals(member, null)){
             isExist = false;
+            String nickname = getRandomNickName(kakaoMemberInfo.getNickname());
+
             member = Member.builder()
                     .email(kakaoMemberInfo.getEmail())
                     .role(Role.ROLE_USER)
+                    .fcmToken(loginRequestDTO.getFcmToken())
                     .profileImg(kakaoMemberInfo.getProfileImg())
-                    .nickname(kakaoMemberInfo.getNickname())
+                    .nickname(nickname)
                     .provider(Provider.KAKAO)
                     .build();
             memberRepository.save(member);
@@ -208,6 +235,17 @@ public class MemberServiceImpl implements MemberService {
         // response header token 추가
         UserDetailsImpl userDetailsImpl = ((UserDetailsImpl) authentication.getPrincipal());
         String email = userDetailsImpl.getEmail();
-        return jwtProvider.createTokenByLogin(memberRepository.findMemberByEmail(email).get(), isExist);
+        return jwtService.createTokenByLogin(memberRepository.findMemberByEmail(email).get(), isExist);
+    }
+
+    private String getRandomNickName(String kakaoNickname) {
+        Random random = new Random();
+        String nickname = kakaoNickname;
+
+        do {
+            nickname = kakaoNickname + random.nextInt(9999);
+        } while(memberRepository.findByNickname(nickname).isPresent());
+
+        return nickname;
     }
 }

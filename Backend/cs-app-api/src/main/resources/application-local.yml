@@ -5,7 +5,8 @@ spring:
     username: root
     password: REMOVED
 
-  redis:
-    host: localhost # docker 및 배포시 redisdb로 변경해주세요
-    port: 6379
-    password: REMOVED
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      password: REMOVED
