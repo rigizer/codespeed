@@ -1,5 +1,6 @@
 package com.d208.codespeed.ui.archive.fragment
 
+import android.util.Log
 import android.view.View
 import android.view.animation.AlphaAnimation
 import androidx.appcompat.widget.Toolbar
@@ -22,6 +23,7 @@ import kotlinx.coroutines.Dispatchers.Main
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
+private const val TAG = "CsArchiveFragment_코스"
 @AndroidEntryPoint
 class CsArchiveFragment : BaseFragment<FragmentCsArchiveBinding, CsArchiveViewModel>() {
     override val layoutResourceId = R.layout.fragment_cs_archive
