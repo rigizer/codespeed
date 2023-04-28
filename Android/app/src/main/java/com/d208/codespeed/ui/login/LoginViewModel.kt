@@ -68,10 +68,11 @@ class LoginViewModel @Inject constructor(
         }
     }
 
-    override fun btnClickEvent(social: Int) {
-        when(social){
-            0 -> _loginSideEffect.postValue(LoginSideEffects.SignInKaKao)
-            1 -> _loginSideEffect.postValue(LoginSideEffects.SignInGoogle)
-        }
+    override fun kakaoBtnClickEvent() {
+        _loginSideEffect.postValue(LoginSideEffects.SignInKaKao)
+    }
+
+    override fun googleBtnClickEvent() {
+        _loginSideEffect.postValue(LoginSideEffects.SignInGoogle)
     }
 }
