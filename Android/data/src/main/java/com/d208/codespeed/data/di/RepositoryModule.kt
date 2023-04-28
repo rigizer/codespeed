@@ -1,7 +1,9 @@
 package com.d208.codespeed.data.di
 
 import com.d208.codespeed.data.repository.AuthRepositoryImpl
+import com.d208.codespeed.data.repository.TokenRepositoryImpl
 import com.d208.codespeed.domain.repository.AuthRepository
+import com.d208.codespeed.domain.repository.TokenRepository
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -16,4 +18,10 @@ internal abstract class RepositoryModule {
     abstract fun bindsAuthRepository(
         authRepository: AuthRepositoryImpl
     ): AuthRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindsTokenRepository(
+        tokenRepository: TokenRepositoryImpl
+    ): TokenRepository
 }

@@ -61,7 +61,7 @@ class LoginFragment: BaseFragment<FragmentLoginBinding, LoginViewModel>() {
                 Log.e(TAG, "카카오 로그인 실패", error)
             } else if (token != null){
                 Log.i(TAG, "카카오 로그인 성공")
-                viewModel.getUserInfoByKakao(token.accessToken)
+                viewModel.getUserInfoByKakao(token.accessToken, viewModel.fcmToken)
             }
         }
 
@@ -74,7 +74,7 @@ class LoginFragment: BaseFragment<FragmentLoginBinding, LoginViewModel>() {
                     UserApiClient.instance.loginWithKakaoAccount(requireContext(), callback = callback)
                 } else if (token != null){
                     Log.i(TAG, "카카오톡으로 로그인 성공")
-                    viewModel.getUserInfoByKakao(token.accessToken)
+                    viewModel.getUserInfoByKakao(token.accessToken, viewModel.fcmToken)
                 }
             }
         } else{
