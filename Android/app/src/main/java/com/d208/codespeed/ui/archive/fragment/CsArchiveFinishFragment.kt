@@ -1,11 +1,14 @@
-package com.d208.codespeed.ui.archive
+package com.d208.codespeed.ui.archive.fragment
 
 import androidx.navigation.navGraphViewModels
 import com.d208.codespeed.R
 import com.d208.codespeed.databinding.FragmentCsArchiveFinishBinding
+import com.d208.codespeed.ui.archive.CsArchiveViewModel
 import com.d208.codespeed.ui.base.BaseFragment
+import dagger.hilt.android.AndroidEntryPoint
 import kotlin.random.Random
 
+@AndroidEntryPoint
 class CsArchiveFinishFragment  : BaseFragment<FragmentCsArchiveFinishBinding, CsArchiveViewModel>() {
     override val layoutResourceId = R.layout.fragment_cs_archive_finish
     override val viewModel: CsArchiveViewModel by navGraphViewModels(R.id.csArchiveGraph) {
