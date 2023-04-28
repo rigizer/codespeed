@@ -33,6 +33,7 @@ public class InterviewPlayHistoryRepositoryTest {
         member.setRole(Role.ROLE_USER);
         member.setNickname("코드스피드");
         member.setFcmToken("fIJP1A4CSMqznr9F3l0l8t:APA91bHxFF6uVqxzeVOnDjJkamMHsPIp8LF");
+        member.setProfileImg("");
 
         member = memberRepository.save(member);
 

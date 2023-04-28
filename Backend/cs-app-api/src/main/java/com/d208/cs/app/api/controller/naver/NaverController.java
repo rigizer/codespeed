@@ -2,7 +2,6 @@ package com.d208.cs.app.api.controller.naver;
 
 import com.d208.cs.app.api.dto.DataResponseDTO;
 import com.d208.cs.app.api.dto.response.naver.VoiceResponseDTO;
-import com.d208.cs.app.api.service.aws.AWSService;
 import com.d208.cs.app.api.service.naver.NaverService;
 import com.d208.cs.common.util.StringUtils;
 import io.swagger.v3.oas.annotations.Operation;
@@ -24,7 +23,6 @@ import org.springframework.web.bind.annotation.RestController;
 @Tag(name = "Naver", description = "Naver")
 public class NaverController {
     private final NaverService naverService;
-    private final AWSService awsService;
 
     @GetMapping("/clova-voice/{content}")
     @Operation(description = "네이버 클로바 보이스 (TTS) MP3 생성")
