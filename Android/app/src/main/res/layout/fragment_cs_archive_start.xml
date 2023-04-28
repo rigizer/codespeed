@@ -192,17 +192,17 @@
         </androidx.cardview.widget.CardView>
 
         <androidx.cardview.widget.CardView
-            android:id="@+id/cv_archive_start_design_pattern"
+            android:id="@+id/cv_archive_start_programming"
             android:layout_width="0dp"
             android:layout_height="0dp"
             android:layout_marginTop="20dp"
             android:layout_marginStart="30dp"
             android:layout_marginEnd="10dp"
-            onSingleClick="@{() -> onClickListener.cardViewClickEvent(cvArchiveStartDesignPattern, tvArchiveStartDesignPattern.getText().toString())}"
+            onSingleClick="@{() -> onClickListener.cardViewClickEvent(cvArchiveStartProgramming, tvArchiveStartProgramming.getText().toString())}"
             app:cardBackgroundColor="@color/bg_rectangle_emerald100"
             app:cardCornerRadius="8dp"
             app:layout_constraintDimensionRatio="5:4"
-            app:layout_constraintEnd_toStartOf="@+id/cv_archive_start_programming"
+            app:layout_constraintEnd_toStartOf="@+id/cv_archive_start_design_pattern"
             app:layout_constraintHorizontal_bias="0.5"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/cv_archive_start_db">
@@ -215,38 +215,38 @@
                 android:paddingVertical="8dp">
 
                 <ImageView
-                    android:layout_width="70dp"
+                    android:layout_width="50dp"
                     android:layout_height="0dp"
                     android:layout_weight="2"
-                    android:src="@drawable/ic_design_pattern" />
+                    android:src="@drawable/ic_programming_language" />
 
                 <TextView
-                    android:id="@+id/tv_archive_start_design_pattern"
+                    android:id="@+id/tv_archive_start_programming"
                     style="@style/TextViewBold.Size14"
                     android:layout_width="wrap_content"
                     android:layout_height="0dp"
                     android:layout_weight="1"
                     android:gravity="center"
-                    android:text="@string/title_archive_start_design_pattern"
+                    android:text="@string/title_archive_start_programming"
                     android:textColor="@color/black" />
             </LinearLayout>
         </androidx.cardview.widget.CardView>
 
         <androidx.cardview.widget.CardView
-            android:id="@+id/cv_archive_start_programming"
+            android:id="@+id/cv_archive_start_design_pattern"
             android:layout_width="0dp"
             android:layout_height="0dp"
             android:layout_marginStart="10dp"
             android:layout_marginEnd="30dp"
-            onSingleClick="@{() -> onClickListener.cardViewClickEvent(cvArchiveStartProgramming, tvArchiveStartProgramming.getText().toString())}"
+            onSingleClick="@{() -> onClickListener.cardViewClickEvent(cvArchiveStartDesignPattern, tvArchiveStartDesignPattern.getText().toString())}"
             app:cardBackgroundColor="@color/bg_rectangle_emerald100"
             app:cardCornerRadius="8dp"
             app:layout_constraintDimensionRatio="5:4"
-            app:layout_constraintBottom_toBottomOf="@+id/cv_archive_start_design_pattern"
+            app:layout_constraintBottom_toBottomOf="@+id/cv_archive_start_programming"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintHorizontal_bias="0.5"
-            app:layout_constraintStart_toEndOf="@+id/cv_archive_start_design_pattern"
-            app:layout_constraintTop_toTopOf="@+id/cv_archive_start_design_pattern">
+            app:layout_constraintStart_toEndOf="@+id/cv_archive_start_programming"
+            app:layout_constraintTop_toTopOf="@+id/cv_archive_start_programming">
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
@@ -254,17 +254,17 @@
                 android:paddingVertical="8dp"
                 android:gravity="center_horizontal">
                 <ImageView
-                    android:layout_width="50dp"
+                    android:layout_width="70dp"
                     android:layout_height="0dp"
                     android:layout_weight="2"
-                    android:src="@drawable/ic_programming_language"/>
+                    android:src="@drawable/ic_design_pattern"/>
                 <TextView
-                    android:id="@+id/tv_archive_start_programming"
+                    android:id="@+id/tv_archive_start_design_pattern"
                     style="@style/TextViewBold.Size14"
                     android:layout_width="wrap_content"
                     android:layout_height="0dp"
                     android:layout_weight="1"
-                    android:text="@string/title_archive_start_programming"
+                    android:text="@string/title_archive_start_design_pattern"
                     android:gravity="center"
                     android:textColor="@color/black"/>
             </LinearLayout>
