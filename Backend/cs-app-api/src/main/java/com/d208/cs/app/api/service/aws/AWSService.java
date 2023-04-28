@@ -57,7 +57,7 @@ public class AWSService {
     }
 
     // File Upload
-    public String fileUpload(String directory, File file) {
+    private String fileUpload(String directory, File file) {
         if (file == null) {
             throw new NullPointerException("정상적인 파일 형태가 아닙니다");
         }
@@ -88,7 +88,7 @@ public class AWSService {
     }
 
     // Multipart Upload
-    public String fileUpload(String directory, MultipartFile file) {
+    private String fileUpload(String directory, MultipartFile file) {
         if (file == null) {
             throw new NullPointerException("정상적인 파일 형태가 아닙니다");
         }
