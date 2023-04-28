@@ -6,9 +6,7 @@ import android.os.Build
 import android.os.Build.VERSION.SDK_INT
 import android.os.Bundle
 import android.util.Log
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
 import android.view.ViewTreeObserver
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
@@ -19,6 +17,8 @@ import com.d208.codespeed.ui.base.BaseFragment
 import dagger.hilt.android.AndroidEntryPoint
 
 private const val TAG = "코스_SplashFragment"
+
+@AndroidEntryPoint
 class SplashFragment : BaseFragment<FragmentSplashBinding, SplashViewModel>() {
 
     override val layoutResourceId: Int = R.layout.fragment_splash
@@ -47,7 +47,7 @@ class SplashFragment : BaseFragment<FragmentSplashBinding, SplashViewModel>() {
         registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { isGranted ->
             val allCheck = isGranted.all { it.value }
             if (allCheck) {
-                viewModel.checkAppState()
+                viewModel.getToken()
             } else {
                 // 권한 없으면 앱 종료
                 toastMessage("권한을 설정해주세요")
@@ -71,7 +71,7 @@ class SplashFragment : BaseFragment<FragmentSplashBinding, SplashViewModel>() {
                 && ContextCompat.checkSelfPermission(requireActivity(), Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
                 && ContextCompat.checkSelfPermission(requireActivity(), Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
                 && ContextCompat.checkSelfPermission(requireActivity(), Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED){
-                viewModel.checkAppState()
+                viewModel.getToken()
             } else{
                 permissionLauncher.launch(permissionList)
             }
@@ -81,7 +81,7 @@ class SplashFragment : BaseFragment<FragmentSplashBinding, SplashViewModel>() {
             if(ContextCompat.checkSelfPermission(requireActivity(), Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
                 && ContextCompat.checkSelfPermission(requireActivity(), Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
                 && ContextCompat.checkSelfPermission(requireActivity(), Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED){
-                viewModel.checkAppState()
+                viewModel.getToken()
             } else{
                 permissionLauncher.launch(permissionList)
             }
@@ -90,18 +90,17 @@ class SplashFragment : BaseFragment<FragmentSplashBinding, SplashViewModel>() {
 
     override fun initStartView() {
         Log.d("TAG", "initStartView: check app state...")
-        viewModel.checkAppState()
+        viewModel.getToken()
     }
 
     override fun initDataBinding() {
         viewModel.navigationEvent.observe(viewLifecycleOwner) {
             when(it){
                 // 각 이벤트에 맞게 처리
-                is SplashSideEffects.StartLoginActivity -> {
-
+                is SplashSideEffects.StartLoginFragment -> {
+                    navigate(SplashFragmentDirections.actionSplashFragmentToLoginFragment())
                 }
                 is SplashSideEffects.NavigateHomeFragment -> {
-                    Log.d("TAG", "initDataBinding: navigate home")
                     navigate(SplashFragmentDirections.actionSplashFragmentToHomeFragment())
                 }
             }
