@@ -69,4 +69,7 @@ class HomeViewModel @Inject constructor(
 
     // 마이페이지 화면으로 이동
     override fun navigateMyPageMainFragment() = _homeSideEffect.postValue(HomeSideEffects.NavigateMyPageMainFragment)
+
+    // 기술면접 모아보기 화면으로 이동
+    override fun navigateCsArchiveStartFragment() = _homeSideEffect.postValue(HomeSideEffects.NavigateCsArchiveStartFragment)
 }
