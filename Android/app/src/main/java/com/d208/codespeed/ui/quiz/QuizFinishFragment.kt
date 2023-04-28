@@ -1,9 +1,12 @@
 package com.d208.codespeed.ui.quiz
 
+import androidx.appcompat.widget.Toolbar
+import androidx.core.content.ContextCompat
 import androidx.navigation.navGraphViewModels
 import com.d208.codespeed.R
 import com.d208.codespeed.databinding.FragmentQuizFinishBinding
 import com.d208.codespeed.ui.base.BaseFragment
+import com.d208.codespeed.ui.quiz.sideeffects.QuizFinishSideEffects
 
 
 class QuizFinishFragment : BaseFragment<FragmentQuizFinishBinding, QuizViewModel>() {
@@ -13,14 +16,34 @@ class QuizFinishFragment : BaseFragment<FragmentQuizFinishBinding, QuizViewModel
     }
 
     override fun initStartView() {
-//        TODO("Not yet implemented")
+        with(binding) {
+            vm = viewModel
+            onclickListener = viewModel
+        }
     }
 
     override fun initDataBinding() {
-//        TODO("Not yet implemented")
+        viewModel.quizFinishSideEffect.observe(viewLifecycleOwner){
+            when(it){
+                is QuizFinishSideEffects.NavigateHomeFragment -> navigate(QuizFinishFragmentDirections.actionQuizFinishFragmentToHomeFragment())
+            }
+        }
     }
 
     override fun initAfterBinding() {
-//        TODO("Not yet implemented")
+        initToolbar()
+        viewModel.getQuizResultData()
+    }
+
+    private fun initToolbar() {
+        val toolbar: Toolbar = binding.tbQuizFinish.tbToolbar
+        toolbar.setTitleTextColor(ContextCompat.getColor(requireContext(), R.color.white))
+        toolbar.initToolbar(
+            resources.getString(R.string.title_quiz_finish),
+            isBlack = false,
+            isBackAvailable = true
+        ) {
+            popBackStack()
+        }
     }
 }

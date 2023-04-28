@@ -138,7 +138,13 @@
         <fragment
             android:id="@+id/quizFinishFragment"
             android:name="com.d208.codespeed.ui.quiz.QuizFinishFragment"
-            android:label="QuizFinishFragment" />
+            android:label="QuizFinishFragment">
+            <action
+                android:id="@+id/action_quizFinishFragment_to_homeFragment"
+                app:destination="@id/homeFragment"
+                app:popUpTo="@id/quizFinishFragment"
+                app:popUpToInclusive="true"/>
+        </fragment>
     </navigation>
 
 </navigation>

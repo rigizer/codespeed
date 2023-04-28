@@ -58,6 +58,7 @@ clova_csr_version = "1.1.6"
 
 # lottie
 lottie_version = "5.2.0"
+lottie_dialog_version = "v1.0.2"
 
 # CameraX
 camerax_version = "1.1.0-beta01"
@@ -153,6 +154,7 @@ clova-csr = { module = "com.naver.speech.clientapi:naverspeech-ncp-sdk-android",
 
 # lottie
 lottie = { module = "com.airbnb.android:lottie", version.ref = "lottie_version" }
+lottie-dialog = { module ="com.github.LordSaac:ProgressLottieIGB", version.ref = "lottie_dialog_version"}
 
 # MPAndroidChart
 mp-chart = { module = "com.github.PhilJay:MPAndroidChart", version.ref = "mp_chart_version" }

@@ -11,3 +11,8 @@ data class SolveUiModel(
     val questionId: Int,
     val answer: Int
 )
+
+data class QuizResultUiModel(
+    val correctCount: Int,
+    val increaseScore: Int
+)
