@@ -7,6 +7,7 @@ import com.d208.codespeed.common.SingleLiveEvent
 import com.d208.codespeed.ui.base.BaseViewModel
 import com.d208.codespeed.ui.base.UiState
 import com.d208.codespeed.ui.base.successOrNull
+import com.d208.codespeed.ui.quiz.sideeffects.QuizFinishSideEffects
 import com.d208.codespeed.ui.quiz.sideeffects.QuizSideEffects
 import com.d208.codespeed.ui.quiz.sideeffects.QuizStartSideEffects
 import kotlinx.coroutines.launch
@@ -19,6 +20,9 @@ class QuizViewModel : BaseViewModel(),QuizEventHandler {
 
     private val _quizSideEffect = SingleLiveEvent<QuizSideEffects>()
     val quizSideEffects: LiveData<QuizSideEffects> get() = _quizSideEffect
+
+    private val _quizFinishSideEffect = SingleLiveEvent<QuizFinishSideEffects>()
+    val quizFinishSideEffect: LiveData<QuizFinishSideEffects> get() = _quizFinishSideEffect
 
     //현재 어떤 상태인지 (질문 or 정답)
     private val _quizStatus = MutableLiveData("question")
@@ -55,6 +59,10 @@ class QuizViewModel : BaseViewModel(),QuizEventHandler {
     // 남은 시간
     private val _timerCount = MutableLiveData(60)
     val timerCount: LiveData<Int> get() = _timerCount
+
+    // 퀴즈 결과
+    private val _quizResult = MutableLiveData<UiState<QuizResultUiModel>>(UiState.Loading)
+    val quizResult: LiveData<UiState<QuizResultUiModel>> get() = _quizResult
 
     // 퀴즈 문제 받기
     fun getQuizListData() = baseViewModelScope.launch {
@@ -98,6 +106,13 @@ class QuizViewModel : BaseViewModel(),QuizEventHandler {
         _quizProgress.postValue("${_quizIndex.value?.plus(1)}/10") // 다음 진행도로 인덱스 세팅
     }
 
+    // 퀴즈 결과 받기
+    fun getQuizResultData() = baseViewModelScope.launch {
+        _quizResult.postValue(UiState.Loading)
+//        solveData: List<SolveUiModel>
+        _quizResult.postValue(UiState.Success(QuizResultUiModel(7,80)))
+    }
+
     // 퀴즈 정보 및 사용자 답변 초기화
     fun initInfo() {
         _quizStatus.postValue("question")
@@ -117,7 +132,11 @@ class QuizViewModel : BaseViewModel(),QuizEventHandler {
     // 퀴즈 결과 화면으로 이동
     override fun navigateQuizFinishFragment() = _quizSideEffect.postValue(QuizSideEffects.NavigateQuizFinishFragment)
 
-    override fun clickYes() = _quizSideEffect.postValue(QuizSideEffects.ClickYesButton)
+    // 홈 화면으로 이동
+    override fun navigateHomeFragment() = _quizFinishSideEffect.postValue(QuizFinishSideEffects.NavigateHomeFragment)
+
+    override fun clickYes() = _quizSideEffect.postValue(QuizSideEffects.NavigateQuizFinishFragment)
+//        _quizSideEffect.postValue(QuizSideEffects.ClickYesButton)
 
     override fun clickNo() = _quizSideEffect.postValue(QuizSideEffects.ClickNoButton)
 

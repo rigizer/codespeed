@@ -1,22 +1,34 @@
 package com.d208.codespeed.ui.quiz
 
+import android.content.Context
 import android.os.CountDownTimer
 import androidx.appcompat.widget.Toolbar
 import androidx.core.content.ContextCompat
 import androidx.navigation.navGraphViewModels
 import com.d208.codespeed.R
 import com.d208.codespeed.databinding.FragmentQuizBinding
+import com.d208.codespeed.ui.activities.MainActivity
 import com.d208.codespeed.ui.base.BaseFragment
 import com.d208.codespeed.ui.quiz.sideeffects.QuizSideEffects
+import com.forms.sti.progresslitieigb.ProgressLoadingIGB
+import kotlinx.coroutines.*
 
+private const val TAG = "QuizFragment_코드스피드"
 
-class QuizFragment : BaseFragment<FragmentQuizBinding,QuizViewModel>() {
+class QuizFragment : BaseFragment<FragmentQuizBinding, QuizViewModel>() {
     override val layoutResourceId: Int = R.layout.fragment_quiz
     override val viewModel: QuizViewModel by navGraphViewModels(R.id.quizGraph) {
         defaultViewModelProviderFactory
     }
 
     private var timer: CountDownTimer? = null
+
+    private lateinit var mainActivity: MainActivity
+
+    override fun onAttach(context: Context) {
+        super.onAttach(context)
+        mainActivity = context as MainActivity
+    }
 
     override fun onDestroy() {
         super.onDestroy()
@@ -31,8 +43,8 @@ class QuizFragment : BaseFragment<FragmentQuizBinding,QuizViewModel>() {
     }
 
     override fun initDataBinding() {
-        viewModel.quizSideEffects.observe(viewLifecycleOwner){
-            when(it){
+        viewModel.quizSideEffects.observe(viewLifecycleOwner) {
+            when (it) {
                 is QuizSideEffects.NavigateQuizFinishFragment -> navigate(QuizFragmentDirections.actionQuizFragmentToQuizFinishFragment())
                 is QuizSideEffects.ClickYesButton -> {
                     viewModel.choiceAnswer(1)
@@ -52,20 +64,49 @@ class QuizFragment : BaseFragment<FragmentQuizBinding,QuizViewModel>() {
 
     override fun initAfterBinding() {
         initToolbar()
-        viewModel.getQuizListData()
-        initTimer()
+        startCountDown()
     }
 
     private fun initToolbar() {
-        val toolbar : Toolbar = binding.tbQuiz.tbToolbar
+        val toolbar: Toolbar = binding.tbQuiz.tbToolbar
         toolbar.setTitleTextColor(ContextCompat.getColor(requireContext(), R.color.white))
-        toolbar.initToolbar(resources.getString(R.string.title_quiz), isBlack = false, isBackAvailable = true){
+        toolbar.initToolbar(
+            resources.getString(R.string.title_quiz),
+            isBlack = false,
+            isBackAvailable = true
+        ) {
             popBackStack()
         }
     }
 
-    // 퀴즈 타이머 초기화화
-   private fun initTimer() {
+    // 카운트 다운 애니메이션
+    private fun startCountDown() {
+        binding.apply {
+            CoroutineScope(Dispatchers.Main).launch {
+                withContext(Dispatchers.Main){
+                    ProgressLoadingIGB.startLoadingIGB(requireContext()){
+                        srcLottieJson = R.raw.lottie_countdown // Your Source JSON Lottie
+                        timer = 4000               // Time of live for progress.
+                        hight = 800 // Optional
+                        width = 800 // Optional
+                        message = " "
+                    }
+                }
+
+                withContext(Dispatchers.IO){ // 퀴즈 정보 받기
+                    delay(4000)
+                    viewModel.getQuizListData()
+                }
+
+                withContext(Dispatchers.Main){ // 정보를 받으면 타이머 시작
+                    initTimer()
+                }
+            }
+        }
+    }
+
+    // 퀴즈 타이머 초기화
+    private fun initTimer() {
         binding.apply {
             timer = object : CountDownTimer(60000, 1000) {
                 override fun onTick(millisUntilFinished: Long) {

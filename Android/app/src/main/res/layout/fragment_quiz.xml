@@ -103,7 +103,7 @@
                 android:clickable="false"
                 app:quizTimeText="@{vm.timerCount}"
                 android:fontFamily="@font/noto_sans_kr_black"
-                android:textSize="20sp" />
+                android:textSize="18sp" />
 
             <com.google.android.material.progressindicator.CircularProgressIndicator
                 android:id="@+id/cpi_quiz_counter"
@@ -113,6 +113,7 @@
                 android:max="60"
                 android:progress="@{vm.timerCount}"
                 app:quizTimer="@{vm.timerCount}"
+                app:indicatorDirectionCircular="counterclockwise"
                 app:indicatorColor="@color/emerald_400"
                 app:indicatorSize="80dp"
                 app:trackColor="@color/grey_300"
@@ -245,7 +246,7 @@
 
                 <TextView
                     android:id="@+id/tv_quiz_explanation"
-                    style="@style/TextViewBold.Size20"
+                    style="@style/TextViewBold.Size18"
                     android:layout_width="match_parent"
                     android:layout_height="0dp"
                     android:layout_marginTop="30dp"
