@@ -2,7 +2,7 @@ package com.d208.cs.app.api.config;
 
 
 import com.d208.cs.app.api.config.jwt.CustomAuthenticationEntryPoint;
-import com.d208.cs.app.api.config.jwt.JwtProvider;
+import com.d208.cs.app.api.service.jwt.JwtService;
 import com.d208.cs.app.api.service.MemberService;
 import com.d208.cs.common.repository.redis.RedisDao;
 import lombok.RequiredArgsConstructor;
@@ -20,7 +20,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 public class AppConfig {
 
     private final CustomAuthenticationEntryPoint customAuthenticationEntryPoint;
-    private final JwtProvider jwtProvider;
+    private final JwtService jwtService;
     private final MemberService memberService;
     private final RedisDao redisDao;
 
@@ -52,7 +52,7 @@ public class AppConfig {
                 .requestMatchers(ALLOWED_ENDPOINT).permitAll()
                 .anyRequest().authenticated()
                 .and()
-                .addFilterBefore(new JwtAuthenticationFilter(jwtProvider, memberService, redisDao),
+                .addFilterBefore(new JwtAuthenticationFilter(jwtService, memberService, redisDao),
                             UsernamePasswordAuthenticationFilter.class);
         return http.build();
     }
