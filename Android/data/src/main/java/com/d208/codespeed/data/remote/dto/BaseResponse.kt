@@ -15,8 +15,10 @@ data class BaseResponse<T>(
 )
 
 data class ErrorResponse(
-    @SerializedName("code")
+    @SerializedName("status")
     val code: Int,
     @SerializedName("message")
-    val message: String?
+    val message: String?,
+    val statusName: String?,
+    val timestamp: Long
 )
