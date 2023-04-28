@@ -59,6 +59,9 @@ public class NaverCloudPlatformTest {
             }
 
             is.close();
+            outputStream.close();
+
+            f.delete();
         } catch (Exception e) {
             e.printStackTrace();
         }
