@@ -1,9 +1,11 @@
 package com.d208.cs.app.api.controller.member;
 
-import com.d208.cs.app.api.config.jwt.JwtProvider;
+import com.d208.cs.app.api.dto.request.logout.LogoutRequestDTO;
+import com.d208.cs.app.api.service.jwt.JwtService;
 import com.d208.cs.app.api.dto.DataResponseDTO;
 import com.d208.cs.app.api.dto.auth.MemberDetails;
-import com.d208.cs.app.api.dto.request.signup.ProfileRequestDTO;
+import com.d208.cs.app.api.dto.request.login.LoginRequestDTO;
+import com.d208.cs.app.api.dto.request.member.ProfileRequestDTO;
 import com.d208.cs.app.api.service.MemberService;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import io.swagger.v3.oas.annotations.Operation;
@@ -25,7 +27,7 @@ import org.springframework.web.multipart.MultipartFile;
 public class MemberController {
 
     private final MemberService memberService;
-    private final JwtProvider jwtProvider;
+    private final JwtService jwtService;
 
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "정상적으로 로그인 됐을 경우"),
@@ -33,9 +35,9 @@ public class MemberController {
             @ApiResponse(responseCode = "401", description = "유효하지 않은 토큰으로 요청할 경우(responseBody에서 분기 처리되지 않습니다.)"),
     })
     @Operation(description = "카카오 로그인")
-    @GetMapping("/kakao-login")
-    public DataResponseDTO<?> kakaoLogin(@RequestParam String accessToken) throws JsonProcessingException {
-        return memberService.kakaoLogin(accessToken);
+    @PostMapping("/kakao-login")
+    public DataResponseDTO<?> kakaoLogin(@RequestBody LoginRequestDTO loginRequestDTO) throws JsonProcessingException {
+        return memberService.kakaoLogin(loginRequestDTO);
     }
 
     @ApiResponses({
@@ -61,9 +63,19 @@ public class MemberController {
             @ApiResponse(responseCode = "200", description = "요청이 정상적으로 처리됐을 경우"),
             @ApiResponse(responseCode = "401", description = "유효하지 않은 토큰으로 요청할 경우(responseBody에서 분기 처리되지 않습니다.)")
     })
-    @GetMapping("/nicknames/{nickname}/exists")
+    @GetMapping("/nickname/{nickname}/exists")
     public DataResponseDTO<?> checkNickname(@PathVariable String nickname) {
         return memberService.checkNicknameDuplicate(nickname);
+    }
+
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "요청이 정상적으로 처리됐을 경우"),
+            @ApiResponse(responseCode = "401", description = "유효하지 않은 토큰으로 요청할 경우")
+    })
+    @PutMapping("/profile")
+    public DataResponseDTO<?> changeProfile(@AuthenticationPrincipal MemberDetails memberDetails,
+                                             @RequestBody ProfileRequestDTO profileRequestDTO) {
+        return memberService.changeProfile(memberDetails.getMember(), profileRequestDTO);
     }
 
     @ApiResponses({
@@ -76,6 +88,15 @@ public class MemberController {
     public DataResponseDTO<?> reissue(
             @AuthenticationPrincipal MemberDetails memberDetails
     ) throws JsonProcessingException {
-        return jwtProvider.reissueAtk(memberDetails.getMember());
+        return jwtService.reissueAtk(memberDetails.getMember());
+    }
+
+    @Operation(description = "로그아웃 API")
+    @PostMapping("/logout")
+    public DataResponseDTO<?> logout(
+            @AuthenticationPrincipal MemberDetails memberDetails,
+            @RequestBody LogoutRequestDTO logoutRequestDTO
+            )  {
+        return memberService.logout(memberDetails.getMember(), logoutRequestDTO);
     }
 }

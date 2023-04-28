@@ -1,4 +1,4 @@
-package com.d208.cs.app.api.config.jwt;
+package com.d208.cs.app.api.service.jwt;
 
 import com.d208.cs.app.api.dto.DataResponseDTO;
 import com.d208.cs.app.api.dto.auth.Subject;
@@ -23,7 +23,7 @@ import java.util.Objects;
 
 @Component
 @RequiredArgsConstructor
-public class JwtProvider {
+public class JwtService {
     private final ObjectMapper objectMapper;
     private final RedisDao redisDao;
 
