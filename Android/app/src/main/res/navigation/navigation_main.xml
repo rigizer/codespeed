@@ -118,7 +118,7 @@
         app:startDestination="@id/csArchiveStartFragment">
         <fragment
             android:id="@+id/csArchiveStartFragment"
-            android:name="com.d208.codespeed.ui.archive.CsArchiveStartFragment"
+            android:name="com.d208.codespeed.ui.archive.fragment.CsArchiveStartFragment"
             android:label="CsArchiveStartFragment" >
             <action
                 android:id="@+id/action_csArchiveStartFragment_to_csArchiveFragment"
@@ -126,11 +126,14 @@
                 <argument
                     android:name="category"
                     app:argType="string" />
+                <argument
+                    android:name="categoryIdx"
+                    app:argType="integer" />
             </action>
         </fragment>
         <fragment
             android:id="@+id/csArchiveFragment"
-            android:name="com.d208.codespeed.ui.archive.CsArchiveFragment"
+            android:name="com.d208.codespeed.ui.archive.fragment.CsArchiveFragment"
             android:label="CsArchiveFragment" >
             <action
                 android:id="@+id/action_csArchiveFragment_to_csArchiveFinishFragment"
@@ -140,10 +143,13 @@
             <argument
                 android:name="category"
                 app:argType="string" />
+            <argument
+                android:name="categoryIdx"
+                app:argType="integer" />
         </fragment>
         <fragment
             android:id="@+id/csArchiveFinishFragment"
-            android:name="com.d208.codespeed.ui.archive.CsArchiveFinishFragment"
+            android:name="com.d208.codespeed.ui.archive.fragment.CsArchiveFinishFragment"
             android:label="CsArchiveFinishFragment">
             <action
                 android:id="@+id/action_csArchiveFinishFragment_to_csArchiveStartFragment"
