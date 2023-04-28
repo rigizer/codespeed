@@ -3,6 +3,7 @@ package com.d208.codespeed.ui.mypage
 import androidx.lifecycle.LiveData
 import com.d208.codespeed.common.SingleLiveEvent
 import com.d208.codespeed.ui.base.BaseViewModel
+import kotlinx.coroutines.launch
 
 class MypageViewModel: BaseViewModel(), MypageEventHandler{
     private val _mypageSideEffect = SingleLiveEvent<MypageSideEffects>()

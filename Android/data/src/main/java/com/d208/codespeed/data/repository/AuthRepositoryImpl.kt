@@ -19,4 +19,8 @@ internal class AuthRepositoryImpl @Inject constructor(
             authApi.getJwtByKakao(accessToken).result.toDomain()
         }
     }
+
+    override suspend fun clearJwtToken() {
+        authSharedPreference.clearAuthPreference()
+    }
 }
