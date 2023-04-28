@@ -66,6 +66,9 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
                 is HomeSideEffects.NavigateQuizStartFragment -> {
                     navigate(HomeFragmentDirections.actionHomeFragmentToQuizGraph())
                 }
+                is HomeSideEffects.NavigateCsArchiveStartFragment -> {
+                    navigate(HomeFragmentDirections.actionHomeFragmentToCsArchiveGraph())
+                }
             }
         }
     }

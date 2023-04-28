@@ -1,5 +1,6 @@
 package com.d208.codespeed.data.di
 
+import com.d208.codespeed.data.api.ArchiveApi
 import com.d208.codespeed.data.api.AuthApi
 import com.d208.codespeed.data.api.InterviewApi
 import com.d208.codespeed.data.api.QuestionApi
@@ -29,7 +30,7 @@ internal object ApiModule {
     @Provides
     @Singleton
     fun provideAuthApi(
-        @Named("Auth") retrofit: Retrofit
+        @Named("NoAuth") retrofit: Retrofit
     ) : AuthApi{
         return retrofit.create(AuthApi::class.java)
     }
@@ -48,5 +49,13 @@ internal object ApiModule {
         @Named("NoAuth") retrofit: Retrofit
     ): InterviewApi{
         return retrofit.create(InterviewApi::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun provideArchiveApi(
+        @Named("Auth") retrofit: Retrofit
+    ): ArchiveApi{
+        return retrofit.create(ArchiveApi::class.java)
     }
 }

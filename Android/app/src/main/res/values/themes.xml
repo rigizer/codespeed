@@ -32,6 +32,11 @@
         <item name="android:textColor">@color/grey_100</item>
     </style>
 
+    <style name="ButtonStyle.LargeStyle.Emerald1008Style" parent="ButtonStyle.LargeStyle">
+        <item name="android:background">@drawable/bg_rectangle_radius8_emerald100</item>
+        <item name="android:textColor">@color/grey_600</item>
+    </style>
+
     <style name="ButtonStyle.SmallStyle.Emerald4008Style" parent="ButtonStyle">
         <item name="android:background">@drawable/bg_rectangle_radius8_emerald400</item>
         <item name="android:textColor">@color/grey_100</item>

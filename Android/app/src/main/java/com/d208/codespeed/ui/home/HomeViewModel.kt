@@ -27,11 +27,11 @@ private const val TAG = "HomeViewModel_코드스피드"
 class HomeViewModel @Inject constructor(
     private val getBestQuestionListUseCase: GetBestQuestionListUseCase
 ) : BaseViewModel(), HomeEventHandler {
+    // 초기값은 UiState.Loading
 
     private val _homeSideEffect = SingleLiveEvent<HomeSideEffects>()
     val homeSideEffects: LiveData<HomeSideEffects> get() = _homeSideEffect
 
-    // 초기값은 UiState.Loading
     private val _bestList = MutableLiveData<UiState<List<BestQuestionUiModel>>>(UiState.Loading)
     val bestList: LiveData<UiState<List<BestQuestionUiModel>>> get() = _bestList
 
@@ -56,6 +56,7 @@ class HomeViewModel @Inject constructor(
         }
     }
 
+
     // 리사이클러뷰의 아이템 뷰를 클릭했을 때 이벤트
     override fun listClickEvent(questionId: String) {
         _homeSideEffect.postValue(HomeSideEffects.ShowToast(questionId))
@@ -72,4 +73,7 @@ class HomeViewModel @Inject constructor(
     //퀴즈 시작 화면으로 이동
     override fun navigateQuizStartFragment() =
         _homeSideEffect.postValue(HomeSideEffects.NavigateQuizStartFragment)
+
+    // 기술면접 모아보기 화면으로 이동
+    override fun navigateCsArchiveStartFragment() = _homeSideEffect.postValue(HomeSideEffects.NavigateCsArchiveStartFragment)
 }
