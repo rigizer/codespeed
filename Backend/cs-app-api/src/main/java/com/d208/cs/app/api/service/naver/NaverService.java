@@ -1,9 +1,9 @@
 package com.d208.cs.app.api.service.naver;
 
 import com.d208.cs.app.api.dto.response.naver.VoiceResponseDTO;
+import com.d208.cs.app.api.service.aws.AWSService;
 import com.d208.cs.common.entity.naver.NaverClovaHistory;
 import com.d208.cs.common.repository.naver.NaverClovaHistoryRepository;
-import com.d208.cs.common.util.amazon.AWSS3Utils;
 import com.d208.cs.common.util.network.Header;
 import com.d208.cs.common.util.network.Post;
 import lombok.RequiredArgsConstructor;
@@ -26,6 +26,7 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class NaverService {
     private final NaverClovaHistoryRepository naverClovaHistoryRepository;
+    private final AWSService awsService;
 
     @Value("${cloud.naver.clova.api-url}")
     private String API_URL;
@@ -49,7 +50,7 @@ public class NaverService {
         }
 
         File file = voiceRequest(content);
-        String voiceUrl = AWSS3Utils.voiceUpload(file);
+        String voiceUrl = awsService.voiceUpload(file).getVoiceUrl();
 
         historyLog(content, voiceUrl);
 
