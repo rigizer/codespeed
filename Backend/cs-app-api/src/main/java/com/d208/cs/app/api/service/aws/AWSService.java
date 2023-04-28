@@ -48,6 +48,14 @@ public class AWSService {
                 .build();
     }
 
+    public VoiceResponseDTO voiceUpload(File file) {
+        String voiceUrl = fileUpload("audio", file);
+
+        return VoiceResponseDTO.builder()
+                .voiceUrl(voiceUrl)
+                .build();
+    }
+
     // File Upload
     public String fileUpload(String directory, File file) {
         if (file == null) {
