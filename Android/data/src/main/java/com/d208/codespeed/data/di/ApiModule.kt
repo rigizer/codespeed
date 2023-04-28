@@ -1,6 +1,7 @@
 package com.d208.codespeed.data.di
 
 import com.d208.codespeed.data.api.AuthApi
+import com.d208.codespeed.data.api.TokenApi
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -25,11 +26,19 @@ internal object ApiModule {
      * Provides로 모두 통일하여 사용할 수 있지만 Binds로 하면 클래스가 하나 덜 생성됨
      * 정리하자면 객체는 Provides, 인터페이스는 Binds
      * */
+//    @Provides
+//    @Singleton
+//    fun provideAuthApi(
+//        @Named("Auth") retrofit: Retrofit
+//    ) : AuthApi{
+//        return retrofit.create(AuthApi::class.java)
+//    }
+
     @Provides
     @Singleton
-    fun provideAuthApi(
+    fun provideTokenApi(
         @Named("NoAuth") retrofit: Retrofit
-    ) : AuthApi{
-        return retrofit.create(AuthApi::class.java)
+    ) : TokenApi{
+        return retrofit.create(TokenApi::class.java)
     }
 }

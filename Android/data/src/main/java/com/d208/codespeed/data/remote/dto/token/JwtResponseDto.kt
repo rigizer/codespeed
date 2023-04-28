@@ -1,6 +1,6 @@
-package com.d208.codespeed.domain.model.auth
+package com.d208.codespeed.data.remote.dto.token
 
-data class UserInfoModel(
+data class JwtResponseDto (
     val accessToken: String?,
     val refreshToken: String?,
     val tokenType: String?,
