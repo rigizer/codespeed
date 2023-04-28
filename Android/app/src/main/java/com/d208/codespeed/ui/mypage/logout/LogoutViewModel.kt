@@ -2,13 +2,26 @@ package com.d208.codespeed.ui.mypage.logout
 
 import androidx.lifecycle.LiveData
 import com.d208.codespeed.common.SingleLiveEvent
+import com.d208.codespeed.domain.usecase.auth.ClearJwtTokenUseCase
 import com.d208.codespeed.ui.base.BaseViewModel
-import com.d208.codespeed.ui.mypage.logout.LogoutEventHandler
-import com.d208.codespeed.ui.mypage.logout.LogoutSideEffects
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.launch
+import javax.inject.Inject
 
-class LogoutViewModel: BaseViewModel(), LogoutEventHandler {
+@HiltViewModel
+class LogoutViewModel @Inject constructor(
+    private val clearJwtTokenUseCase: ClearJwtTokenUseCase
+)
+    : BaseViewModel(), LogoutEventHandler {
     private val _logoutSideEffect = SingleLiveEvent<LogoutSideEffects>()
     val logoutSideEffect: LiveData<LogoutSideEffects> get() = _logoutSideEffect
+
+    // SharedPreference의 JWT Token 삭제
+    fun clearJwtToken(){
+        baseViewModelScope.launch {
+            clearJwtTokenUseCase()
+        }
+    }
 
     override fun logout() {
         _logoutSideEffect.postValue(
