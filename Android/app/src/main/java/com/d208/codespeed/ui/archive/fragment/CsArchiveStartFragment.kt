@@ -56,8 +56,8 @@ class CsArchiveStartFragment : BaseFragment<FragmentCsArchiveStartBinding, CsArc
             "운영체제" -> 2
             "데이터베이스" -> 3
             "자료구조" -> 4
-            "디자인패턴" -> 5
-            "프로그래밍언어" -> 6
+            "프로그래밍언어" -> 5
+            "디자인패턴" -> 6
             else -> -1
         }
     }
