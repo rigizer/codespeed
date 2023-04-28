@@ -1,3 +1,6 @@
+FROM docker
+COPY --from=docker/buildx-bin:latest /buildx /usr/libexec/docker/cli-plugins/docker-buildx
+
 # 서버를 구동시킬 자바를 받아옵니다.
 FROM openjdk:17 as build
 
