@@ -1,6 +1,9 @@
 package com.d208.codespeed.data.di
 
+import com.d208.codespeed.data.api.*
 import com.d208.codespeed.data.api.AuthApi
+import com.d208.codespeed.data.api.InterviewApi
+import com.d208.codespeed.data.api.QuestionApi
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -28,8 +31,40 @@ internal object ApiModule {
     @Provides
     @Singleton
     fun provideAuthApi(
-        @Named("Auth") retrofit: Retrofit
+        @Named("NoAuth") retrofit: Retrofit
     ) : AuthApi{
         return retrofit.create(AuthApi::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun provideTokenApi(
+        @Named("NoAuth") retrofit: Retrofit
+    ) : TokenApi{
+        return retrofit.create(TokenApi::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun provideQuestionApi(
+        @Named("NoAuth") retrofit: Retrofit
+    ) : QuestionApi{
+        return retrofit.create(QuestionApi::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun provideInterviewApi(
+        @Named("NoAuth") retrofit: Retrofit
+    ): InterviewApi{
+        return retrofit.create(InterviewApi::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun provideArchiveApi(
+        @Named("Auth") retrofit: Retrofit
+    ): ArchiveApi {
+        return retrofit.create(ArchiveApi::class.java)
     }
 }

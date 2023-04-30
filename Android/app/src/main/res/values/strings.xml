@@ -26,6 +26,56 @@
     <string name="title_ox_quiz">OX 퀴즈</string>
     <string name="title_best_question">Best 질문</string>
 
+
+    <string name="action_settings">Settings</string>
+    <string name="title_start">Start</string>
+    <string name="title_stop">Stop</string>
+    <!-- 모의 면접 -->
+    <string name="title_interview_start">모의 면접을 통해\n실전 연습을 해보세요</string>
+    <string name="content_interview_start_button">시작하기</string>
+    <string name="title_interview_question">Question</string>
+    <string name="title_interview_question_tot">/3</string>
+    <string name="title_interview_camera_guide">위 사진과 같이 얼굴이 잘 보이게\n카메라 위치를 조정해주세요.</string>
+    <string name="content_interview_answer_finish">답변 완료</string>
+    <string name="content_interview_answer_start">답변 시작</string>
+
     <!-- Navigation-->
     <string name="navigation_interview">interview</string>
+
+    <!-- 마이페이지 -->
+    <string name="title_my_page_app_info"><u>코드스피드 정보</u></string>
+    <string name="title_my_page_level_label">Lv.</string>
+    <string name="title_my_page_nickname_label">님</string>
+    <string name="title_my_page_exp">경험치</string>
+    <string name="title_my_page_interview_history">모의 면접 내역</string>
+    <string name="title_my_page_scrap_history">스크랩 내역</string>
+    <string name="title_my_page_alarm">알림 설정</string>
+    <string name="title_my_page_info_change">회원 정보 수정</string>
+    <string name="title_my_page_withdraw">회원 탈퇴</string>
+
+    <!-- 앱 정보 -->
+    <string name="title_app_info_use">이용약관</string>
+    <string name="title_app_info_privacy">개인정보처리방침</string>
+    <string name="title_app_info_opensource">오픈소스 정보</string>
+    <string name="title_app_info_developer">개발자 정보</string>
+    <string name="title_app_info_version_label">버전 정보</string>
+    <string name="title_app_info_version_content">V 1.0</string>
+    <string name="title_app_info_email">ssafy8th.gumi@gmail.com</string>
+
+    <!-- 기술 면접 모아보기 -->
+    <string name="title_archive_start">카테고리를 선택해주세요</string>
+    <string name="title_archive_start_network">네트워크</string>
+    <string name="title_archive_start_os">운영체제</string>
+    <string name="title_archive_start_db">데이터베이스</string>
+    <string name="title_archive_start_data_struct">자료구조</string>
+    <string name="title_archive_start_design_pattern">디자인패턴</string>
+    <string name="title_archive_start_programming">프로그래밍언어</string>
+    <string name="content_archive_start_btn">시작하기</string>
+    <string name="title_cs_archive">Question</string>
+    <!-- TODO: Remove or change this placeholder text -->
+    <string name="hello_blank_fragment">Hello blank fragment</string>
+    <string name="content_cs_archive_done">완료</string>
+    <string name="content_cs_archive_finish_home">홈으로</string>
+    <string name="title_cs_archive_finish_top">수고하셨습니다</string>
+    <string name="content_cs_archive_finish_other">다른 주제 학습하기</string>
 </resources>
