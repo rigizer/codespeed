@@ -25,7 +25,7 @@ public class AnswerController {
     private final AnswerService answerService;
 
     @GetMapping("/{questionId}/list/{page}/{rowPerPage}")
-    @Operation(description = "답변 목록")
+    @Operation(summary = "답변 목록", description = "질문에 해당하는 답변 목록을 보여줍니다")
     @Parameters({
         @Parameter(name = "questionId", description = "질문 ID")
         ,@Parameter(name = "page", description = "페이지 번호 (0부터 시작)")
@@ -47,7 +47,7 @@ public class AnswerController {
     }
 
     @GetMapping("/{id}")
-    @Operation(description = "답변 조회")
+    @Operation(summary = "답변 조회", description = "answerId에 해당하는 답변을 조회합니다")
     @Parameters({
         @Parameter(name = "id", description = "답변 ID")
     })
@@ -65,7 +65,7 @@ public class AnswerController {
     }
 
     @PostMapping()
-    @Operation(description = "답변 등록")
+    @Operation(summary = "답변 등록", description = "신규 답변을 등록합니다")
     public DataResponseDTO<?> insert(
             @AuthenticationPrincipal MemberDetails memberDetails
             ,@RequestBody AnswerRequestDTO answer) {
@@ -80,7 +80,7 @@ public class AnswerController {
     }
 
     @PatchMapping()
-    @Operation(description = "답변 수정")
+    @Operation(summary = "답변 수정", description = "answerId에 해당하는 답변을 수정합니다")
     public DataResponseDTO<?> update(
             @AuthenticationPrincipal MemberDetails memberDetails
             ,@RequestBody AnswerRequestDTO answer) {
@@ -95,7 +95,7 @@ public class AnswerController {
     }
 
     @DeleteMapping("/{id}")
-    @Operation(description = "답변 삭제")
+    @Operation(summary = "답변 삭제", description = "answerId에 해당하는 답변을 삭제합니다")
     @Parameters({
         @Parameter(name = "id", description = "답변 ID")
     })
@@ -113,7 +113,7 @@ public class AnswerController {
     }
 
     @GetMapping("/best-answer/{questionId}")
-    @Operation(description = "베스트 답변")
+    @Operation(summary = "베스트 답변", description = "questionId에 해당하는 베스트 답변 하나를 조회합니다")
     @Parameters({
         @Parameter(name = "questionId", description = "질문 ID")
     })
@@ -131,7 +131,7 @@ public class AnswerController {
     }
 
     @GetMapping("/like/{id}")
-    @Operation(description = "답변 좋아요 (단, 좋아요가 되어있는 상태에서 요청하면 좋아요 취소)")
+    @Operation(summary = "답변 좋아요", description = "답변 좋아요 (단, 좋아요가 되어있는 상태에서 요청하면 좋아요 취소)")
     @Parameters({
         @Parameter(name = "id", description = "답변 ID")
     })
