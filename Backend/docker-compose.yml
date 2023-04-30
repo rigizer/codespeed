@@ -1,34 +1,13 @@
 version: "3.2"
 services:
-  coredb:
-    container_name: coredb
-    command: [ '--character-set-server=utf8mb4',
-               '--collation-server=utf8mb4_unicode_ci' ]
-    image: mariadb
-    environment:
-      - MYSQL_ROOT_PASSWORD=REMOVED
-      - MYSQL_DATABASE_1=coredb
-      - MYSQL_DATABASE_2=batchdb
-    networks:
-      default_bridge:
-        ipv4_address: example.com
-    ports:
-      - 3306:3306
-    # 각 서버의 캐릭터셋과 콜레이션을 utf8mb4로 설정
-    restart: unless-stopped
-    volumes:
-      - "/etc/timezone/:/etc/timezone:ro"  # 읽기 전용모드로 호스트의 /etc/timezonev파일을 database 컨테이너와 호스트 간 공유하는 설정
-      - ./backup/local-db/init-schema.sql:/docker-entrypoint-initdb.d/1-schema.sql
-      - type: volume
-        source: data-volume
-        target: /var/lib/data
-
+  web:
+    build: ./
+    image: rigizer/codespeed-develop:latest
 
   cs-app-api:
     build: ./cs-app-api
-    depends_on: # 컨테이너 실행 순서 제어
-      - coredb
-      - redisdb
+    platform: linux/amd64
+    # platform: linux/amd64,linux/arm64
     environment:
       SPRING_DATASOURCE_URL: jdbc:mariadb://coredb:3306/coredb?useUnicode=true
       SPRING_DATASOURCE_USERNAME: root
@@ -45,14 +24,15 @@ services:
         ipv4_address: example.com
     ports:
       - 8081:8081
+    environment:
+       - "SPRING_PROFILES_ACTIVE=prod"
     volumes:
-      - upload-images:/var/lib/images
+      - backup:/home/ubuntu/backup
 
   cs-app-batch:
     build: ./cs-app-batch
-    depends_on:
-      - coredb
-      - redisdb
+    platform: linux/amd64
+    # platform: linux/amd64,linux/arm64
     environment:
       SPRING_BATCH_DB_DATASOURCE_URL: jdbc:mariadb://coredb:3306/batchdb?useUnicode=true
       SPRING_BATCH_DB_DATASOURCE_USERNAME: root # server #local환경에서는 root로 변경
@@ -72,35 +52,8 @@ services:
     ports:
       - 8082:8082
 
-
-  redisdb:
-    image: redis:alpine
-    command: redis-server --requirepass REMOVED --port 6379
-    container_name: redisdb
-    environment:
-      TZ: "Asia/Seoul"
-      REDIS_PASSWORD: REMOVED
-    hostname: redisdb
-    networks:
-      default_bridge:
-        ipv4_address: example.com
-    volumes:
-      - type: bind
-        source: ./backup/redis.conf
-        target: /usr/local/etc/redis/redis.conf
-      - type: volume
-        source: redis-data
-        target: /data
-    ports:
-      - 6379:6379
-#    labels:
-#      - "name=redis"
-#      - "mode=standalone"
-
 volumes:
-  upload-images:
-  data-volume:
-  redis-data:
+  backup:
 
 networks:
   default_bridge:

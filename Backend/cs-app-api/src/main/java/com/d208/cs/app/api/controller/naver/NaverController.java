@@ -20,12 +20,12 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/naver")
 @RequiredArgsConstructor
-@Tag(name = "Naver", description = "Naver")
+@Tag(name = "Naver", description = "네이버")
 public class NaverController {
     private final NaverService naverService;
 
     @GetMapping("/clova-voice/{content}")
-    @Operation(description = "네이버 클로바 보이스 (TTS) MP3 생성")
+    @Operation(summary = "네이버 클로바 보이스 음성파일 URL", description = "네이버 클로바 보이스를 이용해 MP3 파일을 생성 후, AWS S3에 업로드 한 URL을 반환합니다")
     @Parameters({
             @Parameter(name = "content", description = "음성 생성 문구")
     })
