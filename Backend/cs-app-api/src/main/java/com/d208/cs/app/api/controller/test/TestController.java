@@ -17,10 +17,10 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/test")
 @RequiredArgsConstructor
-@Tag(name = "Test", description = "Build Test 확인 위한 테스트 API")
+@Tag(name = "Test", description = "테스트")
 public class TestController {
     @GetMapping()
-    @Operation(description = "success")
+    @Operation(summary = "빌드 테스트", description = "빌드 테스트용 API 요청 (성공시 success 문자열 반환)")
     public DataResponseDTO<?> success()  {
         return DataResponseDTO.builder()
                 .status(HttpStatus.OK.value())

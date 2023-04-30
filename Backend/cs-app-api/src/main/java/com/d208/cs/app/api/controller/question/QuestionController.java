@@ -32,7 +32,7 @@ public class QuestionController {
     private final QuestionService questionService;
 
     @GetMapping("/list/{page}/{rowPerPage}/{orderBy}/{categoryFilter}")
-    @Operation(description = "질문 목록")
+    @Operation(summary = "질문 목록", description = "카테고리에 해당하는 질문 목록을 보여줍니다")
     @Parameters({
         @Parameter(name = "page", description = "페이지 번호 (0부터 시작)")
         ,@Parameter(name = "rowPerPage", description = "페이지 당 아이템 수")
@@ -61,7 +61,7 @@ public class QuestionController {
     }
 
     @GetMapping("/{id}")
-    @Operation(description = "질문 조회")
+    @Operation(summary = "질문 조회", description = "questionId에 해당하는 질문을 조회합니다")
     @Parameters({
         @Parameter(name = "id", description = "질문 ID")
     })
@@ -79,7 +79,7 @@ public class QuestionController {
     }
 
     @PostMapping()
-    @Operation(description = "질문 등록")
+    @Operation(summary = "질문 등록", description = "신규 질문을 등록합니다")
     public DataResponseDTO<?> insert(
             @AuthenticationPrincipal MemberDetails memberDetails
             ,@RequestBody QuestionRequestDTO question) {
@@ -94,7 +94,7 @@ public class QuestionController {
     }
 
     @PatchMapping()
-    @Operation(description = "질문 수정")
+    @Operation(summary = "질문 수정", description = "questionId에 해당하는 질문을 수정합니다")
     public DataResponseDTO<?> update(
             @AuthenticationPrincipal MemberDetails memberDetails
             ,@RequestBody QuestionRequestDTO question) {
@@ -109,7 +109,7 @@ public class QuestionController {
     }
 
     @DeleteMapping("/{id}")
-    @Operation(description = "질문 삭제")
+    @Operation(summary = "질문 삭제", description = "questionId에 해당하는 질문을 삭제합니다")
     @Parameters({
         @Parameter(name = "id", description = "질문 ID")
     })
@@ -127,7 +127,7 @@ public class QuestionController {
     }
 
     @GetMapping("/best-question")
-    @Operation(description = "카테고리별 베스트 질문")
+    @Operation(summary = "카테고리별 베스트 질문", description = "각 카테고리별 베스트 질문을 조회합니다")
     public DataResponseDTO<?> bestQuestionByCategory() {
         List<BestQuestionResponseDTO> bestQuestions = questionService.bestQuestionByCategory();
 
@@ -140,7 +140,7 @@ public class QuestionController {
     }
 
     @GetMapping("/like/{id}")
-    @Operation(description = "질문 좋아요 (단, 좋아요가 되어있는 상태에서 요청하면 좋아요 취소)")
+    @Operation(summary = "질문 좋아요", description = "질문 좋아요 (단, 좋아요가 되어있는 상태에서 요청하면 좋아요 취소)")
     @Parameters({
         @Parameter(name = "id", description = "질문 ID")
     })
@@ -159,7 +159,7 @@ public class QuestionController {
     }
 
     @GetMapping("/bookmark/{id}")
-    @Operation(description = "질문 북마크 (단, 북마크가 되어있는 상태에서 요청하면 북마크 취소)")
+    @Operation(summary = "질문 북마크", description = "질문 북마크 (단, 북마크가 되어있는 상태에서 요청하면 북마크 취소)")
     @Parameters({
         @Parameter(name = "id", description = "질문 ID")
     })
