@@ -49,14 +49,14 @@ public class MemberController {
     @Operation(description = "회원가입")
     @PostMapping(value = "/sign-up", consumes = {MediaType.APPLICATION_JSON_VALUE, MediaType.MULTIPART_FORM_DATA_VALUE}, produces = MediaType.APPLICATION_JSON_VALUE)
     public DataResponseDTO<?> signUp(
-            @AuthenticationPrincipal MemberDetails userDetails,
+            @AuthenticationPrincipal MemberDetails memberDetails,
             @RequestPart MultipartFile profileImage,
             @RequestPart String nickname) throws Exception {
         ProfileRequestDTO profileRequestDTO = ProfileRequestDTO.builder()
                 .profileImg(profileImage)
                 .nickname(nickname)
                 .build();
-        return memberService.signup(profileRequestDTO, userDetails.getMember());
+        return memberService.signup(profileRequestDTO, memberDetails.getMember());
     }
 
     @ApiResponses({
