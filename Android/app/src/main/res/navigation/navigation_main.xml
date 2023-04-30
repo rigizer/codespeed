@@ -33,10 +33,6 @@
         tools:layout="@layout/fragment_login">
 
         <action
-            android:id="@+id/action_loginFragment_to_signupFragment"
-            app:destination="@+id/signUpFragment"/>
-
-        <action
             android:id="@+id/action_loginFragment_to_homeFragment"
             app:destination="@id/homeFragment"
             app:enterAnim="@animator/animator_enter_from_right"
@@ -45,35 +41,153 @@
     </fragment>
 
     <fragment
-        android:id="@+id/signUpFragment"
-        android:name="com.d208.codespeed.ui.signup.SignUpFragment"
-        android:label="SignUpFragment"
-        tools:layout="@layout/fragment_signup">
-        <action
-            android:id="@+id/action_signUpFragment_to_homeFragment"
-            app:destination="@id/homeFragment"/>
-    </fragment>
-
-    <fragment
         android:id="@+id/homeFragment"
         android:name="com.d208.codespeed.ui.home.HomeFragment"
         android:label="HomeFragment"
         tools:layout="@layout/fragment_home">
         <action
-            android:id="@+id/action_homeFragment_to_interviewFragment"
-            app:destination="@id/interviewFragment" />
+            android:id="@+id/action_homeFragment_to_interviewGraph"
+            app:destination="@id/interviewGraph" />
+        <action
+            android:id="@+id/action_homeFragment_to_myPageFragment"
+            app:destination="@id/myPageFragment" />
+        <action
+            android:id="@+id/action_homeFragment_to_csArchiveGraph"
+            app:destination="@id/csArchiveGraph" />
     </fragment>
-
+    <navigation
+        android:id="@+id/interviewGraph"
+        app:startDestination="@id/interviewStartFragment">
+        <fragment
+            android:id="@+id/interviewStartFragment"
+            android:name="com.d208.codespeed.ui.interview.InterviewStartFragment"
+            android:label="InterviewStartFragment" >
+            <action
+                android:id="@+id/action_interviewStartFragment_to_interviewFragment"
+                app:destination="@id/interviewFragment" />
+        </fragment>
+        <fragment
+            android:id="@+id/interviewFragment"
+            android:name="com.d208.codespeed.ui.interview.InterviewFragment"
+            android:label="InterviewFragment">
+            <action
+                android:id="@+id/action_interviewFragment_to_interviewFinishFragment"
+                app:destination="@id/interviewFinishFragment"
+                app:popUpTo="@id/interviewFragment"
+                app:popUpToInclusive="true">
+                <argument
+                    android:name="attitudeResultList"
+                    app:argType="integer[]" />
+            </action>
+        </fragment>
+        <fragment
+            android:id="@+id/interviewFinishFragment"
+            android:name="com.d208.codespeed.ui.interview.InterviewFinishFragment"
+            android:label="InterviewFinishFragment">
+            <argument
+                android:name="attitudeResultList"
+                app:argType="integer[]" />
+        </fragment>
+    </navigation>
     <fragment
-        android:id="@+id/interviewFragment"
-        android:name="com.d208.codespeed.ui.interview.InterviewFragment"
-        android:label="InterviewFragment"
-        tools:layout="@layout/fragment_interview"/>
+        android:id="@+id/myPageFragment"
+        android:name="com.d208.codespeed.ui.mypage.MyPageFragment"
+        android:label="MyPageFragment" >
+        <action
+            android:id="@+id/action_myPageFragment_to_appInfoGraph"
+            app:destination="@id/appInfoGraph" />
+    </fragment>
+    <navigation
+        android:id="@+id/appInfoGraph"
+        app:startDestination="@id/appInfoMainFragment">
+        <fragment
+            android:id="@+id/appInfoMainFragment"
+            android:name="com.d208.codespeed.ui.mypage.appinfo.AppInfoMainFragment"
+            android:label="AppInfoMainFragment" >
+            <action
+                android:id="@+id/action_appInfoMainFragment_to_useTermFragment"
+                app:destination="@id/useTermFragment" />
+            <action
+                android:id="@+id/action_appInfoMainFragment_to_privacyTermFragment"
+                app:destination="@id/privacyTermFragment" />
+            <action
+                android:id="@+id/action_appInfoMainFragment_to_openSourceFragment"
+                app:destination="@id/openSourceFragment" />
+            <action
+                android:id="@+id/action_appInfoMainFragment_to_developerFragment"
+                app:destination="@id/developerFragment" />
+        </fragment>
+        <fragment
+            android:id="@+id/useTermFragment"
+            android:name="com.d208.codespeed.ui.mypage.appinfo.UseTermFragment"
+            android:label="UseTermFragment" />
+        <fragment
+            android:id="@+id/privacyTermFragment"
+            android:name="com.d208.codespeed.ui.mypage.appinfo.PrivacyTermFragment"
+            android:label="PrivacyTermFragment" />
+        <fragment
+            android:id="@+id/openSourceFragment"
+            android:name="com.d208.codespeed.ui.mypage.appinfo.OpenSourceFragment"
+            android:label="OpenSourceFragment" />
+        <fragment
+            android:id="@+id/developerFragment"
+            android:name="com.d208.codespeed.ui.mypage.appinfo.DeveloperFragment"
+            android:label="DeveloperFragment" />
+    </navigation>
+    <navigation
+        android:id="@+id/csArchiveGraph"
+        app:startDestination="@id/csArchiveStartFragment">
+        <fragment
+            android:id="@+id/csArchiveStartFragment"
+            android:name="com.d208.codespeed.ui.archive.fragment.CsArchiveStartFragment"
+            android:label="CsArchiveStartFragment" >
+            <action
+                android:id="@+id/action_csArchiveStartFragment_to_csArchiveFragment"
+                app:destination="@id/csArchiveFragment">
+                <argument
+                    android:name="category"
+                    app:argType="string" />
+                <argument
+                    android:name="categoryIdx"
+                    app:argType="integer" />
+            </action>
+        </fragment>
+        <fragment
+            android:id="@+id/csArchiveFragment"
+            android:name="com.d208.codespeed.ui.archive.fragment.CsArchiveFragment"
+            android:label="CsArchiveFragment" >
+            <action
+                android:id="@+id/action_csArchiveFragment_to_csArchiveFinishFragment"
+                app:destination="@id/csArchiveFinishFragment"
+                app:popUpTo="@id/csArchiveFragment"
+                app:popUpToInclusive="true"/>
+            <argument
+                android:name="category"
+                app:argType="string" />
+            <argument
+                android:name="categoryIdx"
+                app:argType="integer" />
+        </fragment>
+        <fragment
+            android:id="@+id/csArchiveFinishFragment"
+            android:name="com.d208.codespeed.ui.archive.fragment.CsArchiveFinishFragment"
+            android:label="CsArchiveFinishFragment">
+            <action
+                android:id="@+id/action_csArchiveFinishFragment_to_csArchiveStartFragment"
+                app:destination="@id/csArchiveStartFragment"
+                app:popUpTo="@id/csArchiveFragment"
+                app:popUpToInclusive="true"/>
+            <action
+                android:id="@+id/action_csArchiveFinishFragment_to_homeFragment"
+                app:destination="@id/homeFragment"
+                app:popUpTo="@id/csArchiveStartFragment"
+                app:popUpToInclusive="true"/>
+        </fragment>
 
-    <fragment
-        android:id="@+id/updateUserFragment"
-        android:name="com.d208.codespeed.ui.update_user.UpdateUserFragment"
-        android:label="UpdateUserFragment"
-        tools:layout="@layout/fragment_update_user"/>
-
+        <fragment
+            android:id="@+id/updateUserFragment"
+            android:name="com.d208.codespeed.ui.update_user.UpdateUserFragment"
+            android:label="UpdateUserFragment"
+            tools:layout="@layout/fragment_update_user"/>
+    </navigation>
 </navigation>
