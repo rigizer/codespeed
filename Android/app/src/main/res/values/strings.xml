@@ -25,6 +25,13 @@
     <string name="title_simulated_interview">모의 면접</string>
     <string name="title_ox_quiz">OX 퀴즈</string>
     <string name="title_best_question">Best 질문</string>
+    <string name="content_sir">님</string>
+    <string name="content_welcome_user_info">환영합니다 회원님!</string>
+    <!-- Level -->
+    <string name="title_level_1">코린이 삐약이</string>
+    <string name="title_level_2">똘똘이 삐약이</string>
+    <string name="title_level_3">학사모 삐약이</string>
+    <string name="title_level_4">개발자 삐약이</string>
 
 
     <string name="action_settings">Settings</string>
@@ -78,4 +85,26 @@
     <string name="content_cs_archive_finish_home">홈으로</string>
     <string name="title_cs_archive_finish_top">수고하셨습니다</string>
     <string name="content_cs_archive_finish_other">다른 주제 학습하기</string>
+
+
+    <!-- Error -->
+    <string name="title_app_retry">재시도</string>
+    <string name="title_app_finish">앱 종료</string>
+    <string name="content_error_request">서버에 연결하지 못했습니다. 다시 시도해 주세요.</string>
+
+    <!-- Quiz -->
+    <string name="title_quiz">퀴즈</string>
+    <string name="title_quiz_start">OX 퀴즈를 풀면서\n공부한 내용을 확인해보세요</string>
+    <string name="title_yes">O</string>
+    <string name="title_no">X</string>
+    <string name="content_result_yes">정답: O</string>
+    <string name="content_result_no">정답: X</string>
+    <string name="content_quiz_loading">문제가 여기에 표시 되어요!</string>
+    <string name="title_quiz_finish">퀴즈 결과</string>
+    <string name="title_move_to_home">홈으로</string>
+    <string name="content_quiz_result_count_first">10문제 중 </string>
+    <string name="content_quiz_result_count_second">문제 정답</string>
+    <string name="content_quiz_result_score_first">경험치가</string>
+    <string name="content_quiz_result_score_second">증가했습니다.</string>
+
 </resources>
