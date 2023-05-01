@@ -10,4 +10,5 @@ class MyPageViewModel: BaseViewModel(), MyPageEventHandler {
     val myPageSideEffects: LiveData<MyPageSideEffects> get() = _myPageSideEffects
 
     override fun navigateAppInfoMainFragment() = _myPageSideEffects.postValue(MyPageSideEffects.NavigateAppInfoMainFragment)
+    override fun navigateInterviewHistoryFragment() = _myPageSideEffects.postValue(MyPageSideEffects.NavigateInterviewHistoryFragment)
 }
