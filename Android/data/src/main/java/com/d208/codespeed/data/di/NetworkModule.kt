@@ -24,6 +24,7 @@ internal object NetworkModule {
 
     // 로컬 서버, 싸피 서버 URL
     private const val BASE_URL = "https://codespeed.kr/api/v1/"
+    private const val BASE_URL_2 = "http://develop.code-speed.com:8081/api/v1/"  // 재용서버
     private const val BASE_URL_3 = "http://example.com:8081/api/v1/"
 
     @Provides
@@ -80,7 +81,7 @@ internal object NetworkModule {
         @Named("NoAuthHttpClient") okHttpClient: OkHttpClient
     ): Retrofit =
         Retrofit.Builder()
-            .baseUrl(BASE_URL_3)
+            .baseUrl(BASE_URL_2)
             .client(okHttpClient)
             .addConverterFactory(GsonConverterFactory.create())
             .addConverterFactory(ScalarsConverterFactory.create())
@@ -94,7 +95,7 @@ internal object NetworkModule {
         @Named("AuthHttpClient") okHttpClient: OkHttpClient
     ): Retrofit =
         Retrofit.Builder()
-            .baseUrl(BASE_URL)
+            .baseUrl(BASE_URL_2)
             .client(okHttpClient)
             .addConverterFactory(GsonConverterFactory.create())
             .addConverterFactory(ScalarsConverterFactory.create())
