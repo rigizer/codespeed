@@ -38,7 +38,6 @@ public class Member extends BaseEntity {
     @Enumerated(EnumType.STRING)
     private Role role;
 
-    @NotNull
     @Column(length = 500)
     private String profileImg;
 

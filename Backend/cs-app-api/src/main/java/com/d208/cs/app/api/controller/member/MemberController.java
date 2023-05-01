@@ -53,7 +53,6 @@ public class MemberController {
             @RequestPart MultipartFile profileImage,
             @RequestPart String nickname) throws Exception {
         ProfileRequestDTO profileRequestDTO = ProfileRequestDTO.builder()
-                .profileImg(profileImage)
                 .nickname(nickname)
                 .build();
         return memberService.signup(profileRequestDTO, memberDetails.getMember());
@@ -74,10 +73,12 @@ public class MemberController {
             @ApiResponse(responseCode = "401", description = "유효하지 않은 토큰으로 요청할 경우")
     })
     @Operation(summary = "프로필 이미지 변경", description = "마이페이지에서 멤버의 프로필 이미지를 변경합니다")
-    @PutMapping("/profile")
-    public DataResponseDTO<?> changeProfile(@AuthenticationPrincipal MemberDetails memberDetails,
-                                             @RequestBody ProfileRequestDTO profileRequestDTO) {
-        return memberService.changeProfile(memberDetails.getMember(), profileRequestDTO);
+    @PutMapping(value = "/profile", consumes = {MediaType.MULTIPART_FORM_DATA_VALUE, MediaType.APPLICATION_JSON_VALUE}, produces = MediaType.APPLICATION_JSON_VALUE)
+    public DataResponseDTO<?> changeProfile
+            (@AuthenticationPrincipal MemberDetails memberDetails,
+             @RequestPart(value = "profileImg", required = false) MultipartFile profileImg,
+             @RequestPart(value = "profileRequestDTO") ProfileRequestDTO profileRequestDTO) {
+        return memberService.changeProfile(memberDetails.getMember(), profileImg, profileRequestDTO);
     }
 
     @ApiResponses({
