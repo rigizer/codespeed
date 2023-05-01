@@ -35,6 +35,10 @@ class HomeViewModel @Inject constructor(
     private val _bestList = MutableLiveData<UiState<List<BestQuestionUiModel>>>(UiState.Loading)
     val bestList: LiveData<UiState<List<BestQuestionUiModel>>> get() = _bestList
 
+    // 에러가 발생하였을 때 재요청 하는 함수 LiveData
+    private val _errorFunction = MutableLiveData<Int>(-1)
+    val errorFunction: LiveData<Int> get() = _errorFunction
+
     fun getList() {
         // 예시 코드, 해당 블럭에서 서버 통신 진행
         baseViewModelScope.launch {
