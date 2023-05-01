@@ -1,5 +1,6 @@
 package com.d208.codespeed.ui.home
 
+import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.d208.codespeed.common.SingleLiveEvent
@@ -10,7 +11,10 @@ import com.d208.codespeed.domain.usecase.user.GetUserInfoUseCase
 import com.d208.codespeed.ui.base.BaseViewModel
 import com.d208.codespeed.ui.base.UiState
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 /**
@@ -41,17 +45,25 @@ class HomeViewModel @Inject constructor(
     val errorFunction: LiveData<Int> get() = _errorFunction
 
     // 유저 정보 조회
-    fun getUserInfoData() = baseViewModelScope.launch {
-        _userInfo.postValue(UiState.Loading)
-        getUserInfoUseCase()
-            .onSuccess {
-                _userInfo.postValue(UiState.Success(it.toUi()))
-                _errorFunction.postValue(-1)
-                getList()
-            }
-            .onError { e ->
-                _errorFunction.postValue(1)
-            }
+    fun getUserInfoData() {
+        baseViewModelScope.launch {
+            _userInfo.postValue(UiState.Loading)
+
+            getUserInfoUseCase()
+                .onSuccess {
+                    _errorFunction.postValue(-1)
+                    withContext(Dispatchers.Main){
+                        _userInfo.postValue(UiState.Success(it.toUi()))
+                    }
+
+                    withContext(Dispatchers.IO){
+                        getList()
+                    }
+                }
+                .onError { e ->
+                    _errorFunction.postValue(1)
+                }
+        }
     }
 
 
