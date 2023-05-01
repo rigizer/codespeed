@@ -7,7 +7,7 @@ CREATE TABLE IF NOT EXISTS "answer"
     "is_deleted"  BOOLEAN       NOT NULL,
     "member_id"   INTEGER      NOT NULL,
     "question_id" INTEGER     NOT NULL
-);
+    );
 
 -- 테이블 coredb.answer_like 구조 내보내기
 CREATE TABLE IF NOT EXISTS "answer_like"
@@ -24,7 +24,7 @@ CREATE TABLE IF NOT EXISTS "category"
 (
     "id"   INTEGER     NOT NULL AUTO_INCREMENT,
     "name" varchar(50) NOT NULL
-);
+    );
 
 INSERT INTO "category" ("id", "name")
 VALUES (1, '네트워크'),
@@ -44,7 +44,7 @@ CREATE TABLE IF NOT EXISTS "chat_gpt_history"
     "message"           varchar(255) NOT NULL,
     "prompt_tokens"     INTEGER     NOT NULL,
     "total_tokens"      INTEGER      NOT NULL
-);
+    );
 
 INSERT INTO "chat_gpt_history" ("id", "created_at", "updated_at", "completion_tokens", "content"
                                , "message", "prompt_tokens", "total_tokens")
@@ -60,7 +60,7 @@ CREATE TABLE IF NOT EXISTS "interview"
     "title"       varchar(200) NOT NULL,
     "category_id" INTEGER      NOT NULL,
     "member_id"   INTEGER      NOT NULL
-);
+    );
 
 -- 테이블 coredb.interview_play_history 구조 내보내기
 CREATE TABLE IF NOT EXISTS "interview_play_history"
@@ -79,13 +79,13 @@ CREATE TABLE IF NOT EXISTS "interview_solve_history"
     "member_answer"             varchar(500) NOT NULL,
     "interview_id"              INTEGER      NOT NULL,
     "interview_play_history_id" INTEGER      NOT NULL
-);
+    );
 
 -- 테이블 coredb.member 구조 내보내기
 CREATE TABLE IF NOT EXISTS "member"
 (
     "id"         INTEGER      NOT NULL AUTO_INCREMENT,
-    "profile_img" varchar(200) NOT NULL,
+    "profile_img" varchar(200),
     "created_at" BIGINT DEFAULT NULL,
     "updated_at" BIGINT DEFAULT NULL,
     "email"      varchar(50)  NOT NULL,
@@ -96,7 +96,7 @@ CREATE TABLE IF NOT EXISTS "member"
     "nickname"   varchar(50)  NOT NULL,
     "provider"   varchar(50)  NOT NULL,
     "role"       varchar(50)  NOT NULL
-);
+    );
 
 INSERT INTO "member" ("id", "profile_img", "created_at", "updated_at", "email", "exp"
                      , "fcm_token", "is_leave", "level", "nickname"
@@ -117,7 +117,7 @@ CREATE TABLE IF NOT EXISTS "question"
     "title"       varchar(200) NOT NULL,
     "category_id" INTEGER     NOT NULL,
     "member_id"   INTEGER     NOT NULL
-);
+    );
 
 INSERT INTO "question" ("id", "created_at", "updated_at", "is_deleted", "title"
                        , "category_id", "member_id")
@@ -171,7 +171,7 @@ CREATE TABLE IF NOT EXISTS "quiz"
     "answer"   BOOLEAN       NOT NULL,
     "comment"  varchar(200) NOT NULL,
     "question" varchar(200) NOT NULL
-);
+    );
 
 -- 테이블 coredb.quiz_play_history 구조 내보내기
 CREATE TABLE IF NOT EXISTS "quiz_play_history"
@@ -196,7 +196,7 @@ CREATE TABLE IF NOT EXISTS "term"
     "id"      INTEGER      NOT NULL AUTO_INCREMENT,
     "content" varchar(500) NOT NULL,
     "title"   varchar(200) NOT NULL
-);
+    );
 
 -- 테이블 coredb.aws_s3_history 구조 내보내기
 CREATE TABLE IF NOT EXISTS "aws_s3_history"
@@ -209,7 +209,7 @@ CREATE TABLE IF NOT EXISTS "aws_s3_history"
     "extension"     varchar(200)    NOT NULL,
     "created_at"  BIGINT DEFAULT NULL,
     "updated_at"  BIGINT DEFAULT NULL
-);
+    );
 
 -- 테이블 coredb.naver_clova_history 구조 내보내기
 CREATE TABLE IF NOT EXISTS "naver_clova_history"
