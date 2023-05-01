@@ -38,6 +38,14 @@ internal object ApiModule {
 
     @Provides
     @Singleton
+    fun provideAuthApi2(
+        @Named("Auth") retrofit: Retrofit
+    ) : AuthApi2{
+        return retrofit.create(AuthApi2::class.java)
+    }
+
+    @Provides
+    @Singleton
     fun provideTokenApi(
         @Named("NoAuth") retrofit: Retrofit
     ) : TokenApi{
