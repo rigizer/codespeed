@@ -101,4 +101,10 @@ public class MemberController {
             )  {
         return memberService.logout(memberDetails.getMember(), logoutRequestDTO);
     }
+
+    @Operation(description = "회원정보 조회 API")
+    @GetMapping("/info")
+    public DataResponseDTO<?> getMemberInfo(@AuthenticationPrincipal MemberDetails memberDetails) {
+        return memberService.getMemberInfo(memberDetails.getMember());
+    }
 }

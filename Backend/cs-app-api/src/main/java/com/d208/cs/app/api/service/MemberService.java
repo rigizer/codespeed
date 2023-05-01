@@ -18,4 +18,5 @@ public interface MemberService {
     DataResponseDTO<?> signup(ProfileRequestDTO profileReqDto, Member member) throws Exception;
     DataResponseDTO<?> checkNicknameDuplicate(String nickname);
     DataResponseDTO<?> changeProfile(Member member, ProfileRequestDTO profileRequestDTO);
+    DataResponseDTO<?> getMemberInfo(Member member);
 }
