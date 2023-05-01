@@ -11,10 +11,16 @@ import android.view.ViewTreeObserver
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.viewModels
+import com.bumptech.glide.Glide
+import com.bumptech.glide.load.engine.DiskCacheStrategy
 import com.d208.codespeed.R
 import com.d208.codespeed.databinding.FragmentSplashBinding
 import com.d208.codespeed.ui.base.BaseFragment
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 private const val TAG = "코스_SplashFragment"
 
@@ -108,7 +114,16 @@ class SplashFragment : BaseFragment<FragmentSplashBinding, SplashViewModel>() {
     }
 
     override fun initAfterBinding() {
+        Glide.with(requireContext())
+            .asGif()
+            .load(R.raw.anim_splash)
+            .diskCacheStrategy(DiskCacheStrategy.RESOURCE)
+            .into(binding.ivSplash)
 
+        CoroutineScope(Dispatchers.Main).launch {
+            delay(2000)
+            viewModel.changeFragment()
+        }
     }
 
     /**
