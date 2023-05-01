@@ -51,14 +51,9 @@ class HomeViewModel @Inject constructor(
 
             getUserInfoUseCase()
                 .onSuccess {
-                    withContext(Dispatchers.Main){
                         _userInfo.postValue(UiState.Success(it.toUi()))
-                    }
-
-                    withContext(Dispatchers.IO){
                         getList()
                         _errorFunction.postValue(-1)
-                    }
                 }
                 .onError { e ->
                     _userInfo.postValue(UiState.Error(e))

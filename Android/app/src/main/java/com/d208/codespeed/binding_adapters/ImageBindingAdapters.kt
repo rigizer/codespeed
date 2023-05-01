@@ -56,7 +56,8 @@ object ImageBindingAdapters {
     fun ImageView.bindProfileImage(result: UiState<HomeUserInfoUiModel>){
         when(result){
             is UiState.Success -> Glide.with(this.context).load(result.data.profileImage).circleCrop().into(this)
-            else -> Glide.with(this.context).load(R.drawable.ic_profile_default).into(this)
+            is UiState.Error -> Glide.with(this.context).load(R.drawable.ic_profile_default).into(this)
+            else -> {}
         }
     }
 
