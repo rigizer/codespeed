@@ -34,13 +34,11 @@ class SplashViewModel @Inject constructor(
     fun getToken(){
         baseViewModelScope.launch {
             getToken = getJwtTokenUseCase()
-            delay(2000)
-            changeFragment()
         }
     }
 
     // 토큰 존재 여부에 따른 화면 전환
-    private fun changeFragment(){
+    fun changeFragment(){
         if (getToken.accessToken != null){
             _navigationEvent.postValue(
                 SplashSideEffects.NavigateHomeFragment
