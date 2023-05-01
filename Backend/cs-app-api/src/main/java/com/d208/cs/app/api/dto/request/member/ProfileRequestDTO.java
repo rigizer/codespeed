@@ -2,7 +2,6 @@ package com.d208.cs.app.api.dto.request.member;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
-import org.springframework.web.multipart.MultipartFile;
 
 @Getter
 @Setter
@@ -17,16 +16,15 @@ public class ProfileRequestDTO {
     private String nickname;
 
     @Schema(
-
-            description = "업로드할 이미지 파일(max-file-size: 10MB / max-request-size: 10MB)",
+            description = "기본 프로필로 변경 여부",
             required = true,
-            type = "png/ jpeg 등 이미지 MultipartFile"
+            type = "Boolean"
     )
-    private MultipartFile profileImg;
+    private Boolean isBasicProfile;
 
     @Builder
-    public ProfileRequestDTO(String nickname, MultipartFile profileImg) {
+    public ProfileRequestDTO(String nickname, Boolean isBasicProfile) {
         this.nickname = nickname;
-        this.profileImg = profileImg;
+        this.isBasicProfile = isBasicProfile;
     }
 }

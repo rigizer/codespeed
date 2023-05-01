@@ -26,6 +26,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.multipart.MultipartFile;
@@ -73,18 +74,18 @@ public class MemberServiceImpl implements MemberService {
 
     @Override
     public DataResponseDTO<?> signup(ProfileRequestDTO profileReqDto, Member member) {
-        ImageResponseDTO imageResponseDTO = awsService.imageUpload(profileReqDto.getProfileImg());
-        Member newMember = Member.builder()
-                .profileImg(imageResponseDTO.getImageUrl())
-                .nickname(profileReqDto.getNickname())
-                .email(member.getEmail())
-                .provider(Provider.KAKAO)
-                .role(Role.ROLE_USER)
-                .build();
-
-        Member savedMember = memberRepository.save(newMember);
+//        ImageResponseDTO imageResponseDTO = awsService.imageUpload(profileReqDto.getProfileImg());
+//        Member newMember = Member.builder()
+//                .profileImg(imageResponseDTO.getImageUrl())
+//                .nickname(profileReqDto.getNickname())
+//                .email(member.getEmail())
+//                .provider(Provider.KAKAO)
+//                .role(Role.ROLE_USER)
+//                .build();
+//
+//        Member savedMember = memberRepository.save(newMember);
         return DataResponseDTO.builder().
-                data(savedMember)
+                data("")
                 .status(HttpStatus.OK.value())
                 .statusName(HttpStatus.OK.name())
                 .message("회원 가입이 정상적으로 완료됐습니다.")
@@ -103,14 +104,22 @@ public class MemberServiceImpl implements MemberService {
     }
 
     @Override
-    public DataResponseDTO<?> changeProfile(Member member, ProfileRequestDTO profileRequestDTO) {
-        MultipartFile profileImg = profileRequestDTO.getProfileImg();
+    @Transactional
+    public DataResponseDTO<?> changeProfile(Member member, MultipartFile profileImg, ProfileRequestDTO profileRequestDTO) {
         String nickname = profileRequestDTO.getNickname();
+        Boolean isBasicProfile = profileRequestDTO.getIsBasicProfile();
 
-        if (!Objects.isNull(profileRequestDTO.getProfileImg())) {
+        // 프로필을 등록해서 file이 null이 아닌경우 -> 기본 프로필 이미지 설정x
+        if (!isBasicProfile && !Objects.isNull(profileImg)) {
             member.setProfileImg(awsService.imageUpload(profileImg).getImageUrl());
         }
 
+        // 기본 프로필 이미지 설정된 경우
+        if (isBasicProfile) {
+            member.setProfileImg(null);
+        }
+
+        // 닉네임이 변경된 경우에만 수정한다.
         if (!Objects.isNull(nickname)) {
             member.setNickname(nickname);
         }
@@ -133,7 +142,7 @@ public class MemberServiceImpl implements MemberService {
      */
     @Override
     public DataResponseDTO<?> getMemberInfo(Member member) {
-        Member foundMember = memberRepository.findById(member.getId()).orElseThrow(() -> new NoSuchElementException("Entity를 찾을 수 없습니다."));
+        Member foundMember = memberRepository.findById(member.getId()).orElseThrow(() -> new NoSuchElementException("회원정보를 찾을 수 없습니다."));
         MemberInfoResponseDTO memberInfoResponseDTO = new MemberInfoResponseDTO(foundMember);
         return DataResponseDTO.builder()
                 .data(memberInfoResponseDTO)
