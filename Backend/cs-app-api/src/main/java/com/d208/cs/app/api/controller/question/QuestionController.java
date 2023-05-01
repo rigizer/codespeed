@@ -1,6 +1,7 @@
 package com.d208.cs.app.api.controller.question;
 
 import com.d208.cs.app.api.dto.DataResponseDTO;
+import com.d208.cs.app.api.dto.auth.MemberDetails;
 import com.d208.cs.app.api.dto.request.question.QuestionRequestDTO;
 import com.d208.cs.app.api.dto.response.question.BestQuestionResponseDTO;
 import com.d208.cs.app.api.dto.response.question.QuestionResponseDTO;
@@ -17,6 +18,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -30,7 +32,7 @@ public class QuestionController {
     private final QuestionService questionService;
 
     @GetMapping("/list/{page}/{rowPerPage}/{orderBy}/{categoryFilter}")
-    @Operation(description = "질문 목록")
+    @Operation(summary = "질문 목록", description = "카테고리에 해당하는 질문 목록을 보여줍니다")
     @Parameters({
         @Parameter(name = "page", description = "페이지 번호 (0부터 시작)")
         ,@Parameter(name = "rowPerPage", description = "페이지 당 아이템 수")
@@ -38,7 +40,8 @@ public class QuestionController {
         ,@Parameter(name = "categoryFilter", description = "특정 카테고리 조회 (예: 1,2,4), 전체 카테고리 조회 (예: 0)")
     })
     public DataResponseDTO<?> getList(
-            @PathVariable(name = "page") int page
+            @AuthenticationPrincipal MemberDetails memberDetails
+            ,@PathVariable(name = "page") int page
             ,@PathVariable(name = "rowPerPage") int rowPerPage
             ,@PathVariable(name = "orderBy") int orderBy
             ,@PathVariable(name = "categoryFilter", required = false) String categoryFilter) {
@@ -47,7 +50,7 @@ public class QuestionController {
             categoryFilter = "";
         }
 
-        Page<QuestionResponseDTO> questions = questionService.getList(page, rowPerPage, orderBy, categoryFilter);
+        Page<QuestionResponseDTO> questions = questionService.getList(memberDetails.getMember(), page, rowPerPage, orderBy, categoryFilter);
 
         return DataResponseDTO.builder()
                 .status(HttpStatus.OK.value())
@@ -58,12 +61,14 @@ public class QuestionController {
     }
 
     @GetMapping("/{id}")
-    @Operation(description = "질문 조회")
+    @Operation(summary = "질문 조회", description = "questionId에 해당하는 질문을 조회합니다")
     @Parameters({
         @Parameter(name = "id", description = "질문 ID")
     })
-    public DataResponseDTO<?> getDetail(@PathVariable(name = "id") int id) {
-        QuestionResponseDTO question = questionService.getDetail(id);
+    public DataResponseDTO<?> getDetail(
+            @AuthenticationPrincipal MemberDetails memberDetails
+            ,@PathVariable(name = "id") int id) {
+        QuestionResponseDTO question = questionService.getDetail(memberDetails.getMember(), id);
 
         return DataResponseDTO.builder()
                 .status(HttpStatus.OK.value())
@@ -74,9 +79,11 @@ public class QuestionController {
     }
 
     @PostMapping()
-    @Operation(description = "질문 등록")
-    public DataResponseDTO<?> insert(@RequestBody QuestionRequestDTO question) {
-        int id = questionService.insert(question);
+    @Operation(summary = "질문 등록", description = "신규 질문을 등록합니다")
+    public DataResponseDTO<?> insert(
+            @AuthenticationPrincipal MemberDetails memberDetails
+            ,@RequestBody QuestionRequestDTO question) {
+        int id = questionService.insert(memberDetails.getMember(), question);
 
         return DataResponseDTO.builder()
                 .status(HttpStatus.OK.value())
@@ -87,9 +94,11 @@ public class QuestionController {
     }
 
     @PatchMapping()
-    @Operation(description = "질문 수정")
-    public DataResponseDTO<?> update(@RequestBody QuestionRequestDTO question) {
-        int id = questionService.update(question);
+    @Operation(summary = "질문 수정", description = "questionId에 해당하는 질문을 수정합니다")
+    public DataResponseDTO<?> update(
+            @AuthenticationPrincipal MemberDetails memberDetails
+            ,@RequestBody QuestionRequestDTO question) {
+        int id = questionService.update(memberDetails.getMember(), question);
 
         return DataResponseDTO.builder()
                 .status(HttpStatus.OK.value())
@@ -100,12 +109,14 @@ public class QuestionController {
     }
 
     @DeleteMapping("/{id}")
-    @Operation(description = "질문 삭제")
+    @Operation(summary = "질문 삭제", description = "questionId에 해당하는 질문을 삭제합니다")
     @Parameters({
         @Parameter(name = "id", description = "질문 ID")
     })
-    public DataResponseDTO<?> delete(@PathVariable(name = "id") int id) {
-        questionService.delete(id);
+    public DataResponseDTO<?> delete(
+            @AuthenticationPrincipal MemberDetails memberDetails
+            ,@PathVariable(name = "id") int id) {
+        questionService.delete(memberDetails.getMember(), id);
 
         return DataResponseDTO.builder()
                 .status(HttpStatus.OK.value())
@@ -116,7 +127,7 @@ public class QuestionController {
     }
 
     @GetMapping("/best-question")
-    @Operation(description = "카테고리별 베스트 질문")
+    @Operation(summary = "카테고리별 베스트 질문", description = "각 카테고리별 베스트 질문을 조회합니다")
     public DataResponseDTO<?> bestQuestionByCategory() {
         List<BestQuestionResponseDTO> bestQuestions = questionService.bestQuestionByCategory();
 
@@ -129,12 +140,14 @@ public class QuestionController {
     }
 
     @GetMapping("/like/{id}")
-    @Operation(description = "질문 좋아요 (단, 좋아요가 되어있는 상태에서 요청하면 좋아요 취소)")
+    @Operation(summary = "질문 좋아요", description = "질문 좋아요 (단, 좋아요가 되어있는 상태에서 요청하면 좋아요 취소)")
     @Parameters({
         @Parameter(name = "id", description = "질문 ID")
     })
-    public DataResponseDTO<?> questionLike(@PathVariable(name = "id") int id) {
-        boolean result = questionService.questionLike(id);
+    public DataResponseDTO<?> questionLike(
+            @AuthenticationPrincipal MemberDetails memberDetails
+            ,@PathVariable(name = "id") int id) {
+        boolean result = questionService.questionLike(memberDetails.getMember(), id);
         String message = result ? "질문 좋아요 등록" : "질문 좋아요 취소";
 
         return DataResponseDTO.builder()
@@ -146,12 +159,14 @@ public class QuestionController {
     }
 
     @GetMapping("/bookmark/{id}")
-    @Operation(description = "질문 북마크 (단, 북마크가 되어있는 상태에서 요청하면 북마크 취소)")
+    @Operation(summary = "질문 북마크", description = "질문 북마크 (단, 북마크가 되어있는 상태에서 요청하면 북마크 취소)")
     @Parameters({
         @Parameter(name = "id", description = "질문 ID")
     })
-    public DataResponseDTO<?> questionBookmark(@PathVariable(name = "id") int id) {
-        boolean result = questionService.questionBookmark(id);
+    public DataResponseDTO<?> questionBookmark(
+            @AuthenticationPrincipal MemberDetails memberDetails
+            ,@PathVariable(name = "id") int id) {
+        boolean result = questionService.questionBookmark(memberDetails.getMember(), id);
         String message = result ? "질문 북마크 등록" : "질문 북마크 취소";
 
         return DataResponseDTO.builder()

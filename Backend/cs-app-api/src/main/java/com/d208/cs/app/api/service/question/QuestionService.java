@@ -39,7 +39,7 @@ public class QuestionService implements BoardServiceWithFilter {
     private final CategoryRepository categoryRepository;
 
     @Override
-    public Page<QuestionResponseDTO> getList(int page, int rowPerPage, int orderBy, String categoryFilter) {
+    public Page<QuestionResponseDTO> getList(Member member, int page, int rowPerPage, int orderBy, String categoryFilter) {
         try {
             Page<Question> questions;
             if (StringUtils.isNullOrEmpty(categoryFilter) == true) {
@@ -72,22 +72,33 @@ public class QuestionService implements BoardServiceWithFilter {
                 );
             }
 
-            return questions.map(question ->
-                    QuestionResponseDTO.builder()
-                            .id(question.getId())
-                            .memberId(question.getMember().getId())
-                            .memberNickname((question.getMember().getNickname()))
-                            .categoryId(question.getCategory().getId())
-                            .title(question.getTitle())
-                            .isDeleted(question.isDeleted())
-                            .build());
+            return questions.map(question -> {
+                int likeCnt = Long.valueOf(questionLikeRepository.countByQuestion(question)).intValue();
+                Optional<QuestionLike> questionLike = questionLikeRepository.findByQuestionAndMember(question, member);
+
+                int bookmarkCnt = Long.valueOf(questionBookmarkRepository.countByQuestion(question)).intValue();
+                Optional<QuestionBookmark> questionBookmark = questionBookmarkRepository.findByQuestionAndMember(question, member);
+
+                return QuestionResponseDTO.builder()
+                        .id(question.getId())
+                        .memberId(question.getMember().getId())
+                        .memberNickname((question.getMember().getNickname()))
+                        .categoryId(question.getCategory().getId())
+                        .title(question.getTitle())
+                        .isDeleted(question.isDeleted())
+                        .likeCnt(likeCnt)
+                        .isLike(questionLike.isPresent())
+                        .bookmarkCnt(bookmarkCnt)
+                        .isBookmark(questionBookmark.isPresent())
+                        .build();
+            });
         } catch (RuntimeException e) {
             throw new RuntimeException("글 목록 조회이(가) 실패했습니다");
         }
     }
 
     @Override
-    public QuestionResponseDTO getDetail(int id) {
+    public QuestionResponseDTO getDetail(Member member, int id) {
         Question question = questionRepository.findById(id).orElseThrow(() -> {
             throw new NullPointerException("존재하지 않는 게시물입니다");
         });
@@ -96,6 +107,9 @@ public class QuestionService implements BoardServiceWithFilter {
             throw new RuntimeException("삭제된 게시물입니다");
         }
 
+        int likeCnt = Long.valueOf(questionLikeRepository.countByQuestion(question)).intValue();
+        Optional<QuestionBookmark> questionBookmark = questionBookmarkRepository.findByQuestionAndMember(question, member);
+
         return QuestionResponseDTO.builder()
                 .id(question.getId())
                 .memberId(question.getMember().getId())
@@ -103,11 +117,13 @@ public class QuestionService implements BoardServiceWithFilter {
                 .categoryId(question.getCategory().getId())
                 .title(question.getTitle())
                 .isDeleted(question.isDeleted())
+                .likeCnt(likeCnt)
+                .isLike(questionBookmark.isPresent())
                 .build();
     }
 
     @Override
-    public <T> int insert(T board) {
+    public <T> int insert(Member member, T board) {
         if (board instanceof QuestionRequestDTO == false) {
             throw new TypeMismatchException("올바른 타입이(가) 아닙니다", QuestionRequestDTO.class);
         }
@@ -121,7 +137,7 @@ public class QuestionService implements BoardServiceWithFilter {
             Question question = new Question();
             question.setCategory(category);
             question.setTitle(data.getTitle());
-            question.setMember(null);
+            question.setMember(member);
 
             question = questionRepository.save(question);
 
@@ -132,7 +148,7 @@ public class QuestionService implements BoardServiceWithFilter {
     }
 
     @Override
-    public <T> int update(T board) {
+    public <T> int update(Member member, T board) {
         if (board instanceof QuestionRequestDTO == false) {
             throw new TypeMismatchException("올바른 타입이(가) 아닙니다", QuestionRequestDTO.class);
         }
@@ -144,6 +160,9 @@ public class QuestionService implements BoardServiceWithFilter {
         Question question = questionRepository.findById(data.getQuestionId()).orElseThrow(() -> {
             throw new NullPointerException("존재하지 않는 게시물입니다");
         });
+        if (member.getId() != question.getMember().getId()) {
+            throw new RuntimeException("작성자가 아닙니다");
+        }
 
         try {
             question.setCategory(category);
@@ -158,10 +177,13 @@ public class QuestionService implements BoardServiceWithFilter {
     }
 
     @Override
-    public void delete(int id) {
+    public void delete(Member member, int id) {
         Question question = questionRepository.findById(id).orElseThrow(() -> {
             throw new NullPointerException("존재하지 않는 게시물입니다");
         });
+        if (member.getId() != question.getMember().getId()) {
+            throw new RuntimeException("작성자가 아닙니다");
+        }
 
         try {
             questionRepository.delete(question);
@@ -193,7 +215,7 @@ public class QuestionService implements BoardServiceWithFilter {
                 .collect(Collectors.toList());
     }
 
-    public boolean questionLike(int id) {
+    public boolean questionLike(Member member, int id) {
         Question question = questionRepository.findById(id).orElseThrow(() -> {
             throw new NullPointerException("존재하지 않는 게시물입니다");
         });
@@ -205,8 +227,8 @@ public class QuestionService implements BoardServiceWithFilter {
         Optional<QuestionLike> like = questionLikeRepository.findByQuestionAndMember(question, new Member());
         if (like.isPresent()) {
             QuestionLike questionLike = new QuestionLike();
-//        questionLike.setMember();
-//        questionLike.setQuestion();
+            questionLike.setMember(member);
+            questionLike.setQuestion(question);
             questionLikeRepository.save(questionLike);
 
             return true;
@@ -217,7 +239,7 @@ public class QuestionService implements BoardServiceWithFilter {
         }
     }
 
-    public boolean questionBookmark(int id) {
+    public boolean questionBookmark(Member member, int id) {
         Question question = questionRepository.findById(id).orElseThrow(() -> {
             throw new NullPointerException("존재하지 않는 게시물입니다");
         });
@@ -229,8 +251,8 @@ public class QuestionService implements BoardServiceWithFilter {
         Optional<QuestionBookmark> bookmark = questionBookmarkRepository.findByQuestionAndMember(question, new Member());
         if (bookmark.isPresent()) {
             QuestionBookmark questionBookmark = new QuestionBookmark();
-//        questionBookmark.setMember();
-//        questionBookmark.setQuestion();
+            questionBookmark.setMember(member);
+            questionBookmark.setQuestion(question);
             questionBookmarkRepository.save(questionBookmark);
 
             return true;

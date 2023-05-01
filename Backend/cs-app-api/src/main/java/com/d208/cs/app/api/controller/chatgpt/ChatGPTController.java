@@ -28,7 +28,7 @@ public class ChatGPTController {
     private final ChatGPTService chatGPTService;
 
     @GetMapping("/{content}")
-    @Operation(description = "ChatGPT 질의")
+    @Operation(summary = "ChatGPT 질문", description = "ChatGPT에게 질문하면 답변합니다")
     @Parameters({
         @Parameter(name = "content", description = "질의문")
     })
