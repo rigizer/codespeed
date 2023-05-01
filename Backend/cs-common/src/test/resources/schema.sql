@@ -85,7 +85,7 @@ CREATE TABLE IF NOT EXISTS "interview_solve_history"
 CREATE TABLE IF NOT EXISTS "member"
 (
     "id"         INTEGER      NOT NULL AUTO_INCREMENT,
-    "profile_img" varchar(200) NOT NULL,
+    "profile_img" varchar(200),
     "created_at" BIGINT DEFAULT NULL,
     "updated_at" BIGINT DEFAULT NULL,
     "email"      varchar(50)  NOT NULL,

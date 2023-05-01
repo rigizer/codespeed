@@ -8,6 +8,7 @@ import com.d208.cs.common.entity.member.Member;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.web.multipart.MultipartFile;
 
 public interface MemberService {
 
@@ -17,6 +18,6 @@ public interface MemberService {
     UserDetails loadUserByUsername(String email) throws UsernameNotFoundException;
     DataResponseDTO<?> signup(ProfileRequestDTO profileReqDto, Member member) throws Exception;
     DataResponseDTO<?> checkNicknameDuplicate(String nickname);
-    DataResponseDTO<?> changeProfile(Member member, ProfileRequestDTO profileRequestDTO);
+    DataResponseDTO<?> changeProfile(Member member, MultipartFile profileImg, ProfileRequestDTO profileRequestDTO);
     DataResponseDTO<?> getMemberInfo(Member member);
 }
