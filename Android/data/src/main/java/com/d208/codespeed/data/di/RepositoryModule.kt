@@ -5,6 +5,7 @@ import com.d208.codespeed.data.repository.ArchiveRepositoryImpl
 import com.d208.codespeed.data.repository.AuthRepositoryImpl
 import com.d208.codespeed.data.repository.InterViewRepositoryImpl
 import com.d208.codespeed.data.repository.QuestionRepositoryImpl
+import com.d208.codespeed.data.repository.TokenRepositoryImpl
 import com.d208.codespeed.domain.repository.*
 import dagger.Binds
 import dagger.Module
@@ -23,6 +24,12 @@ internal abstract class RepositoryModule {
 
     @Binds
     @Singleton
+    abstract fun bindsTokenRepository(
+        tokenRepository: TokenRepositoryImpl
+    ): TokenRepository
+
+    @Binds
+    @Singleton
     abstract fun bindsQuestionRepository(
         questionRepository: QuestionRepositoryImpl
     ): QuestionRepository
@@ -38,6 +45,12 @@ internal abstract class RepositoryModule {
     abstract fun bindsArchiveRepository(
         archiveRepository: ArchiveRepositoryImpl
     ): ArchiveRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindUserRepository(
+        userRepository: UserRepositoryImpl
+    ): UserRepository
 
     @Binds
     @Singleton

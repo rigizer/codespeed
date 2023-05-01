@@ -11,12 +11,30 @@
         android:label="SplashFragment"
         tools:layout="@layout/fragment_splash">
 
-        <!-- 애니메이션 적용 -->
+        <action
+            android:id="@+id/action_splashFragment_to_loginFragment"
+            app:destination="@+id/loginFragment"/>
+
         <action
             android:id="@+id/action_splashFragment_to_homeFragment"
+            app:destination="@id/homeFragment"/>
+
+    </fragment>
+
+    <fragment
+        android:id="@+id/loginFragment"
+        android:name="com.d208.codespeed.ui.login.LoginFragment"
+        android:label="LoginFragment"
+        tools:layout="@layout/fragment_login">
+
+        <action
+            android:id="@+id/action_loginFragment_to_homeFragment"
             app:destination="@id/homeFragment"
-            app:enterAnim="@animator/animator_enter_from_right"
-            app:popExitAnim="@animator/animator_exit_to_right"/>
+            app:enterAnim="@animator/slide_right_enter"
+            app:exitAnim="@animator/slide_right_exit"
+            app:popEnterAnim="@animator/slide_left_enter"
+            app:popExitAnim="@animator/slide_left_exit" />
+
     </fragment>
 
     <fragment
@@ -26,16 +44,28 @@
         tools:layout="@layout/fragment_home">
         <action
             android:id="@+id/action_homeFragment_to_interviewGraph"
-            app:destination="@id/interviewGraph" />
+            app:destination="@id/interviewGraph"
+            app:enterAnim="@animator/slide_right_enter"
+            app:exitAnim="@animator/slide_right_exit"
+            app:popEnterAnim="@animator/slide_left_enter"
+            app:popExitAnim="@animator/slide_left_exit"/>
         <action
             android:id="@+id/action_homeFragment_to_myPageFragment"
-            app:destination="@id/myPageFragment" />
+            app:destination="@id/myPageFragment"
+            app:enterAnim="@animator/slide_right_enter"
+            app:exitAnim="@animator/slide_right_exit"
+            app:popEnterAnim="@animator/slide_left_enter"
+            app:popExitAnim="@animator/slide_left_exit"/>
         <action
             android:id="@+id/action_homeFragment_to_quizGraph"
             app:destination="@id/quizGraph" />
         <action
             android:id="@+id/action_homeFragment_to_csArchiveGraph"
-            app:destination="@id/csArchiveGraph" />
+            app:destination="@id/csArchiveGraph"
+            app:enterAnim="@animator/slide_right_enter"
+            app:exitAnim="@animator/slide_right_exit"
+            app:popEnterAnim="@animator/slide_left_enter"
+            app:popExitAnim="@animator/slide_left_exit"/>
     </fragment>
     <navigation
         android:id="@+id/interviewGraph"
@@ -46,7 +76,11 @@
             android:label="InterviewStartFragment">
             <action
                 android:id="@+id/action_interviewStartFragment_to_interviewFragment"
-                app:destination="@id/interviewFragment" />
+                app:destination="@id/interviewFragment"
+                app:enterAnim="@animator/slide_right_enter"
+                app:exitAnim="@animator/slide_right_exit"
+                app:popEnterAnim="@animator/slide_left_enter"
+                app:popExitAnim="@animator/slide_left_exit"/>
         </fragment>
         <fragment
             android:id="@+id/interviewFragment"
@@ -56,7 +90,11 @@
                 android:id="@+id/action_interviewFragment_to_interviewFinishFragment"
                 app:destination="@id/interviewFinishFragment"
                 app:popUpTo="@id/interviewFragment"
-                app:popUpToInclusive="true">
+                app:popUpToInclusive="true"
+                app:enterAnim="@animator/slide_right_enter"
+                app:exitAnim="@animator/slide_right_exit"
+                app:popEnterAnim="@animator/slide_left_enter"
+                app:popExitAnim="@animator/slide_left_exit">
                 <argument
                     android:name="attitudeResultList"
                     app:argType="integer[]" />
@@ -77,7 +115,11 @@
         android:label="MyPageFragment">
         <action
             android:id="@+id/action_myPageFragment_to_appInfoGraph"
-            app:destination="@id/appInfoGraph" />
+            app:destination="@id/appInfoGraph"
+            app:enterAnim="@animator/slide_right_enter"
+            app:exitAnim="@animator/slide_right_exit"
+            app:popEnterAnim="@animator/slide_left_enter"
+            app:popExitAnim="@animator/slide_left_exit"/>
     </fragment>
     <navigation
         android:id="@+id/appInfoGraph"
@@ -88,16 +130,32 @@
             android:label="AppInfoMainFragment">
             <action
                 android:id="@+id/action_appInfoMainFragment_to_useTermFragment"
-                app:destination="@id/useTermFragment" />
+                app:destination="@id/useTermFragment"
+                app:enterAnim="@animator/slide_right_enter"
+                app:exitAnim="@animator/slide_right_exit"
+                app:popEnterAnim="@animator/slide_left_enter"
+                app:popExitAnim="@animator/slide_left_exit"/>
             <action
                 android:id="@+id/action_appInfoMainFragment_to_privacyTermFragment"
-                app:destination="@id/privacyTermFragment" />
+                app:destination="@id/privacyTermFragment"
+                app:enterAnim="@animator/slide_right_enter"
+                app:exitAnim="@animator/slide_right_exit"
+                app:popEnterAnim="@animator/slide_left_enter"
+                app:popExitAnim="@animator/slide_left_exit"/>
             <action
                 android:id="@+id/action_appInfoMainFragment_to_openSourceFragment"
-                app:destination="@id/openSourceFragment" />
+                app:destination="@id/openSourceFragment"
+                app:enterAnim="@animator/slide_right_enter"
+                app:exitAnim="@animator/slide_right_exit"
+                app:popEnterAnim="@animator/slide_left_enter"
+                app:popExitAnim="@animator/slide_left_exit"/>
             <action
                 android:id="@+id/action_appInfoMainFragment_to_developerFragment"
-                app:destination="@id/developerFragment" />
+                app:destination="@id/developerFragment"
+                app:enterAnim="@animator/slide_right_enter"
+                app:exitAnim="@animator/slide_right_exit"
+                app:popEnterAnim="@animator/slide_left_enter"
+                app:popExitAnim="@animator/slide_left_exit"/>
         </fragment>
         <fragment
             android:id="@+id/useTermFragment"
@@ -125,7 +183,11 @@
             android:label="CsArchiveStartFragment" >
             <action
                 android:id="@+id/action_csArchiveStartFragment_to_csArchiveFragment"
-                app:destination="@id/csArchiveFragment">
+                app:destination="@id/csArchiveFragment"
+                app:enterAnim="@animator/slide_right_enter"
+                app:exitAnim="@animator/slide_right_exit"
+                app:popEnterAnim="@animator/slide_left_enter"
+                app:popExitAnim="@animator/slide_left_exit">
                 <argument
                     android:name="category"
                     app:argType="string" />
@@ -142,7 +204,11 @@
                 android:id="@+id/action_csArchiveFragment_to_csArchiveFinishFragment"
                 app:destination="@id/csArchiveFinishFragment"
                 app:popUpTo="@id/csArchiveFragment"
-                app:popUpToInclusive="true"/>
+                app:popUpToInclusive="true"
+                app:enterAnim="@animator/slide_right_enter"
+                app:exitAnim="@animator/slide_right_exit"
+                app:popEnterAnim="@animator/slide_left_enter"
+                app:popExitAnim="@animator/slide_left_exit"/>
             <argument
                 android:name="category"
                 app:argType="string" />
@@ -158,12 +224,20 @@
                 android:id="@+id/action_csArchiveFinishFragment_to_csArchiveStartFragment"
                 app:destination="@id/csArchiveStartFragment"
                 app:popUpTo="@id/csArchiveFragment"
-                app:popUpToInclusive="true"/>
+                app:popUpToInclusive="true"
+                app:enterAnim="@animator/slide_right_enter"
+                app:exitAnim="@animator/slide_right_exit"
+                app:popEnterAnim="@animator/slide_left_enter"
+                app:popExitAnim="@animator/slide_left_exit"/>
             <action
                 android:id="@+id/action_csArchiveFinishFragment_to_homeFragment"
                 app:destination="@id/homeFragment"
                 app:popUpTo="@id/csArchiveStartFragment"
-                app:popUpToInclusive="true"/>
+                app:popUpToInclusive="true"
+                app:enterAnim="@animator/slide_right_enter"
+                app:exitAnim="@animator/slide_right_exit"
+                app:popEnterAnim="@animator/slide_left_enter"
+                app:popExitAnim="@animator/slide_left_exit"/>
         </fragment>
     </navigation>
 

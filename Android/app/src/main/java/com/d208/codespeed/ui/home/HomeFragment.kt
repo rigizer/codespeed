@@ -1,14 +1,13 @@
 package com.d208.codespeed.ui.home
 
 import android.content.Context
-import android.util.Log
 import androidx.activity.OnBackPressedCallback
 import androidx.fragment.app.viewModels
 import com.d208.codespeed.R
-import com.d208.codespeed.data.remote.ServerNotFoundException
 import com.d208.codespeed.databinding.FragmentHomeBinding
 import com.d208.codespeed.ui.activities.MainActivity
 import com.d208.codespeed.ui.base.BaseFragment
+import com.d208.codespeed.ui.base.ErrorDialog
 import dagger.hilt.android.AndroidEntryPoint
 
 private const val TAG = "HomeFragment_코드스피드"
@@ -71,10 +70,18 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
                 }
             }
         }
+
+        viewModel.errorFunction.observe(viewLifecycleOwner) {
+            when (it) {
+               1 -> showErrorDialog(dialog = ErrorDialog(mainActivity) { viewModel.getUserInfoData()}, viewLifecycleOwner)
+               2 -> showErrorDialog(dialog = ErrorDialog(mainActivity) { viewModel.getList()}, viewLifecycleOwner)
+            }
+        }
     }
 
     override fun initAfterBinding() {
         binding.rvHome.itemAnimator = null
         binding.rvHome.adapter = homeAdapter
+        viewModel.getUserInfoData()
     }
 }

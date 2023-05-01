@@ -7,6 +7,6 @@ package com.d208.codespeed.ui.splash
  * 어떤 이벤트가 일어날지에 대해 적으면 됨(어디로 navigate된다, activity가 실행된다)
  * */
 sealed class SplashSideEffects {
-    object StartLoginActivity : SplashSideEffects()
+    object StartLoginFragment : SplashSideEffects()
     object NavigateHomeFragment : SplashSideEffects()
 }
