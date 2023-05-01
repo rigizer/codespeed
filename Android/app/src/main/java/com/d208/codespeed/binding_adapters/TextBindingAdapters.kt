@@ -30,9 +30,10 @@ object TextBindingAdapters{
                     result.data.nickname,
                     "${result.data.grade}  ${result.data.nickname}${resources.getString(R.string.content_sir)}",
                     Color.parseColor("#FFFFFF"))
-            else -> {
+            is UiState.Error -> {
                 resources.getString(R.string.content_welcome_user_info)
             }
+            is UiState.Loading -> {""}
         }
     }
 

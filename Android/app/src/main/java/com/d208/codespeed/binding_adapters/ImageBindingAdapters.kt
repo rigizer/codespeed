@@ -46,6 +46,7 @@ object ImageBindingAdapters {
                     4 ->  Glide.with(this.context).load(R.drawable.ic_bbiyak_level_4).into(this)
                     5 ->  Glide.with(this.context).load(R.drawable.ic_bbiyak_level_5).into(this)
                 }
+            is UiState.Loading -> {}
             else -> Glide.with(this.context).load(R.drawable.ic_bbiyak_level_1).into(this)
         }
     }

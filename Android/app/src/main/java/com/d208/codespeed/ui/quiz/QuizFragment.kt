@@ -9,12 +9,14 @@ import com.d208.codespeed.R
 import com.d208.codespeed.databinding.FragmentQuizBinding
 import com.d208.codespeed.ui.activities.MainActivity
 import com.d208.codespeed.ui.base.BaseFragment
+import com.d208.codespeed.ui.base.ErrorDialog
 import com.d208.codespeed.ui.quiz.sideeffects.QuizSideEffects
 import com.forms.sti.progresslitieigb.ProgressLoadingIGB
+import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.*
 
 private const val TAG = "QuizFragment_코드스피드"
-
+@AndroidEntryPoint
 class QuizFragment : BaseFragment<FragmentQuizBinding, QuizViewModel>() {
     override val layoutResourceId: Int = R.layout.fragment_quiz
     override val viewModel: QuizViewModel by navGraphViewModels(R.id.quizGraph) {
@@ -58,6 +60,12 @@ class QuizFragment : BaseFragment<FragmentQuizBinding, QuizViewModel>() {
                     viewModel.nextQuiz()
                     initTimer()
                 }
+            }
+        }
+
+        viewModel.errorFunction.observe(viewLifecycleOwner){
+            when(it){
+                1 -> showErrorDialog(dialog = ErrorDialog(mainActivity) { viewModel.getQuizListData()}, viewLifecycleOwner)
             }
         }
     }
