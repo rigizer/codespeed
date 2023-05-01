@@ -1,10 +1,30 @@
 package com.d208.codespeed.ui.home
 
 import com.d208.codespeed.domain.model.question.BestQuestionModel
+import com.d208.codespeed.domain.model.user.UserModel
 
 data class HomeUiModel(
     val title : String,
     val content : String
+)
+
+data class HomeUserInfoUiModel(
+    val nickname: String,
+    val profileImage: String?,
+    val level: Int,
+    val grade: String,
+)
+
+internal fun UserModel.toUi() = HomeUserInfoUiModel(
+    nickname = this.nickname,
+    profileImage = this.profileImage,
+    level = this.level,
+    grade =  when(this.level){
+        1 -> "코린이 삐약이"
+        2 -> "똘똘이 삐약이"
+        3 -> "학사모 삐약이"
+        else -> "개발자 삐약이"
+    },
 )
 
 data class BestQuestionUiModel(

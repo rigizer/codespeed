@@ -25,6 +25,13 @@
     <string name="title_simulated_interview">모의 면접</string>
     <string name="title_ox_quiz">OX 퀴즈</string>
     <string name="title_best_question">Best 질문</string>
+    <string name="content_sir">님</string>
+    <string name="content_welcome_user_info">환영합니다 회원님!</string>
+    <!-- Level -->
+    <string name="title_level_1">코린이 삐약이</string>
+    <string name="title_level_2">똘똘이 삐약이</string>
+    <string name="title_level_3">학사모 삐약이</string>
+    <string name="title_level_4">개발자 삐약이</string>
 
 
     <string name="action_settings">Settings</string>

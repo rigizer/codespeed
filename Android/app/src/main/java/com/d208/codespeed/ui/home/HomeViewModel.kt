@@ -1,18 +1,15 @@
 package com.d208.codespeed.ui.home
 
-import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.d208.codespeed.common.SingleLiveEvent
-import com.d208.codespeed.data.remote.InternalServerErrorException
-import com.d208.codespeed.data.remote.ServerNotFoundException
 import com.d208.codespeed.domain.onError
 import com.d208.codespeed.domain.onSuccess
 import com.d208.codespeed.domain.usecase.question.GetBestQuestionListUseCase
+import com.d208.codespeed.domain.usecase.user.GetUserInfoUseCase
 import com.d208.codespeed.ui.base.BaseViewModel
 import com.d208.codespeed.ui.base.UiState
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -25,19 +22,38 @@ private const val TAG = "HomeViewModel_코드스피드"
 
 @HiltViewModel
 class HomeViewModel @Inject constructor(
+    private val getUserInfoUseCase: GetUserInfoUseCase,
     private val getBestQuestionListUseCase: GetBestQuestionListUseCase
 ) : BaseViewModel(), HomeEventHandler {
-    // 초기값은 UiState.Loading
 
+    // 초기값은 UiState.Loading
     private val _homeSideEffect = SingleLiveEvent<HomeSideEffects>()
     val homeSideEffects: LiveData<HomeSideEffects> get() = _homeSideEffect
+
+    private val _userInfo = MutableLiveData<UiState<HomeUserInfoUiModel>>(UiState.Loading)
+    val userInfo: LiveData<UiState<HomeUserInfoUiModel>> get() = _userInfo
 
     private val _bestList = MutableLiveData<UiState<List<BestQuestionUiModel>>>(UiState.Loading)
     val bestList: LiveData<UiState<List<BestQuestionUiModel>>> get() = _bestList
 
     // 에러가 발생하였을 때 재요청 하는 함수 LiveData
-    private val _errorFunction = MutableLiveData<Int>(-1)
+    private val _errorFunction = MutableLiveData(-1)
     val errorFunction: LiveData<Int> get() = _errorFunction
+
+    // 유저 정보 조회
+    fun getUserInfoData() = baseViewModelScope.launch {
+        _userInfo.postValue(UiState.Loading)
+        getUserInfoUseCase()
+            .onSuccess {
+                _userInfo.postValue(UiState.Success(it.toUi()))
+                _errorFunction.postValue(-1)
+                getList()
+            }
+            .onError { e ->
+                _errorFunction.postValue(1)
+            }
+    }
+
 
     fun getList() {
         // 예시 코드, 해당 블럭에서 서버 통신 진행
@@ -45,19 +61,15 @@ class HomeViewModel @Inject constructor(
             // 나중에 서버에서 받은 데이터를 postValue 하면된다.
             // 해당 데이터는 데이터바인딩으로 통해 자동으로 갱신된다.
             _bestList.postValue(UiState.Loading)
-            delay(1000)
             getBestQuestionListUseCase()
                 .onSuccess {
                     // 데이터 통신 성공, 데이터바인딩을 하거나 이벤트(화면전환, 다이얼로그 표시 등)을 표시
                     _bestList.postValue(UiState.Success(it.map { data -> data.toUi() }))
+                    _errorFunction.postValue(-1)
                 }
                 .onError { e ->
                     // 해당 오류가 어떤 오류인지 분류 -> 커스텀 예외에 걸린다면 해당 로직에 맞게 처리 가능
-                    when (e) {
-                        is ServerNotFoundException -> Log.e(TAG, "checkAppState: 서버 찾지 못함")
-                        is InternalServerErrorException -> Log.e(TAG, "checkAppState: 서버 내부 오류")
-                        else -> catchError(e)
-                    }
+                    _errorFunction.postValue(2)
                 }
         }
     }
@@ -69,11 +81,14 @@ class HomeViewModel @Inject constructor(
     }
 
     // AI 면접 화면으로 이동
-    override fun navigateInterviewFragment() = _homeSideEffect.postValue(HomeSideEffects.NavigateInterViewFragment)
+    override fun navigateInterviewFragment() =
+        _homeSideEffect.postValue(HomeSideEffects.NavigateInterViewFragment)
 
     // 마이페이지 화면으로 이동
-    override fun navigateMyPageMainFragment() = _homeSideEffect.postValue(HomeSideEffects.NavigateMyPageMainFragment)
+    override fun navigateMyPageMainFragment() =
+        _homeSideEffect.postValue(HomeSideEffects.NavigateMyPageMainFragment)
 
     // 기술면접 모아보기 화면으로 이동
-    override fun navigateCsArchiveStartFragment() = _homeSideEffect.postValue(HomeSideEffects.NavigateCsArchiveStartFragment)
+    override fun navigateCsArchiveStartFragment() =
+        _homeSideEffect.postValue(HomeSideEffects.NavigateCsArchiveStartFragment)
 }
