@@ -29,6 +29,7 @@ android {
         resValue "string", "KAKAO_MANIFEST_KEY", properties['kakao.manifest.key']
         resValue "string", "NAVER_CLIENT_ID", properties['naver.client.id']
         resValue "string", "NAVER_CLIENT_SECRET", properties['naver.client.secret']
+        resValue "string", "GOOGLE_CLIENT_ID" , properties['google.client.id']
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
         ndk {
@@ -71,6 +72,9 @@ dependencies {
 
     // kakao
     implementation libs.kakao.sdk
+
+    // google OAuth
+    implementation libs.google.auth
 
     // firebase
     implementation platform(libs.firebase.bom)

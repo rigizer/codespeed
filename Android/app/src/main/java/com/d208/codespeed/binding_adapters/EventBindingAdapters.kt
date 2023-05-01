@@ -14,4 +14,16 @@ object EventBindingAdapters {
             setOnClickListener(OnSingleClickListener(it))
         } ?: setOnClickListener(null)
     }
+
+    @JvmStatic
+    @BindingAdapter("onSingleClickDisable")
+    fun View.bindOnSingleClickListenerDisable(clickListener: View.OnClickListener?) {
+        // Clickable의 상태 변경 시 사용
+        if (this.isClickable){
+            clickListener?.also {
+                // 클릭 중복을 막기위함, 정해진 interval마다 클릭
+                setOnClickListener(OnSingleClickListener(it))
+            } ?: setOnClickListener(null)
+        }
+    }
 }
