@@ -1,6 +1,4 @@
-package com.d208.codespeed.data.remote.dto.auth
-
-import okhttp3.MultipartBody
+package com.d208.codespeed.data.remote.dto.user
 
 data class UserInfoRequestDto (
     val nickname: String?,

@@ -22,26 +22,25 @@ object ImageBindingAdapters {
     }
 
     @JvmStatic
-    @BindingAdapter("profileImgByFile")
-    fun ImageView.bindProfileImageViewByFile(state: UiState<File?>) {
-        // Glide를 통한 이미지 적용
-        when(state){
-            is UiState.Success -> {
-                val file = state.successOrNull()
-                Glide.with(context)
-                    .load(file)
-                    .placeholder(R.drawable.ic_profile_default)
-                    .circleCrop()
-                    .into(this)
-            }
-            else -> {
-                Glide.with(context)
-                    .load(R.drawable.ic_profile_default)
-                    .circleCrop()
-                    .into(this)
-            }
+    @BindingAdapter("profileImgByUrl", "profileImgByFile")
+    fun ImageView.bindProfileImageViewByUrlOrFile(
+        url: String?,
+        file: File?
+    ) {
+        // 회원 정보 수정의 프로필 이미지 변경
+        if (url != null){
+            Glide.with(context)
+                .load(url)
+                .placeholder(R.drawable.ic_profile_default)
+                .circleCrop()
+                .into(this)
+        } else{
+            Glide.with(context)
+                .load(file)
+                .placeholder(R.drawable.ic_profile_default)
+                .circleCrop()
+                .into(this)
         }
-
     }
 
     @JvmStatic

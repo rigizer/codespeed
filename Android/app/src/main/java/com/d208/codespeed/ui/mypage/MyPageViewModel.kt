@@ -11,4 +11,5 @@ class MyPageViewModel: BaseViewModel(), MyPageEventHandler {
 
     override fun navigateAppInfoMainFragment() = _myPageSideEffects.postValue(MyPageSideEffects.NavigateAppInfoMainFragment)
     override fun navigateInterviewHistoryFragment() = _myPageSideEffects.postValue(MyPageSideEffects.NavigateInterviewHistoryFragment)
+    override fun navigateUpdateUserFragment() =  _myPageSideEffects.postValue(MyPageSideEffects.NavigateUpdateUserFragment)
 }

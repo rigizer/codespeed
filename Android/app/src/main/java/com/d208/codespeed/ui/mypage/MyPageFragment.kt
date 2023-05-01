@@ -27,6 +27,12 @@ class MyPageFragment : BaseFragment<FragmentMyPageBinding, MyPageViewModel>() {
                 is MyPageSideEffects.NavigateInterviewHistoryFragment -> {
                     navigate(MyPageFragmentDirections.actionMyPageFragmentToInterviewHistoryFragment())
                 }
+                is MyPageSideEffects.NavigateUpdateUserFragment -> {
+                    navigate(MyPageFragmentDirections.actionMyPageFragmentToUpdateUserFragment(
+                        userProfileImg = null,
+                        userNickname = "NAME"
+                    ))
+                }
             }
         }
     }

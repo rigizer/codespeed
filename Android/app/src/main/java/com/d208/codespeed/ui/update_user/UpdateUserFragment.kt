@@ -15,17 +15,15 @@ import androidx.appcompat.widget.Toolbar
 import androidx.core.content.ContextCompat
 import androidx.core.widget.addTextChangedListener
 import androidx.fragment.app.viewModels
-import androidx.lifecycle.withCreated
 import androidx.loader.content.CursorLoader
+import androidx.navigation.fragment.navArgs
 import com.d208.codespeed.R
 import com.d208.codespeed.databinding.FragmentUpdateUserBinding
 import com.d208.codespeed.ui.base.BaseFragment
-import com.d208.codespeed.ui.base.successOrNull
 import com.d208.codespeed.util.gallery.FileSize
 import com.d208.codespeed.util.gallery.OpenSettingPermission
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.*
-import okhttp3.internal.wait
 import java.io.File
 
 private const val TAG = "코스_UpdateUserFragment"
@@ -37,6 +35,7 @@ class UpdateUserFragment: BaseFragment<FragmentUpdateUserBinding, UpdateUserView
 
     override val viewModel: UpdateUserViewModel by viewModels()
 
+    private val args: UpdateUserFragmentArgs by navArgs()
     private lateinit var openSettingPermission: OpenSettingPermission
     private lateinit var reqPermission: ActivityResultLauncher<String>
 
@@ -53,8 +52,13 @@ class UpdateUserFragment: BaseFragment<FragmentUpdateUserBinding, UpdateUserView
             vm = viewModel
             onClickListener = viewModel
         }
-        viewModel.setNicknameState(false)
-        viewModel.setBasicProfileState(false)
+        viewModel.apply {
+            setNickname(args.userNickname)
+            setOriginalProfileImg(args.userProfileImg)
+            setProfileImg(File(""))
+            setNicknameState(false)
+            setBasicProfileState(false)
+        }
     }
 
     override fun initDataBinding() {
@@ -64,30 +68,15 @@ class UpdateUserFragment: BaseFragment<FragmentUpdateUserBinding, UpdateUserView
                     makeDialog()
                 }
                 is UpdateUserSideEffects.ChkNickname -> {
-                    viewModel.setNickname(it.nickname)
-                    CoroutineScope(Dispatchers.Main).launch {
-                        withContext(Dispatchers.IO) {
-                            viewModel.chkExistNickname(it.nickname)
-                        }
-                        delay(100)
-                        binding.tvFragmentUpdateUserNicknameChk.visibility = View.VISIBLE
-                    }
+                    clickChkNickname(it.nickname)
                     hideKeyboard()
                 }
                 is UpdateUserSideEffects.UpdateAccount -> {
-                    viewModel.apply {
-                        changeUserInfo(
-                            nickname.value?.successOrNull(),
-                            profileImg.value?.successOrNull(),
-                            basicProfileState.value!!
-                        )
-                    }
+                    clickUpdateAccount()
                 }
                 is UpdateUserSideEffects.NavigateMypageFragment -> {
                     if (!it.result){
-                        toastMessage(
-                            resources.getString(R.string.title_again)
-                        )
+                        toastMessage(resources.getString(R.string.title_again))
                     } else{
                         navigate(
                             UpdateUserFragmentDirections.actionUpdateUserFragmentToMyPageFragment()
@@ -102,6 +91,33 @@ class UpdateUserFragment: BaseFragment<FragmentUpdateUserBinding, UpdateUserView
         initToolbar()
         editTextWatcher()
         completeBtnInactivation()
+    }
+
+    // 닉네임 중복체크 버튼 클릭 시
+    private fun clickChkNickname(nickname: String){
+        viewModel.setNickname(nickname)
+        CoroutineScope(Dispatchers.Main).launch {
+            withContext(Dispatchers.IO) {
+                viewModel.chkExistNickname(nickname)
+            }
+            delay(150)
+            binding.tvFragmentUpdateUserNicknameChk.visibility = View.VISIBLE
+        }
+    }
+
+    // 완료 버튼 클릭 시
+    private fun clickUpdateAccount(){
+        viewModel.apply {
+            var profile = profileImg.value
+            if (profile == File("")){
+                profile = null
+            }
+            changeUserInfo(
+                nickname.value,
+                profile,
+                basicProfileState.value!!
+            )
+        }
     }
 
     // 닉네임 edittext변경 시 state변경 -> 버튼 비활성화
@@ -144,8 +160,18 @@ class UpdateUserFragment: BaseFragment<FragmentUpdateUserBinding, UpdateUserView
 
     // 닉네임 상태 체크 후 버튼 활성화
     private fun chkNicknameStateAndChangeBtn(){
-        if (!viewModel.nicknameState.value!!){
-            completeBtnActive()
+        viewModel.apply {
+            if (!nicknameState.value!!){
+                completeBtnActive()
+            } else{
+                if (  // 기존 닉네임과 동일하지만 프로필 이미지만 변경되었을 경우
+                    binding.teFragmentUpdateUserNickname.text.toString() == nickname.value
+                ){
+                    binding.tvFragmentUpdateUserNicknameChk.visibility = View.VISIBLE
+                    setNicknameState(false)
+                    completeBtnActive()
+                }
+            }
         }
     }
 
@@ -203,9 +229,14 @@ class UpdateUserFragment: BaseFragment<FragmentUpdateUserBinding, UpdateUserView
 
                 } else {  // 기본으로 변경
                     viewModel.apply {
-                        if(profileImg.value?.successOrNull() != null){
+                        Log.d(TAG, "makeDialog: ${profileImg.value}")
+                        if(
+                            profileImg.value != null ||
+                            profileImg.value != File("")
+                        ){
                             setBasicProfileState(true)
                             setProfileImg(null)
+                            setOriginalProfileImg(null)
                             chkNicknameStateAndChangeBtn()
                         }
                     }
@@ -240,17 +271,19 @@ class UpdateUserFragment: BaseFragment<FragmentUpdateUserBinding, UpdateUserView
     private fun setImg(uri: Uri){
         val fileSize = FileSize(this)
         if (!fileSize.getFileSize(uri)){
+            viewModel.setProfileImg(null)
             toastMessage(
                 resources.getString(
-                    R.string.title_fail_upload_img
+                    R.string.title_big_img_size
                 )
             )
         } else{
-            viewModel.setProfileImg(
-                File(
-                    getPath(uri)
+            viewModel.apply {
+                setProfileImg(
+                    File(getPath(uri))
                 )
-            )
+                setOriginalProfileImg(null)
+            }
         }
     }
 

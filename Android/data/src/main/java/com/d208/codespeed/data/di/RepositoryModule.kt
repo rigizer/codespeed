@@ -2,7 +2,6 @@ package com.d208.codespeed.data.di
 
 import com.d208.codespeed.data.repository.*
 import com.d208.codespeed.data.repository.ArchiveRepositoryImpl
-import com.d208.codespeed.data.repository.AuthRepositoryImpl
 import com.d208.codespeed.data.repository.InterViewRepositoryImpl
 import com.d208.codespeed.data.repository.QuestionRepositoryImpl
 import com.d208.codespeed.data.repository.TokenRepositoryImpl
@@ -16,12 +15,6 @@ import javax.inject.Singleton
 @InstallIn(SingletonComponent::class)
 @Module
 internal abstract class RepositoryModule {
-    @Binds
-    @Singleton
-    abstract fun bindsAuthRepository(
-        authRepository: AuthRepositoryImpl
-    ): AuthRepository
-
     @Binds
     @Singleton
     abstract fun bindsTokenRepository(
