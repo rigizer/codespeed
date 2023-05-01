@@ -15,6 +15,8 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 import org.springframework.web.multipart.MultipartException;
 import org.springframework.web.servlet.NoHandlerFoundException;
 
+import java.util.NoSuchElementException;
+
 @Slf4j
 @RestControllerAdvice
 public class GlobalControllerExceptionHandler {
@@ -88,6 +90,14 @@ public class GlobalControllerExceptionHandler {
         e.printStackTrace();
         log.error(e.getMessage());
         return ErrorResponse.toResponseEntity(HttpStatus.BAD_REQUEST, e);
+    }
+
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    @ExceptionHandler(NoSuchElementException.class)
+    public ResponseEntity<ErrorResponse> noSuchElementException(NoSuchElementException e) {
+        e.printStackTrace();
+        log.error(e.getMessage());
+        return ErrorResponse.toResponseEntity(HttpStatus.NOT_FOUND, e);
     }
 
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
