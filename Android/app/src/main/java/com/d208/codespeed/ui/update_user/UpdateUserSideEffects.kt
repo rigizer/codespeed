@@ -2,7 +2,7 @@ package com.d208.codespeed.ui.update_user
 
 sealed class UpdateUserSideEffects {
     object ChangeProfileImg: UpdateUserSideEffects()
-    object ChkNickname : UpdateUserSideEffects()
+    class ChkNickname(val nickname: String) : UpdateUserSideEffects()
     object UpdateAccount: UpdateUserSideEffects()
-    object NavigateMypageFragment: UpdateUserSideEffects()
+    class NavigateMypageFragment(val result: Boolean): UpdateUserSideEffects()
 }

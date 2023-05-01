@@ -11,4 +11,15 @@ internal interface AuthApi {
     suspend fun tokenRefresh(
         @Body refreshToken : String
     ): BaseResponse<GetJwtResponseDto>
+
+//    @GET("members/nickname/{nickname}/exists")
+//    suspend fun chkNickname(
+//        @Query("nickname") nickname: String
+//    ): BaseResponse<ExistNicknameResponseDto>
+
+//    @Multipart
+//    @PUT("members/profile")
+//    suspend fun changeUserInfo(
+//        @Body userInfo: UserInfoRequestDto
+//    ):BaseResponse<Boolean>
 }
