@@ -45,8 +45,6 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
             onClickListener = viewModel
             homeAdapter = HomeAdapter(viewModel, rvHome)
         }
-        viewModel.getList()
-
     }
 
     // 뷰모델
