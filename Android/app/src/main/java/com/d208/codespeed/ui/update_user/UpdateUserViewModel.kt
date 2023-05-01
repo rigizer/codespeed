@@ -1,8 +1,6 @@
 package com.d208.codespeed.ui.update_user
 
-import android.net.Uri
 import android.util.Log
-import androidx.core.net.toFile
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.d208.codespeed.common.SingleLiveEvent
@@ -10,16 +8,11 @@ import com.d208.codespeed.data.remote.InternalServerErrorException
 import com.d208.codespeed.data.remote.ServerNotFoundException
 import com.d208.codespeed.domain.onError
 import com.d208.codespeed.domain.onSuccess
-import com.d208.codespeed.domain.usecase.auth.ChangeUserInfoApi
-import com.d208.codespeed.domain.usecase.auth.ChkNicknameApi
+import com.d208.codespeed.domain.usecase.user.ChangeUserInfoApi
+import com.d208.codespeed.domain.usecase.user.ChkNicknameApi
 import com.d208.codespeed.ui.base.BaseViewModel
-import com.d208.codespeed.ui.base.UiState
-import com.d208.codespeed.ui.base.successOrNull
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
-import okhttp3.MediaType.Companion.toMediaTypeOrNull
-import okhttp3.RequestBody
-import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.File
 import javax.inject.Inject
 
@@ -33,11 +26,14 @@ class UpdateUserViewModel @Inject constructor(
     private val _updateUserSideEffect = SingleLiveEvent<UpdateUserSideEffects>()
     val updateUserSideEffect: LiveData<UpdateUserSideEffects> get() = _updateUserSideEffect
 
-    private val _nickname = MutableLiveData<UiState<String?>>(UiState.Loading)
-    val nickname: LiveData<UiState<String?>> get() = _nickname
+    private val _nickname = MutableLiveData<String?>()
+    val nickname: LiveData<String?> get() = _nickname
 
-    private val _profileImg = MutableLiveData<UiState<File?>>(UiState.Loading)
-    val profileImg: LiveData<UiState<File?>> get() = _profileImg
+    private val _originalProfileImg = MutableLiveData<String?>()
+    val originalProfileImg: LiveData<String?> get() = _originalProfileImg
+
+    private val _profileImg = MutableLiveData<File?>()
+    val profileImg: LiveData<File?> get() = _profileImg
 
     private val _basicProfileState = MutableLiveData<Boolean>()
     val basicProfileState: LiveData<Boolean> get() = _basicProfileState
@@ -80,19 +76,19 @@ class UpdateUserViewModel @Inject constructor(
     }
 
     fun setNickname(nickname: String?){
-        _nickname.postValue(
-            UiState.Success(nickname)
-        )
+        _nickname.postValue(nickname)
     }
 
     fun setNicknameState(state: Boolean?){
         _nicknameState.postValue(state)
     }
 
+    fun setOriginalProfileImg(imgUrl: String?){
+        _originalProfileImg.postValue(imgUrl)
+    }
+
     fun setProfileImg(imgFile: File?){
-        _profileImg.postValue(
-            UiState.Success(imgFile)
-        )
+        _profileImg.postValue(imgFile)
     }
 
     fun setBasicProfileState(state: Boolean){
