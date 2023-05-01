@@ -9,6 +9,7 @@ import com.d208.codespeed.data.remote.ServerNotFoundException
 import com.d208.codespeed.databinding.FragmentHomeBinding
 import com.d208.codespeed.ui.activities.MainActivity
 import com.d208.codespeed.ui.base.BaseFragment
+import com.d208.codespeed.ui.base.ErrorDialog
 import dagger.hilt.android.AndroidEntryPoint
 
 private const val TAG = "HomeFragment_코드스피드"
@@ -46,7 +47,6 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
             onClickListener = viewModel
             homeAdapter = HomeAdapter(viewModel, rvHome)
         }
-        viewModel.getList()
 
     }
 
@@ -55,7 +55,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
         viewModel.homeSideEffects.observe(viewLifecycleOwner) {
             when (it) {
                 is HomeSideEffects.ShowToast -> {
-                    toastMessage(it.content)
+//                    toastMessage(it.content)
                 }
                 is HomeSideEffects.NavigateInterViewFragment -> {
                     navigate(HomeFragmentDirections.actionHomeFragmentToInterviewGraph())
@@ -69,17 +69,10 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
             }
         }
 
-        viewModel.errorEvent.observe(viewLifecycleOwner) {
+        viewModel.errorFunction.observe(viewLifecycleOwner) {
             when (it) {
-                is ServerNotFoundException -> {
-                }
-            }
-        }
-
-        viewModel.errorEvent.observe(viewLifecycleOwner) {
-            when (it) {
-                is ServerNotFoundException -> {
-                }
+               1 -> showErrorDialog(dialog = ErrorDialog(mainActivity) { viewModel.getUserInfoData()}, viewLifecycleOwner)
+               2 -> showErrorDialog(dialog = ErrorDialog(mainActivity) { viewModel.getList()}, viewLifecycleOwner)
             }
         }
     }
@@ -87,5 +80,6 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
     override fun initAfterBinding() {
         binding.rvHome.itemAnimator = null
         binding.rvHome.adapter = homeAdapter
+        viewModel.getUserInfoData()
     }
 }

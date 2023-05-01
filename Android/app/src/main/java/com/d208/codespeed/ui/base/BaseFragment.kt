@@ -1,5 +1,6 @@
 package com.d208.codespeed.ui.base
 
+import android.app.Dialog
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -14,6 +15,9 @@ import androidx.appcompat.widget.Toolbar
 import androidx.databinding.DataBindingUtil
 import androidx.databinding.ViewDataBinding
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.NavDirections
 import androidx.navigation.NavOptions
@@ -190,6 +194,27 @@ abstract class BaseFragment<T : ViewDataBinding, R : BaseViewModel> : Fragment()
         toast?.cancel()
         toast = CustomToast.makeText(requireContext(), message)?.apply { show() }
     }
+
+    // 통신 에러 다이얼로그 생성
+    fun showErrorDialog(
+        dialog: Dialog,
+        lifecycleOwner: LifecycleOwner?,
+        cancelable: Boolean = true,
+        dismissHandler: (() -> Unit)? = null,
+    ) {
+        val targetEvent = if (cancelable) Lifecycle.Event.ON_STOP else Lifecycle.Event.ON_DESTROY
+        val observer = LifecycleEventObserver { _: LifecycleOwner, event: Lifecycle.Event ->
+            if (event == targetEvent && dialog.isShowing) {
+                dialog.dismiss()
+                dismissHandler?.invoke()
+            }
+        }
+        dialog.show()
+        lifecycleOwner?.lifecycle?.addObserver(observer)
+        dialog.setOnDismissListener { lifecycleOwner?.lifecycle?.removeObserver(observer) }
+    }
+
+
 
     // navigation 중복체크 관리 <- checkNavigation 대신 사용할것
     protected fun Fragment.navigate(directions: NavDirections) {

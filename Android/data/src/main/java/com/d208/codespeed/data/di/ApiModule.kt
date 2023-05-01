@@ -9,6 +9,7 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import retrofit2.Retrofit
+import retrofit2.create
 import javax.inject.Named
 import javax.inject.Singleton
 
@@ -47,7 +48,7 @@ internal object ApiModule {
     @Provides
     @Singleton
     fun provideQuestionApi(
-        @Named("NoAuth") retrofit: Retrofit
+        @Named("Auth") retrofit: Retrofit
     ) : QuestionApi{
         return retrofit.create(QuestionApi::class.java)
     }
@@ -66,5 +67,13 @@ internal object ApiModule {
         @Named("Auth") retrofit: Retrofit
     ): ArchiveApi {
         return retrofit.create(ArchiveApi::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun provideUserApi(
+        @Named("Auth") retrofit: Retrofit
+    ): UserApi{
+        return retrofit.create(UserApi::class.java)
     }
 }
