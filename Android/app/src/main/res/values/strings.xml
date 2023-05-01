@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">CodeSpeed</string>
+    <string name="app_name">코드스피드</string>
 
     <!-- fragment_login -->
     <string name="title_sns_login">SNS로 간편 로그인</string>
