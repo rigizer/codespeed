@@ -1,9 +1,12 @@
 package com.d208.cs.app.api.service.quiz;
 
+import com.d208.cs.app.api.dto.auth.MemberDetails;
 import com.d208.cs.app.api.dto.request.quiz.QuizRequestDTO;
 import com.d208.cs.app.api.dto.response.quiz.QuizResponseDTO;
 import com.d208.cs.app.api.dto.response.quiz.QuizResultResponseDTO;
+import com.d208.cs.common.entity.member.Member;
 import com.d208.cs.common.entity.quiz.Quiz;
+import com.d208.cs.common.repository.member.MemberRepository;
 import com.d208.cs.common.repository.quiz.QuizRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -21,6 +24,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class QuizService {
     private final QuizRepository quizRepository;
+    private final MemberRepository memberRepository;
 
     public List<QuizResponseDTO> getRandomQuiz() {
         // 전체 문제 목록 가져오기
@@ -41,7 +45,7 @@ public class QuizService {
         return quizList;
     }
 
-    public QuizResultResponseDTO quizResult(List<QuizRequestDTO> quizData) {
+    public QuizResultResponseDTO quizResult(Member member, List<QuizRequestDTO> quizData) {
         AtomicInteger correctCnt = new AtomicInteger();
         AtomicInteger expIncrease = new AtomicInteger();
 
@@ -58,6 +62,12 @@ public class QuizService {
                 }
             }
         });
+
+        if (member.getExp() + expIncrease.get() >= 20) {
+            member.setLevel(member.getLevel() + 1);
+        }
+        member.setExp(member.getExp() + expIncrease.get());
+        memberRepository.save(member);
 
         return QuizResultResponseDTO.builder()
                 .correctCnt(correctCnt.get())

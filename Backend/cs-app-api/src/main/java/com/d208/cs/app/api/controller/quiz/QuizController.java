@@ -1,6 +1,7 @@
 package com.d208.cs.app.api.controller.quiz;
 
 import com.d208.cs.app.api.dto.DataResponseDTO;
+import com.d208.cs.app.api.dto.auth.MemberDetails;
 import com.d208.cs.app.api.dto.request.quiz.QuizRequestDTO;
 import com.d208.cs.app.api.dto.response.quiz.QuizResponseDTO;
 import com.d208.cs.app.api.dto.response.quiz.QuizResultResponseDTO;
@@ -10,6 +11,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -37,8 +39,10 @@ public class QuizController {
 
     @PostMapping("/result")
     @Operation(summary = "퀴즈 채점", description = "사용자가 푼 OX 퀴즈를 채점하고, 오른 레벨과 경험치 정보를 반환합니다")
-    public DataResponseDTO<?> quizResult(@RequestBody List<QuizRequestDTO> quizData) {
-        QuizResultResponseDTO quizResultResponseDTO = quizService.quizResult(quizData);
+    public DataResponseDTO<?> quizResult(
+            @AuthenticationPrincipal MemberDetails memberDetails
+            ,@RequestBody List<QuizRequestDTO> quizData) {
+        QuizResultResponseDTO quizResultResponseDTO = quizService.quizResult(memberDetails.getMember(), quizData);
 
         return DataResponseDTO.builder()
                 .status(HttpStatus.OK.value())
