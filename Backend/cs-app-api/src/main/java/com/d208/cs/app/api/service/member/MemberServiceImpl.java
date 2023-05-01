@@ -1,5 +1,6 @@
 package com.d208.cs.app.api.service.member;
 
+import com.d208.cs.app.api.dto.response.member.MemberInfoResponseDTO;
 import com.d208.cs.app.api.service.jwt.JwtService;
 import com.d208.cs.app.api.dto.*;
 import com.d208.cs.app.api.dto.auth.*;
@@ -29,10 +30,7 @@ import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Random;
+import java.util.*;
 import java.util.concurrent.TimeUnit;
 
 @RequiredArgsConstructor
@@ -124,6 +122,24 @@ public class MemberServiceImpl implements MemberService {
                 .status(HttpStatus.OK.value())
                 .statusName(HttpStatus.OK.name())
                 .message("프로필 수정이 정상적으로 완료됐습니다.")
+                .build();
+    }
+
+    /**
+     *
+     * @param member
+     * @return 멤버 정보를 조회해서 DTO로 변환후 리턴해준다. 추후 level 계산 로직이 추가될 예정.
+     * @throws
+     */
+    @Override
+    public DataResponseDTO<?> getMemberInfo(Member member) {
+        Member foundMember = memberRepository.findById(member.getId()).orElseThrow(() -> new NoSuchElementException("Entity를 찾을 수 없습니다."));
+        MemberInfoResponseDTO memberInfoResponseDTO = new MemberInfoResponseDTO(foundMember);
+        return DataResponseDTO.builder()
+                .data(memberInfoResponseDTO)
+                .status(HttpStatus.OK.value())
+                .statusName(HttpStatus.OK.name())
+                .message("회원정보가 정상 조회됐습니다.")
                 .build();
     }
 
