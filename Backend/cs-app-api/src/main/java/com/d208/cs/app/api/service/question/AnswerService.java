@@ -28,7 +28,7 @@ public class AnswerService implements BaseBoardService {
     private final AnswerLikeRepository answerLikeRepository;
     private final QuestionRepository questionRepository;
 
-    public Page<AnswerResponseDTO> getList(int questionId, int page, int rowPerPage) {
+    public Page<AnswerResponseDTO> getList(Member member, int questionId, int page, int rowPerPage) {
         try {
             Page<Answer> answers = answerRepository.findAllByQuestionId(
                 questionId
@@ -40,22 +40,28 @@ public class AnswerService implements BaseBoardService {
                 )
             );
 
-            return answers.map(answer ->
-                    AnswerResponseDTO.builder()
-                            .id(answer.getId())
-                            .memberId(answer.getMember().getId())
-                            .memberNickname(answer.getMember().getNickname())
-                            .questionId(answer.getQuestion().getId())
-                            .content(answer.getContent())
-                            .isDeleted(answer.isDeleted())
-                            .build());
+            return answers.map(answer -> {
+                int likeCnt = Long.valueOf(answerLikeRepository.countByAnswer(answer)).intValue();
+                Optional<AnswerLike> answerLike = answerLikeRepository.findByAnswerAndMember(answer, member);
+
+                return AnswerResponseDTO.builder()
+                        .id(answer.getId())
+                        .memberId(answer.getMember().getId())
+                        .memberNickname(answer.getMember().getNickname())
+                        .questionId(answer.getQuestion().getId())
+                        .content(answer.getContent())
+                        .isDeleted(answer.isDeleted())
+                        .likeCnt(likeCnt)
+                        .isLike(answerLike.isPresent())
+                        .build();
+            });
         } catch (RuntimeException e) {
             throw new RuntimeException("글 목록 조회이(가) 실패했습니다");
         }
     }
 
     @Override
-    public AnswerResponseDTO getDetail(int id) {
+    public AnswerResponseDTO getDetail(Member member, int id) {
         Answer answer = answerRepository.findById(id).orElseThrow(() -> {
             throw new NullPointerException("존재하지 않는 게시물입니다");
         });
@@ -64,6 +70,9 @@ public class AnswerService implements BaseBoardService {
             throw new RuntimeException("삭제된 게시물입니다");
         }
 
+        int likeCnt = Long.valueOf(answerLikeRepository.countByAnswer(answer)).intValue();
+        Optional<AnswerLike> answerLike = answerLikeRepository.findByAnswerAndMember(answer, member);
+
         return AnswerResponseDTO.builder()
                 .id(answer.getId())
                 .memberId(answer.getMember().getId())
@@ -71,11 +80,13 @@ public class AnswerService implements BaseBoardService {
                 .questionId(answer.getQuestion().getId())
                 .content(answer.getContent())
                 .isDeleted(answer.isDeleted())
+                .likeCnt(likeCnt)
+                .isLike(answerLike.isPresent())
                 .build();
     }
 
     @Override
-    public <T> int insert(T board) {
+    public <T> int insert(Member member, T board) {
         if (board instanceof AnswerRequestDTO == false) {
             throw new TypeMismatchException("올바른 타입이(가) 아닙니다", AnswerRequestDTO.class);
         }
@@ -85,7 +96,7 @@ public class AnswerService implements BaseBoardService {
         try {
             Answer answer = new Answer();
             answer.setContent(data.getContent());
-            answer.setMember(null);
+            answer.setMember(member);
 
             answer = answerRepository.save(answer);
 
@@ -96,7 +107,7 @@ public class AnswerService implements BaseBoardService {
     }
 
     @Override
-    public <T> int update(T board) {
+    public <T> int update(Member member, T board) {
         if (board instanceof AnswerRequestDTO == false) {
             throw new TypeMismatchException("올바른 타입이(가) 아닙니다", AnswerRequestDTO.class);
         }
@@ -105,6 +116,9 @@ public class AnswerService implements BaseBoardService {
         Answer answer = answerRepository.findById(data.getAnswerId()).orElseThrow(() -> {
             throw new NullPointerException("존재하지 않는 게시물입니다");
         });
+        if (member.getId() != answer.getMember().getId()) {
+            throw new RuntimeException("작성자가 아닙니다");
+        }
 
         try {
             answer.setContent(data.getContent());
@@ -118,10 +132,13 @@ public class AnswerService implements BaseBoardService {
     }
 
     @Override
-    public void delete(int id) {
+    public void delete(Member member, int id) {
         Answer answer = answerRepository.findById(id).orElseThrow(() -> {
             throw new NullPointerException("존재하지 않는 게시물입니다");
         });
+        if (member.getId() != answer.getMember().getId()) {
+            throw new RuntimeException("작성자가 아닙니다");
+        }
 
         try {
             answerRepository.delete(answer);
@@ -130,7 +147,7 @@ public class AnswerService implements BaseBoardService {
         }
     }
 
-    public AnswerResponseDTO bestAnswer(int questionId) {
+    public AnswerResponseDTO bestAnswer(Member member, int questionId) {
         questionRepository.findById(questionId).orElseThrow(() -> {
             throw new NullPointerException("존재하지 않는 게시물입니다");
         });
@@ -143,6 +160,9 @@ public class AnswerService implements BaseBoardService {
             throw new RuntimeException("삭제된 게시물입니다");
         }
 
+        int likeCnt = Long.valueOf(answerLikeRepository.countByAnswer(answer)).intValue();
+        Optional<AnswerLike> answerLike = answerLikeRepository.findByAnswerAndMember(answer, member);
+
         return AnswerResponseDTO.builder()
                 .id(answer.getId())
                 .memberId(answer.getMember().getId())
@@ -150,10 +170,12 @@ public class AnswerService implements BaseBoardService {
                 .questionId(answer.getQuestion().getId())
                 .content(answer.getContent())
                 .isDeleted(answer.isDeleted())
+                .likeCnt(likeCnt)
+                .isLike(answerLike.isPresent())
                 .build();
     }
 
-    public boolean answerLike(int id) {
+    public boolean answerLike(Member member, int id) {
         Answer answer = answerRepository.findById(id).orElseThrow(() -> {
            throw new NullPointerException("존재하지 않는 게시물입니다");
         });
@@ -165,8 +187,8 @@ public class AnswerService implements BaseBoardService {
         Optional<AnswerLike> like = answerLikeRepository.findByAnswerAndMember(answer, new Member());
         if (like.isPresent()) {
             AnswerLike answerLike = new AnswerLike();
-//            answerLike.setMember();
-//            answerLike.setAnswer();
+            answerLike.setMember(member);
+            answerLike.setAnswer(answer);
             answerLikeRepository.save(answerLike);
 
             return true;

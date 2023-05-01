@@ -12,4 +12,5 @@ import java.util.Optional;
 @Repository
 public interface QuestionBookmarkRepository extends JpaRepository<QuestionBookmark, Integer> {
     Optional<QuestionBookmark> findByQuestionAndMember(Question question, Member member);
+    long countByQuestion(Question question);
 }

@@ -11,4 +11,6 @@ import java.util.Optional;
 @Repository
 public interface QuestionLikeRepository extends JpaRepository<QuestionLike, Integer> {
     Optional<QuestionLike> findByQuestionAndMember(Question question, Member member);
+
+    long countByQuestion(Question question);
 }
