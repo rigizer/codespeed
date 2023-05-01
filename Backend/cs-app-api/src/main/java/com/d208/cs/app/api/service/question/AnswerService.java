@@ -6,6 +6,7 @@ import com.d208.cs.app.api.dto.request.question.AnswerRequestDTO;
 import com.d208.cs.common.entity.member.Member;
 import com.d208.cs.common.entity.question.Answer;
 import com.d208.cs.common.entity.question.AnswerLike;
+import com.d208.cs.common.entity.question.Question;
 import com.d208.cs.common.repository.question.AnswerLikeRepository;
 import com.d208.cs.common.repository.question.AnswerRepository;
 import com.d208.cs.common.repository.question.QuestionRepository;
@@ -17,6 +18,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.NoSuchElementException;
 import java.util.Optional;
 
 @Slf4j
@@ -46,8 +48,9 @@ public class AnswerService implements BaseBoardService {
 
                 return AnswerResponseDTO.builder()
                         .id(answer.getId())
-                        .memberId(answer.getMember().getId())
+                        .isWriter(answer.getMember().getId() == member.getId())
                         .memberNickname(answer.getMember().getNickname())
+                        .profileImg(answer.getMember().getProfileImg())
                         .questionId(answer.getQuestion().getId())
                         .content(answer.getContent())
                         .isDeleted(answer.isDeleted())
@@ -75,8 +78,9 @@ public class AnswerService implements BaseBoardService {
 
         return AnswerResponseDTO.builder()
                 .id(answer.getId())
-                .memberId(answer.getMember().getId())
+                .isWriter(answer.getMember().getId() == member.getId())
                 .memberNickname(answer.getMember().getNickname())
+                .profileImg(answer.getMember().getProfileImg())
                 .questionId(answer.getQuestion().getId())
                 .content(answer.getContent())
                 .isDeleted(answer.isDeleted())
@@ -94,9 +98,14 @@ public class AnswerService implements BaseBoardService {
         AnswerRequestDTO data = (AnswerRequestDTO) board;
 
         try {
+            Question question = questionRepository.findById(data.getQuestionId()).orElseThrow(() -> {
+               throw new NoSuchElementException("존재하지 않는 질문입니다");
+            });
+
             Answer answer = new Answer();
-            answer.setContent(data.getContent());
             answer.setMember(member);
+            answer.setQuestion(question);
+            answer.setContent(data.getContent());
 
             answer = answerRepository.save(answer);
 
@@ -165,8 +174,9 @@ public class AnswerService implements BaseBoardService {
 
         return AnswerResponseDTO.builder()
                 .id(answer.getId())
-                .memberId(answer.getMember().getId())
+                .isWriter(answer.getMember().getId() == member.getId())
                 .memberNickname(answer.getMember().getNickname())
+                .profileImg(answer.getMember().getProfileImg())
                 .questionId(answer.getQuestion().getId())
                 .content(answer.getContent())
                 .isDeleted(answer.isDeleted())
@@ -184,18 +194,18 @@ public class AnswerService implements BaseBoardService {
             throw new RuntimeException("삭제된 게시물입니다");
         }
 
-        Optional<AnswerLike> like = answerLikeRepository.findByAnswerAndMember(answer, new Member());
+        Optional<AnswerLike> like = answerLikeRepository.findByAnswerAndMember(answer, member);
         if (like.isPresent()) {
+            answerLikeRepository.delete(like.get());
+
+            return false;
+        } else {
             AnswerLike answerLike = new AnswerLike();
             answerLike.setMember(member);
             answerLike.setAnswer(answer);
             answerLikeRepository.save(answerLike);
 
             return true;
-        } else {
-            answerLikeRepository.delete(like.get());
-
-            return false;
         }
     }
 }
