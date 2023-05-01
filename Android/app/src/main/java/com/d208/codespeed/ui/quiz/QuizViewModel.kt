@@ -72,16 +72,20 @@ class QuizViewModel @Inject constructor(
     private val _quizResult = MutableLiveData<UiState<QuizResultUiModel>>(UiState.Loading)
     val quizResult: LiveData<UiState<QuizResultUiModel>> get() = _quizResult
 
+    private val _errorFunction = MutableLiveData(-1)
+    val errorFunction: LiveData<Int> get() = _errorFunction
+
     // 퀴즈 문제 받기
     fun getQuizListData() = baseViewModelScope.launch {
         _quizList.postValue(UiState.Loading)
 
 //        getQuizListUseCase()
 //            .onSuccess {
-//
+//                _quizList.postValue(UiState.Success(it.map {data -> data.toUi()}))
+//                _errorFunction.postValue(-1)
 //            }
 //            .onError {
-//
+//                _errorFunction.postValue(1)
 //            }
         _quizList.postValue(
             UiState.Success(listOf(

@@ -7,8 +7,9 @@ import com.d208.codespeed.R
 import com.d208.codespeed.databinding.FragmentQuizFinishBinding
 import com.d208.codespeed.ui.base.BaseFragment
 import com.d208.codespeed.ui.quiz.sideeffects.QuizFinishSideEffects
+import dagger.hilt.android.AndroidEntryPoint
 
-
+@AndroidEntryPoint
 class QuizFinishFragment : BaseFragment<FragmentQuizFinishBinding, QuizViewModel>() {
     override val layoutResourceId: Int = R.layout.fragment_quiz_finish
     override val viewModel: QuizViewModel by navGraphViewModels(R.id.quizGraph) {

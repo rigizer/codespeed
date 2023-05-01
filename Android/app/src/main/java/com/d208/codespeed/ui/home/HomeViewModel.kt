@@ -51,16 +51,17 @@ class HomeViewModel @Inject constructor(
 
             getUserInfoUseCase()
                 .onSuccess {
-                    _errorFunction.postValue(-1)
                     withContext(Dispatchers.Main){
                         _userInfo.postValue(UiState.Success(it.toUi()))
                     }
 
                     withContext(Dispatchers.IO){
                         getList()
+                        _errorFunction.postValue(-1)
                     }
                 }
                 .onError { e ->
+                    _userInfo.postValue(UiState.Error(e))
                     _errorFunction.postValue(1)
                 }
         }
@@ -73,6 +74,7 @@ class HomeViewModel @Inject constructor(
             // 나중에 서버에서 받은 데이터를 postValue 하면된다.
             // 해당 데이터는 데이터바인딩으로 통해 자동으로 갱신된다.
             _bestList.postValue(UiState.Loading)
+            delay(500)
             getBestQuestionListUseCase()
                 .onSuccess {
                     // 데이터 통신 성공, 데이터바인딩을 하거나 이벤트(화면전환, 다이얼로그 표시 등)을 표시
