@@ -44,6 +44,7 @@ object ImageBindingAdapters {
                     2 ->  Glide.with(this.context).load(R.drawable.ic_bbiyak_level_2).into(this)
                     3 ->  Glide.with(this.context).load(R.drawable.ic_bbiyak_level_3).into(this)
                     4 ->  Glide.with(this.context).load(R.drawable.ic_bbiyak_level_4).into(this)
+                    5 ->  Glide.with(this.context).load(R.drawable.ic_bbiyak_level_5).into(this)
                 }
             else -> Glide.with(this.context).load(R.drawable.ic_bbiyak_level_1).into(this)
         }
