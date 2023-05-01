@@ -1,7 +1,8 @@
 package com.d208.cs.app.api.service;
 
+import com.d208.cs.common.entity.member.Member;
 import org.springframework.data.domain.Page;
 
 public interface BoardService extends BaseBoardService {
-    Page<?> getList(int page, int rowPerPage);
+    Page<?> getList(Member member, int page, int rowPerPage);
 }
