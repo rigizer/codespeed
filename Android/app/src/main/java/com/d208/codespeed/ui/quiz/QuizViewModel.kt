@@ -4,16 +4,24 @@ import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.d208.codespeed.common.SingleLiveEvent
+import com.d208.codespeed.domain.onError
+import com.d208.codespeed.domain.onSuccess
+import com.d208.codespeed.domain.usecase.quiz.GetQuizListUseCase
 import com.d208.codespeed.ui.base.BaseViewModel
 import com.d208.codespeed.ui.base.UiState
 import com.d208.codespeed.ui.base.successOrNull
 import com.d208.codespeed.ui.quiz.sideeffects.QuizFinishSideEffects
 import com.d208.codespeed.ui.quiz.sideeffects.QuizSideEffects
 import com.d208.codespeed.ui.quiz.sideeffects.QuizStartSideEffects
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 private const val TAG = "QuizViewModel_코드스피드"
-class QuizViewModel : BaseViewModel(),QuizEventHandler {
+@HiltViewModel
+class QuizViewModel @Inject constructor(
+    private val getQuizListUseCase: GetQuizListUseCase
+) : BaseViewModel(),QuizEventHandler {
 
     private val _quizStartSideEffect = SingleLiveEvent<QuizStartSideEffects>()
     val quizStartSideEffects: LiveData<QuizStartSideEffects> get() = _quizStartSideEffect
@@ -68,6 +76,13 @@ class QuizViewModel : BaseViewModel(),QuizEventHandler {
     fun getQuizListData() = baseViewModelScope.launch {
         _quizList.postValue(UiState.Loading)
 
+//        getQuizListUseCase()
+//            .onSuccess {
+//
+//            }
+//            .onError {
+//
+//            }
         _quizList.postValue(
             UiState.Success(listOf(
                 QuizUiModel(1,"HTTP의 GET과 POST를 비교해서 설명하세요. 주소창에 naver.com을 치면 일어나는 일을 설명하세요.", 2,"HTTP 메소드 중 데이터가 Body에 담기는 방식은 POST이다.\nGET 방식은 데이터가 Header의 url에 담긴다."),
