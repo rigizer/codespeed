@@ -1,14 +1,18 @@
 package com.d208.cs.app.api.service.quiz;
 
+import com.d208.cs.app.api.dto.request.quiz.QuizRequestDTO;
 import com.d208.cs.app.api.dto.response.quiz.QuizResponseDTO;
+import com.d208.cs.app.api.dto.response.quiz.QuizResultResponseDTO;
+import com.d208.cs.common.entity.quiz.Quiz;
 import com.d208.cs.common.repository.quiz.QuizRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
 import java.util.List;
+import java.util.NoSuchElementException;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -35,5 +39,29 @@ public class QuizService {
         }
 
         return quizList;
+    }
+
+    public QuizResultResponseDTO quizResult(List<QuizRequestDTO> quizData) {
+        AtomicInteger correctCnt = new AtomicInteger();
+        AtomicInteger expIncrease = new AtomicInteger();
+
+        quizData.forEach(i -> {
+            int memberAnswer = i.getMemberAnswer();
+            if (memberAnswer != 2) {
+                Quiz quiz = quizRepository.findById(i.getQuizId()).orElseThrow(() -> {
+                    throw new NoSuchElementException("퀴즈 ID에 해당하는 데이터를 찾을 수 없습니다");
+                });
+
+                if (quiz.isAnswer() == (memberAnswer == 1 ? true : false)) {
+                    correctCnt.getAndIncrement();
+                    expIncrease.getAndIncrement();
+                }
+            }
+        });
+
+        return QuizResultResponseDTO.builder()
+                .correctCnt(correctCnt.get())
+                .expIncrease(expIncrease.get())
+                .build();
     }
 }
