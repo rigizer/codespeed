@@ -107,4 +107,8 @@
     <string name="content_quiz_result_score_first">경험치가</string>
     <string name="content_quiz_result_score_second">증가했습니다.</string>
 
+    <!-- Interview History-->
+    <string name="title_interview_history_list_date">면접 일자 :</string>
+    <string name="title_interview_history_detail">클릭시 문제를 확인할 수 있습니다</string>
+
 </resources>

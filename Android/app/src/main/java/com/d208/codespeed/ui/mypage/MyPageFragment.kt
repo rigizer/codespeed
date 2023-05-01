@@ -1,6 +1,5 @@
 package com.d208.codespeed.ui.mypage
 
-import android.util.Log
 import androidx.appcompat.widget.Toolbar
 import androidx.fragment.app.viewModels
 import com.d208.codespeed.R
@@ -24,6 +23,9 @@ class MyPageFragment : BaseFragment<FragmentMyPageBinding, MyPageViewModel>() {
             when(it) {
                 is MyPageSideEffects.NavigateAppInfoMainFragment -> {
                     navigate(MyPageFragmentDirections.actionMyPageFragmentToAppInfoGraph())
+                }
+                is MyPageSideEffects.NavigateInterviewHistoryFragment -> {
+                    navigate(MyPageFragmentDirections.actionMyPageFragmentToInterviewHistoryFragment())
                 }
             }
         }
