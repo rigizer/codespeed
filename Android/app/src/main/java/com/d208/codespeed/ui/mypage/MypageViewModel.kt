@@ -3,15 +3,13 @@ package com.d208.codespeed.ui.mypage
 import androidx.lifecycle.LiveData
 import com.d208.codespeed.common.SingleLiveEvent
 import com.d208.codespeed.ui.base.BaseViewModel
-import kotlinx.coroutines.launch
 
-class MypageViewModel: BaseViewModel(), MypageEventHandler{
-    private val _mypageSideEffect = SingleLiveEvent<MypageSideEffects>()
-    val mypageSideEffects: LiveData<MypageSideEffects> get() = _mypageSideEffect
+class MyPageViewModel: BaseViewModel(), MyPageEventHandler {
 
-    override fun logout() {
-        _mypageSideEffect.postValue(
-            MypageSideEffects.Logout
-        )
-    }
+    private val _myPageSideEffects = SingleLiveEvent<MyPageSideEffects>()
+    val myPageSideEffects: LiveData<MyPageSideEffects> get() = _myPageSideEffects
+
+    override fun navigateAppInfoMainFragment() = _myPageSideEffects.postValue(MyPageSideEffects.NavigateAppInfoMainFragment)
+    override fun navigateInterviewHistoryFragment() = _myPageSideEffects.postValue(MyPageSideEffects.NavigateInterviewHistoryFragment)
+    override fun navigateUpdateUserFragment() =  _myPageSideEffects.postValue(MyPageSideEffects.NavigateUpdateUserFragment)
 }

@@ -2,7 +2,7 @@ package com.d208.codespeed.ui.mypage.logout
 
 import androidx.lifecycle.LiveData
 import com.d208.codespeed.common.SingleLiveEvent
-import com.d208.codespeed.domain.usecase.auth.ClearJwtTokenUseCase
+import com.d208.codespeed.domain.usecase.token.ClearJwtTokenUseCase
 import com.d208.codespeed.ui.base.BaseViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch

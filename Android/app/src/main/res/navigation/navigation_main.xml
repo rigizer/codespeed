@@ -11,12 +11,30 @@
         android:label="SplashFragment"
         tools:layout="@layout/fragment_splash">
 
-        <!-- 애니메이션 적용 -->
+        <action
+            android:id="@+id/action_splashFragment_to_loginFragment"
+            app:destination="@+id/loginFragment"/>
+
         <action
             android:id="@+id/action_splashFragment_to_homeFragment"
-            app:destination="@id/mypageFragment"
-            app:enterAnim="@animator/animator_enter_from_right"
-            app:popExitAnim="@animator/animator_exit_to_right"/>
+            app:destination="@id/homeFragment"/>
+
+    </fragment>
+
+    <fragment
+        android:id="@+id/loginFragment"
+        android:name="com.d208.codespeed.ui.login.LoginFragment"
+        android:label="LoginFragment"
+        tools:layout="@layout/fragment_login">
+
+        <action
+            android:id="@+id/action_loginFragment_to_homeFragment"
+            app:destination="@id/homeFragment"
+            app:enterAnim="@animator/slide_right_enter"
+            app:exitAnim="@animator/slide_right_exit"
+            app:popEnterAnim="@animator/slide_left_enter"
+            app:popExitAnim="@animator/slide_left_exit" />
+
     </fragment>
 
     <fragment
@@ -25,22 +43,276 @@
         android:label="HomeFragment"
         tools:layout="@layout/fragment_home">
         <action
-            android:id="@+id/action_homeFragment_to_interviewFragment"
-            app:destination="@id/interviewFragment" />
+            android:id="@+id/action_homeFragment_to_interviewGraph"
+            app:destination="@id/interviewGraph"
+            app:enterAnim="@animator/slide_right_enter"
+            app:exitAnim="@animator/slide_right_exit"
+            app:popEnterAnim="@animator/slide_left_enter"
+            app:popExitAnim="@animator/slide_left_exit"/>
+        <action
+            android:id="@+id/action_homeFragment_to_myPageFragment"
+            app:destination="@id/myPageFragment"
+            app:enterAnim="@animator/slide_right_enter"
+            app:exitAnim="@animator/slide_right_exit"
+            app:popEnterAnim="@animator/slide_left_enter"
+            app:popExitAnim="@animator/slide_left_exit"/>
+        <action
+            android:id="@+id/action_homeFragment_to_quizGraph"
+            app:destination="@id/quizGraph" />
+        <action
+            android:id="@+id/action_homeFragment_to_csArchiveGraph"
+            app:destination="@id/csArchiveGraph"
+            app:enterAnim="@animator/slide_right_enter"
+            app:exitAnim="@animator/slide_right_exit"
+            app:popEnterAnim="@animator/slide_left_enter"
+            app:popExitAnim="@animator/slide_left_exit"/>
+    </fragment>
+    <navigation
+        android:id="@+id/interviewGraph"
+        app:startDestination="@id/interviewStartFragment">
+        <fragment
+            android:id="@+id/interviewStartFragment"
+            android:name="com.d208.codespeed.ui.interview.InterviewStartFragment"
+            android:label="InterviewStartFragment">
+            <action
+                android:id="@+id/action_interviewStartFragment_to_interviewFragment"
+                app:destination="@id/interviewFragment"
+                app:enterAnim="@animator/slide_right_enter"
+                app:exitAnim="@animator/slide_right_exit"
+                app:popEnterAnim="@animator/slide_left_enter"
+                app:popExitAnim="@animator/slide_left_exit"/>
+        </fragment>
+        <fragment
+            android:id="@+id/interviewFragment"
+            android:name="com.d208.codespeed.ui.interview.InterviewFragment"
+            android:label="InterviewFragment">
+            <action
+                android:id="@+id/action_interviewFragment_to_interviewFinishFragment"
+                app:destination="@id/interviewFinishFragment"
+                app:popUpTo="@id/interviewFragment"
+                app:popUpToInclusive="true"
+                app:enterAnim="@animator/slide_right_enter"
+                app:exitAnim="@animator/slide_right_exit"
+                app:popEnterAnim="@animator/slide_left_enter"
+                app:popExitAnim="@animator/slide_left_exit">
+                <argument
+                    android:name="attitudeResultList"
+                    app:argType="integer[]" />
+            </action>
+        </fragment>
+        <fragment
+            android:id="@+id/interviewFinishFragment"
+            android:name="com.d208.codespeed.ui.interview.InterviewFinishFragment"
+            android:label="InterviewFinishFragment">
+            <argument
+                android:name="attitudeResultList"
+                app:argType="integer[]" />
+        </fragment>
+    </navigation>
+    <fragment
+        android:id="@+id/myPageFragment"
+        android:name="com.d208.codespeed.ui.mypage.MyPageFragment"
+        android:label="MyPageFragment">
+        <action
+            android:id="@+id/action_myPageFragment_to_appInfoGraph"
+            app:destination="@id/appInfoGraph"
+            app:enterAnim="@animator/slide_right_enter"
+            app:exitAnim="@animator/slide_right_exit"
+            app:popEnterAnim="@animator/slide_left_enter"
+            app:popExitAnim="@animator/slide_left_exit"/>
+        <action
+            android:id="@+id/action_myPageFragment_to_interviewHistoryFragment"
+            app:destination="@id/interviewHistoryFragment"
+            app:enterAnim="@animator/slide_right_enter"
+            app:exitAnim="@animator/slide_right_exit"
+            app:popEnterAnim="@animator/slide_left_enter"
+            app:popExitAnim="@animator/slide_left_exit"/>
+        <action
+            android:id="@+id/action_myPageFragment_to_updateUserFragment"
+            app:destination="@id/updateUserFragment"
+            app:enterAnim="@animator/slide_right_enter"
+            app:exitAnim="@animator/slide_right_exit"
+            app:popEnterAnim="@animator/slide_left_enter"
+            app:popExitAnim="@animator/slide_left_exit">
+            <argument
+                android:name="userProfileImg"
+                app:argType="string"
+                app:nullable="true"/>
+            <argument
+                android:name="userNickname"
+                app:argType="string"/>
+        </action>
     </fragment>
     <fragment
-        android:id="@+id/interviewFragment"
-        android:name="com.d208.codespeed.ui.interview.InterviewFragment"
-        android:label="InterviewFragment"
-        tools:layout="@layout/fragment_interview"/>
+        android:id="@+id/interviewHistoryFragment"
+        android:name="com.d208.codespeed.ui.mypage.itvhistory.InterviewHistoryFragment"
+        android:label="InterviewHistoryFragment" />
+    <navigation
+        android:id="@+id/appInfoGraph"
+        app:startDestination="@id/appInfoMainFragment">
+        <fragment
+            android:id="@+id/appInfoMainFragment"
+            android:name="com.d208.codespeed.ui.mypage.appinfo.AppInfoMainFragment"
+            android:label="AppInfoMainFragment">
+            <action
+                android:id="@+id/action_appInfoMainFragment_to_useTermFragment"
+                app:destination="@id/useTermFragment"
+                app:enterAnim="@animator/slide_right_enter"
+                app:exitAnim="@animator/slide_right_exit"
+                app:popEnterAnim="@animator/slide_left_enter"
+                app:popExitAnim="@animator/slide_left_exit"/>
+            <action
+                android:id="@+id/action_appInfoMainFragment_to_privacyTermFragment"
+                app:destination="@id/privacyTermFragment"
+                app:enterAnim="@animator/slide_right_enter"
+                app:exitAnim="@animator/slide_right_exit"
+                app:popEnterAnim="@animator/slide_left_enter"
+                app:popExitAnim="@animator/slide_left_exit"/>
+            <action
+                android:id="@+id/action_appInfoMainFragment_to_openSourceFragment"
+                app:destination="@id/openSourceFragment"
+                app:enterAnim="@animator/slide_right_enter"
+                app:exitAnim="@animator/slide_right_exit"
+                app:popEnterAnim="@animator/slide_left_enter"
+                app:popExitAnim="@animator/slide_left_exit"/>
+            <action
+                android:id="@+id/action_appInfoMainFragment_to_developerFragment"
+                app:destination="@id/developerFragment"
+                app:enterAnim="@animator/slide_right_enter"
+                app:exitAnim="@animator/slide_right_exit"
+                app:popEnterAnim="@animator/slide_left_enter"
+                app:popExitAnim="@animator/slide_left_exit"/>
+        </fragment>
+        <fragment
+            android:id="@+id/useTermFragment"
+            android:name="com.d208.codespeed.ui.mypage.appinfo.UseTermFragment"
+            android:label="UseTermFragment" />
+        <fragment
+            android:id="@+id/privacyTermFragment"
+            android:name="com.d208.codespeed.ui.mypage.appinfo.PrivacyTermFragment"
+            android:label="PrivacyTermFragment" />
+        <fragment
+            android:id="@+id/openSourceFragment"
+            android:name="com.d208.codespeed.ui.mypage.appinfo.OpenSourceFragment"
+            android:label="OpenSourceFragment" />
+        <fragment
+            android:id="@+id/developerFragment"
+            android:name="com.d208.codespeed.ui.mypage.appinfo.DeveloperFragment"
+            android:label="DeveloperFragment" />
+    </navigation>
+    <navigation
+        android:id="@+id/csArchiveGraph"
+        app:startDestination="@id/csArchiveStartFragment">
+        <fragment
+            android:id="@+id/csArchiveStartFragment"
+            android:name="com.d208.codespeed.ui.archive.fragment.CsArchiveStartFragment"
+            android:label="CsArchiveStartFragment" >
+            <action
+                android:id="@+id/action_csArchiveStartFragment_to_csArchiveFragment"
+                app:destination="@id/csArchiveFragment"
+                app:enterAnim="@animator/slide_right_enter"
+                app:exitAnim="@animator/slide_right_exit"
+                app:popEnterAnim="@animator/slide_left_enter"
+                app:popExitAnim="@animator/slide_left_exit">
+                <argument
+                    android:name="category"
+                    app:argType="string" />
+                <argument
+                    android:name="categoryIdx"
+                    app:argType="integer" />
+            </action>
+        </fragment>
+        <fragment
+            android:id="@+id/csArchiveFragment"
+            android:name="com.d208.codespeed.ui.archive.fragment.CsArchiveFragment"
+            android:label="CsArchiveFragment" >
+            <action
+                android:id="@+id/action_csArchiveFragment_to_csArchiveFinishFragment"
+                app:destination="@id/csArchiveFinishFragment"
+                app:popUpTo="@id/csArchiveFragment"
+                app:popUpToInclusive="true"
+                app:enterAnim="@animator/slide_right_enter"
+                app:exitAnim="@animator/slide_right_exit"
+                app:popEnterAnim="@animator/slide_left_enter"
+                app:popExitAnim="@animator/slide_left_exit"/>
+            <argument
+                android:name="category"
+                app:argType="string" />
+            <argument
+                android:name="categoryIdx"
+                app:argType="integer" />
+        </fragment>
+        <fragment
+            android:id="@+id/csArchiveFinishFragment"
+            android:name="com.d208.codespeed.ui.archive.fragment.CsArchiveFinishFragment"
+            android:label="CsArchiveFinishFragment">
+            <action
+                android:id="@+id/action_csArchiveFinishFragment_to_csArchiveStartFragment"
+                app:destination="@id/csArchiveStartFragment"
+                app:popUpTo="@id/csArchiveFragment"
+                app:popUpToInclusive="true"
+                app:enterAnim="@animator/slide_right_enter"
+                app:exitAnim="@animator/slide_right_exit"
+                app:popEnterAnim="@animator/slide_left_enter"
+                app:popExitAnim="@animator/slide_left_exit"/>
+            <action
+                android:id="@+id/action_csArchiveFinishFragment_to_homeFragment"
+                app:destination="@id/homeFragment"
+                app:popUpTo="@id/csArchiveStartFragment"
+                app:popUpToInclusive="true"
+                app:enterAnim="@animator/slide_right_enter"
+                app:exitAnim="@animator/slide_right_exit"
+                app:popEnterAnim="@animator/slide_left_enter"
+                app:popExitAnim="@animator/slide_left_exit"/>
+        </fragment>
+    </navigation>
 
+    <navigation
+        android:id="@+id/quizGraph"
+        app:startDestination="@id/quizStartFragment">
+        <fragment
+            android:id="@+id/quizStartFragment"
+            android:name="com.d208.codespeed.ui.quiz.QuizStartFragment"
+            android:label="QuizStartFragment">
+            <action
+                android:id="@+id/action_quizStartFragment_to_quizFragment"
+                app:destination="@id/quizFragment" />
+        </fragment>
+        <fragment
+            android:id="@+id/quizFragment"
+            android:name="com.d208.codespeed.ui.quiz.QuizFragment"
+            android:label="QuizFragment">
+            <action
+                android:id="@+id/action_quizFragment_to_quizFinishFragment"
+                app:destination="@id/quizFinishFragment"
+                app:popUpTo="@id/quizFragment"
+                app:popUpToInclusive="true"/>
+        </fragment>
+        <fragment
+            android:id="@+id/quizFinishFragment"
+            android:name="com.d208.codespeed.ui.quiz.QuizFinishFragment"
+            android:label="QuizFinishFragment">
+            <action
+                android:id="@+id/action_quizFinishFragment_to_homeFragment"
+                app:destination="@id/homeFragment"
+                app:popUpTo="@id/quizFinishFragment"
+                app:popUpToInclusive="true"/>
+        </fragment>
+    </navigation>
     <fragment
-        android:id="@+id/mypageFragment"
-        android:name="com.d208.codespeed.ui.mypage.MypageFragment"
-        android:label="MypageFragment"
-        tools:layout="@layout/fragment_mypage">
+        android:id="@+id/updateUserFragment"
+        android:name="com.d208.codespeed.ui.update_user.UpdateUserFragment"
+        android:label="UpdateUserFragment"
+        tools:layout="@layout/fragment_update_user">
         <action
-            android:id="@+id/action_mypageFragment_to_LoginFragment"
-            app:destination="@+id/homeFragment"/>
+            android:id="@+id/action_updateUserFragment_to_myPageFragment"
+            app:destination="@+id/myPageFragment"/>
+        <argument
+            android:name="userProfileImg"
+            app:argType="string"
+            app:nullable="true" />
+        <argument
+            android:name="userNickname"
+            app:argType="string"/>
     </fragment>
 </navigation>
