@@ -2,13 +2,12 @@ package com.d208.codespeed.util.gallery
 
 import android.net.Uri
 import android.provider.MediaStore
-import androidx.fragment.app.Fragment
 import androidx.loader.content.CursorLoader
+import com.d208.codespeed.ui.update_user.UpdateUserFragment
 import java.io.File
 
-class FileSize(
-    val fragment: Fragment
-) {
+object FileSize{
+
     // get img size
     fun getFileSize(imgUri: Uri): Boolean{
         val path = getPath(imgUri)
@@ -28,7 +27,7 @@ class FileSize(
     private fun getPath(uri: Uri): String{
         val data = arrayOf(MediaStore.Images.Media.DATA)
         val cursorLoader = CursorLoader(
-            fragment.requireContext(),
+            UpdateUserFragment.getInstance()!!.requireContext(),
             uri,
             data,
             null,
