@@ -39,38 +39,30 @@ object TextBindingAdapters{
 
     @JvmStatic
     @BindingAdapter("changeTextSettings")
-    fun TextView.bindChangeTextSettings(state: UiState<Int>){
+    fun TextView.bindChangeTextSettings(result: Boolean){
         // 닉네임 중복 검사 결과에 따른 텍스트 색상 및 내용 변경
-        when(state.successOrNull()){
-            0 -> {
-                // 확인 버튼 누르기 전
-                this.visibility = View.INVISIBLE
-            }
-            1 -> {
+        when(result){
+            true -> {
                 // 사용 불가능한 닉네임
-                this.visibility = View.VISIBLE
-
-                this.setTextColor(
+                setTextColor(
                     ContextCompat.getColor(
                         context,
                         R.color.sunset
                     )
                 )
-                this.text = resources.getString(
+                text =context.resources.getString(
                     R.string.title_nickname_impossible
                 )
             }
-            2 -> {
+            false -> {
                 // 사용 가능한 닉네임
-                this.visibility = View.VISIBLE
-
-                this.setTextColor(
+                setTextColor(
                     ContextCompat.getColor(
                         context,
                         R.color.emerald_400
                     )
                 )
-                this.text = resources.getString(
+                text = context.resources.getString(
                     R.string.title_nickname_possible
                 )
             }
