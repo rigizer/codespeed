@@ -1,11 +1,9 @@
 package com.d208.codespeed.ui.home
 
 import android.content.Context
-import android.util.Log
 import androidx.activity.OnBackPressedCallback
 import androidx.fragment.app.viewModels
 import com.d208.codespeed.R
-import com.d208.codespeed.data.remote.ServerNotFoundException
 import com.d208.codespeed.databinding.FragmentHomeBinding
 import com.d208.codespeed.ui.activities.MainActivity
 import com.d208.codespeed.ui.base.BaseFragment
@@ -47,7 +45,6 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
             onClickListener = viewModel
             homeAdapter = HomeAdapter(viewModel, rvHome)
         }
-
     }
 
     // 뷰모델
@@ -63,7 +60,10 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
                 is HomeSideEffects.NavigateMyPageMainFragment -> {
                     navigate(HomeFragmentDirections.actionHomeFragmentToMyPageFragment())
                 }
-                HomeSideEffects.NavigateCsArchiveStartFragment -> {
+                is HomeSideEffects.NavigateQuizStartFragment -> {
+                    navigate(HomeFragmentDirections.actionHomeFragmentToQuizGraph())
+                }
+                is HomeSideEffects.NavigateCsArchiveStartFragment -> {
                     navigate(HomeFragmentDirections.actionHomeFragmentToCsArchiveGraph())
                 }
             }

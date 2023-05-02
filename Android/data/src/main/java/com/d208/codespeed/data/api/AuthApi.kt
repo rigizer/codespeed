@@ -7,7 +7,7 @@ import retrofit2.http.POST
 
 internal interface AuthApi {
     // 예시용 URL임!!
-    @POST("/reisue")
+    @POST("/reissue")
     suspend fun tokenRefresh(
         @Body refreshToken : String
     ): BaseResponse<GetJwtResponseDto>
