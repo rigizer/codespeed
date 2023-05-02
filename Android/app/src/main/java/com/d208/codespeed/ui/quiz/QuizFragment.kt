@@ -65,12 +65,13 @@ class QuizFragment : BaseFragment<FragmentQuizBinding, QuizViewModel>() {
 
         viewModel.errorFunction.observe(viewLifecycleOwner){
             when(it){
-                0 -> initTimer()
-                1 -> {
-                    showErrorDialog(dialog = ErrorDialog(mainActivity) { viewModel.getQuizListData()}, viewLifecycleOwner)
-                    timer?.cancel()
-                }
+                1 -> showErrorDialog(dialog = ErrorDialog(mainActivity) { viewModel.getQuizListData()}, viewLifecycleOwner)
             }
+        }
+
+        viewModel.timerEvent.observe(viewLifecycleOwner){
+            if (it)initTimer()
+            else timer?.cancel()
         }
     }
 
