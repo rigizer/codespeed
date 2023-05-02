@@ -3,7 +3,6 @@ package com.d208.codespeed.util
 import android.text.Spannable
 import android.text.SpannableString
 import android.text.style.ForegroundColorSpan
-import android.util.Log
 
 object TextUtills {
     //textview 특정 text 컬러나 스타일 바꾸기
@@ -24,3 +23,4 @@ object TextUtills {
         return spannableString
     }
 }
+

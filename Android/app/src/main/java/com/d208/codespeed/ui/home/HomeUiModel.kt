@@ -20,9 +20,10 @@ internal fun UserModel.toUi() = HomeUserInfoUiModel(
     profileImage = this.profileImage,
     level = this.level,
     grade =  when(this.level){
-        1 -> "코린이 삐약이"
-        2 -> "똘똘이 삐약이"
-        3 -> "학사모 삐약이"
+        1 -> "응애 삐약이"
+        2 -> "코린이 삐약이"
+        3 -> "똘똘이 삐약이"
+        4 -> "학사모 삐약이"
         else -> "개발자 삐약이"
     },
 )
