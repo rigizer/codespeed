@@ -46,7 +46,7 @@ class SplashViewModel @Inject constructor(
         } else{
             _navigationEvent.postValue(
                 SplashSideEffects.StartLoginFragment
-            ) 
+            )
         }
     }
 }

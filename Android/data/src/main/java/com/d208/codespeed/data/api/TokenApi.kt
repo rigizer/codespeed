@@ -6,9 +6,9 @@ import com.d208.codespeed.data.remote.dto.token.JwtResponseDto
 import retrofit2.http.Body
 import retrofit2.http.POST
 
-interface TokenApi {
+internal interface TokenApi {
     @POST("members/kakao-login")
-    suspend fun getUserInfoByKakao(
+    suspend fun getJwtByKakaoAPI(
         @Body jwtRequestDto: JwtRequestDto
     ): BaseResponse<JwtResponseDto>
 }

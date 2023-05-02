@@ -127,6 +127,21 @@
             app:exitAnim="@animator/slide_right_exit"
             app:popEnterAnim="@animator/slide_left_enter"
             app:popExitAnim="@animator/slide_left_exit"/>
+        <action
+            android:id="@+id/action_myPageFragment_to_updateUserFragment"
+            app:destination="@id/updateUserFragment"
+            app:enterAnim="@animator/slide_right_enter"
+            app:exitAnim="@animator/slide_right_exit"
+            app:popEnterAnim="@animator/slide_left_enter"
+            app:popExitAnim="@animator/slide_left_exit">
+            <argument
+                android:name="userProfileImg"
+                app:argType="string"
+                app:nullable="true"/>
+            <argument
+                android:name="userNickname"
+                app:argType="string"/>
+        </action>
     </fragment>
     <fragment
         android:id="@+id/interviewHistoryFragment"
@@ -284,5 +299,20 @@
                 app:popUpToInclusive="true"/>
         </fragment>
     </navigation>
-
+    <fragment
+        android:id="@+id/updateUserFragment"
+        android:name="com.d208.codespeed.ui.update_user.UpdateUserFragment"
+        android:label="UpdateUserFragment"
+        tools:layout="@layout/fragment_update_user">
+        <action
+            android:id="@+id/action_updateUserFragment_to_myPageFragment"
+            app:destination="@+id/myPageFragment"/>
+        <argument
+            android:name="userProfileImg"
+            app:argType="string"
+            app:nullable="true" />
+        <argument
+            android:name="userNickname"
+            app:argType="string"/>
+    </fragment>
 </navigation>
