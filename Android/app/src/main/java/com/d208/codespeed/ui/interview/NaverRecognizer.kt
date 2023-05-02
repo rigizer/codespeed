@@ -56,57 +56,54 @@ class NaverRecognizer(context: Context?, handler: Handler?, clientId: String) : 
 
     @WorkerThread
     override fun onInactive() {
-        Log.d(TAG, "Event occurred : Inactive")
+//        Log.d(TAG, "Event occurred : Inactive")
         val msg: Message = Message.obtain(mHandler, R.id.clientInactive)
         msg.sendToTarget()
     }
 
     @WorkerThread
     override fun onReady() {
-        Log.d(TAG, "Event occurred : Ready")
+//        Log.d(TAG, "Event occurred : Ready")
         val msg: Message = Message.obtain(mHandler, R.id.clientReady)
         msg.sendToTarget()
     }
 
     @WorkerThread
     override fun onRecord(speech: ShortArray?) {
-        Log.d(TAG, "Event occurred : Record")
+//        Log.d(TAG, "Event occurred : Record")
         val msg: Message = Message.obtain(mHandler, R.id.audioRecording, speech)
         msg.sendToTarget()
     }
 
     @WorkerThread
     override fun onPartialResult(result: String) {
-        Log.d(TAG, "Partial Result!! ($result)")
+//        Log.d(TAG, "Partial Result!! ($result)")
         val msg: Message = Message.obtain(mHandler, R.id.partialResult, result)
         msg.sendToTarget()
     }
 
     @WorkerThread
     override fun onEndPointDetected() {
-        Log.d(TAG, "Event occurred : EndPointDetected")
+//        Log.d(TAG, "Event occurred : EndPointDetected")
     }
 
     @WorkerThread
     override fun onResult(result: SpeechRecognitionResult) {
-        Log.d(TAG, "Final Result!! (" + result.results[0] + ")")
+//        Log.d(TAG, "Final Result!! (" + result.results[0] + ")")
         val msg: Message = Message.obtain(mHandler, R.id.finalResult, result)
         msg.sendToTarget()
     }
 
     @WorkerThread
     override fun onError(errorCode: Int) {
-        Log.d(TAG, "Error!! (" + Integer.toString(errorCode) + ")")
+//        Log.d(TAG, "Error!! (" + Integer.toString(errorCode) + ")")
         val msg: Message = Message.obtain(mHandler, R.id.recognitionError, errorCode)
         msg.sendToTarget()
     }
 
     @WorkerThread
     override fun onEndPointDetectTypeSelected(epdType: EndPointDetectType) {
-        Log.d(
-            TAG,
-            "EndPointDetectType is selected!! (" + epdType.toInteger().toString() + ")"
-        )
+//        Log.d(TAG, "EndPointDetectType is selected!! (" + epdType.toInteger().toString() + ")")
         val msg: Message = Message.obtain(mHandler, R.id.endPointDetectTypeSelected, epdType)
         msg.sendToTarget()
     }
