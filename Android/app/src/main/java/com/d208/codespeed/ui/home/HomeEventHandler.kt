@@ -6,4 +6,5 @@ interface HomeEventHandler {
     fun navigateInterviewFragment()
     fun navigateMyPageMainFragment()
     fun navigateCsArchiveStartFragment()
+    fun navigateQuizStartFragment()
 }

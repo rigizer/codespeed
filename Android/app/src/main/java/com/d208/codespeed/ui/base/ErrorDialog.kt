@@ -1,13 +1,11 @@
 package com.d208.codespeed.ui.base
 
-import android.app.Activity
 import android.app.Dialog
 import android.content.Context
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.InsetDrawable
 import android.os.Bundle
-import android.util.Log
 import android.view.ViewGroup
 import android.view.Window
 import com.d208.codespeed.databinding.ErrorDialogBinding

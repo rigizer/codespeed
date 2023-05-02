@@ -44,4 +44,10 @@ internal abstract class RepositoryModule {
     abstract fun bindUserRepository(
         userRepository: UserRepositoryImpl
     ): UserRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindQuizRepository(
+        quizRepository: QuizRepositoryImpl
+    ): QuizRepository
 }
