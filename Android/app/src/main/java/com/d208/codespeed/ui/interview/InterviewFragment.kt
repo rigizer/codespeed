@@ -22,7 +22,7 @@ import com.d208.codespeed.ui.base.UiState
 import com.d208.codespeed.ui.interview.facedetect.CameraManager
 import com.naver.speech.clientapi.SpeechRecognitionResult
 import dagger.hilt.android.AndroidEntryPoint
-import java.io.*
+import kotlinx.coroutines.*
 import java.lang.ref.WeakReference
 import kotlin.math.roundToInt
 
@@ -57,7 +57,6 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding, InterviewViewMo
 
     override fun onAttach(context: Context) {
         super.onAttach(context)
-        Log.d(TAG, "onAttach: $context")
         mainActivity = context as MainActivity
     }
 
@@ -67,25 +66,32 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding, InterviewViewMo
         naverRecognizer!!.getSpeechRecognizer()!!.initialize()
     }
 
-    override fun onResume() {
-        super.onResume()
-        mResult = ""
-        with(binding) {
-            tvSttResult.text = ""
-            btnStt.setText(R.string.title_start)
-            btnStt.isEnabled = true
-        }
-    }
-
     override fun onStop() {
         super.onStop()
         // NOTE : release() must be called on stop time.
-        naverRecognizer!!.getSpeechRecognizer()!!.release()
+        CoroutineScope(Dispatchers.Main).launch {
+            if (naverRecognizer?.getSpeechRecognizer()?.isRunning!!) {
+                withContext(Dispatchers.Main) {
+                    speechStop()
+                    delay(500)
+                }
+
+                withContext(Dispatchers.Main) {
+                    naverRecognizer?.getSpeechRecognizer()?.release()
+                }
+
+            } else {
+                naverRecognizer?.getSpeechRecognizer()?.release()
+            }
+        }
+
         releaseVoice()
 
         if (timer != null) {
             timer!!.cancel()
         }
+
+
         if (cameraManager != null) {
             cameraManager!!.stopCamera()
         }
@@ -98,20 +104,16 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding, InterviewViewMo
     }
 
     override fun initDataBinding() {
-        binding.tvSttResult.text = resources.getString(R.string.KAKAO_NATIVE_KEY)
-        binding.btnStt.setOnClickListener {
-            speechStart()
-        }
+        setObserver()
     }
 
     override fun initAfterBinding() {
         initToolbar()
-        setObserver()
+
         recognitionHandler = RecognitionHandler(this)
+
         naverRecognizer = NaverRecognizer(
-            requireContext(),
-            recognitionHandler,
-            resources.getString(R.string.NAVER_CLIENT_ID)
+            requireContext(), recognitionHandler, resources.getString(R.string.NAVER_CLIENT_ID)
         )
 
         binding.btnInterview.setOnClickListener {
@@ -131,7 +133,11 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding, InterviewViewMo
                     cameraManager!!.stopCamera()
                 }
 
-                viewModel.setInterviewMode(false)
+                CoroutineScope(Dispatchers.Main).launch {
+                    delay(1000)
+                    viewModel.setInterviewMode(false)
+                }
+
 
                 if (viewModel.questionNum == 2) {
                     val res = attitudeResult.toIntArray()
@@ -160,20 +166,28 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding, InterviewViewMo
 
         viewModel.voice.observe(viewLifecycleOwner) {
             if (it is UiState.Success) {
-                startVoice(it.data.voiceUrl)
+                CoroutineScope(Dispatchers.Main).launch {
+                    delay(300)
+                    startVoice(it.data.voiceUrl)
+                }
             }
         }
 
         viewModel.errorFunction.observe(viewLifecycleOwner) {
             when (it) {
                 // tts 음성 파일 재요청
-                1 -> showErrorDialog(dialog = ErrorDialog(mainActivity) { viewModel.getVoice() }, viewLifecycleOwner)
+                1 -> showErrorDialog(
+                    dialog = ErrorDialog(mainActivity) { viewModel.getVoice() },
+                    viewLifecycleOwner
+                )
             }
         }
     }
 
     private fun setAnswerMode() {
         releaseVoice()
+        speechStart()
+
         binding.apply {
             val questionNum = viewModel.questionNum.plus(1)
             tvInterviewProgressCur.text = questionNum.toString()
@@ -192,18 +206,26 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding, InterviewViewMo
     }
 
     private fun setQuestionMode() {
-        viewModel.getVoice()
-        binding.apply {
-            val questionNum = viewModel.questionNum.plus(1)
-            lpiInterview.progress = questionNum
-            tvInterviewProgressCur.text = questionNum.toString()
-            tvInterviewQuestion.text = viewModel.questions[viewModel.questionNum]
-            llInterviewProgressQuestion.visibility = View.VISIBLE
-            clInterviewCameraQuestion.visibility = View.VISIBLE
-            btnInterview.text = getString(R.string.content_interview_answer_start)
+        CoroutineScope(Dispatchers.Main).launch {
+            withContext(Dispatchers.Main) {
+                speechStop()
+                binding.apply {
+                    val questionNum = viewModel.questionNum.plus(1)
+                    lpiInterview.progress = questionNum
+                    tvInterviewProgressCur.text = questionNum.toString()
+                    tvInterviewQuestion.text = viewModel.questions[viewModel.questionNum]
+                    llInterviewProgressQuestion.visibility = View.VISIBLE
+                    clInterviewCameraQuestion.visibility = View.VISIBLE
+                    btnInterview.text = getString(R.string.content_interview_answer_start)
 
-            flInterviewProgressAnswer.visibility = View.GONE
-            llInterviewCameraAnswer.visibility = View.GONE
+                    flInterviewProgressAnswer.visibility = View.GONE
+                    llInterviewCameraAnswer.visibility = View.GONE
+                }
+            }
+
+            withContext(Dispatchers.Main) {
+                viewModel.getVoice()
+            }
         }
     }
 
@@ -257,6 +279,7 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding, InterviewViewMo
                         cameraManager!!.stopCamera()
                     }
                     viewInterviewBlack.visibility = View.VISIBLE
+                    speechStop()
                     toastMessage("답변 시간이 종료되었습니다.\n계속해서 다음 문제를 진행해주세요.")
                 }
             }.start()
@@ -267,75 +290,63 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding, InterviewViewMo
         smileProbResult.add(smileProb)
     }
 
-    fun speechStart() {
-        with(binding) {
-            if (!naverRecognizer?.getSpeechRecognizer()?.isRunning!!) {
-                // Start button is pushed when SpeechRecognizer's state is inactive.
-                // Run SpeechRecongizer by calling recognize().
-                mResult = ""
-                tvSttResult.text = "Connecting..."
-                btnStt.setText(R.string.title_stop)
-                naverRecognizer?.recognize()
-            } else {
-                Log.d(TAG, "stop and wait Final Result")
-                btnStt.isEnabled = false;
+    private fun speechStart() {
+        if (!naverRecognizer?.getSpeechRecognizer()?.isRunning!!) {
+            // Start button is pushed when SpeechRecognizer's state is inactive.
+            // Run SpeechRecongizer by calling recognize().
+            mResult = ""
+            naverRecognizer?.recognize()
+        }
+    }
+
+    private fun speechStop() {
+        CoroutineScope(Dispatchers.Main).launch {
+            if (naverRecognizer?.getSpeechRecognizer()?.isRunning!!) {
                 naverRecognizer?.getSpeechRecognizer()?.stop()
+                Log.d(TAG, "speechStop: $mResult")
             }
         }
     }
 
-    // Handle speech recognition Messages.
     private fun handleMessage(msg: Message) {
-        with(binding) {
-            when (msg.what) {
-                R.id.clientReady -> {
-                    // Now an user can speak.
-                    tvSttResult.text = "Connected"
-                    writer = AudioWriterPCM(
-                        Environment.getExternalStorageDirectory().absolutePath + "/NaverSpeechTest"
-                    )
-                    writer!!.open("Test")
+        when (msg.what) {
+            R.id.clientReady -> { // 스피치 시작 세팅
+                writer = AudioWriterPCM(
+                    Environment.getExternalStorageDirectory().absolutePath + "/NaverSpeechTest"
+                )
+                writer!!.open("Test")
+            }
+            R.id.audioRecording -> writer!!.write((msg.obj as ShortArray))
+            R.id.partialResult -> {
+                mResult = msg.obj.toString()
+            }
+            R.id.finalResult -> {
+                val speechRecognitionResult = msg.obj as SpeechRecognitionResult
+                val results = speechRecognitionResult.results
+                val strBuf = StringBuilder()
+                for (result in results) {
+                    strBuf.append(result)
+                    strBuf.append("\n")
                 }
-                R.id.audioRecording -> writer!!.write((msg.obj as ShortArray))
-                R.id.partialResult -> {
-                    // Extract obj property typed with String.
-                    mResult = msg.obj.toString()
-                    tvSttResult.text = mResult
+                mResult = strBuf.toString()
+            }
+            R.id.recognitionError -> {
+                if (writer != null) {
+                    writer!!.close()
                 }
-                R.id.finalResult -> {
-                    // Extract obj property typed with String array.
-                    // The first element is recognition result for speech.
-                    val speechRecognitionResult = msg.obj as SpeechRecognitionResult
-                    val results = speechRecognitionResult.results
-                    val strBuf = StringBuilder()
-                    for (result in results) {
-                        strBuf.append(result)
-                        strBuf.append("\n")
-                    }
-                    mResult = strBuf.toString()
-                    tvSttResult.text = mResult
-                }
-                R.id.recognitionError -> {
-                    if (writer != null) {
-                        writer!!.close()
-                    }
-                    mResult = "Error code : " + msg.obj.toString()
-                    tvSttResult.text = mResult
-                    btnStt.setText(R.string.title_start)
-                    btnStt.isEnabled = true
-                }
-                R.id.clientInactive -> {
-                    if (writer != null) {
-                        writer!!.close()
-                    }
-                    btnStt.setText(R.string.title_start)
-                    btnStt.isEnabled = true
+                mResult = "Error code : " + msg.obj.toString()
+            }
+            R.id.clientInactive -> {
+                if (writer != null) {
+                    writer!!.close()
+                } else {
+                    Log.d(TAG, "speechRecognizer: 음성인식이 비활성화 되었습니다.")
                 }
             }
+            else -> {}
         }
     }
 
-    // Declare handler for handling SpeechRecognizer thread's Messages.
     internal class RecognitionHandler(fragment: InterviewFragment) :
         Handler(Looper.getMainLooper()) {
         private val mFragment: WeakReference<InterviewFragment> = WeakReference(fragment)
