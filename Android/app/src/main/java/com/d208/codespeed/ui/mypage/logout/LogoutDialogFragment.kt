@@ -30,8 +30,7 @@ class LogoutDialogFragment
         viewModel.logoutSideEffect.observe(viewLifecycleOwner){
             when(it) {
                 is LogoutSideEffects.Logout -> {
-                    kakaoLogout()
-                    this.dismiss()
+                    viewModel.logout(btnClickListener)
                 }
                 is LogoutSideEffects.Cancel -> {
                     btnClickListener.onClicked(false)
@@ -49,9 +48,8 @@ class LogoutDialogFragment
         UserApiClient.instance.logout { error ->
             if (error != null){
                 btnClickListener.onClicked(false)
-                Log.e(TAG, "로그아웃 실패")
+                Log.e(TAG, "로그아웃 실패 ${error.message}")
             } else{
-                viewModel.clearJwtToken()
                 btnClickListener.onClicked(true)
                 Log.d(TAG, "로그아웃 성공")
             }
@@ -63,7 +61,6 @@ class LogoutDialogFragment
         val gso = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN).build()
         val client = GoogleSignIn.getClient(requireActivity(), gso)
         client.signOut().addOnCompleteListener {
-            viewModel.clearJwtToken()
             btnClickListener.onClicked(true)
             Log.d(TAG, "로그아웃 성공")
         }.addOnFailureListener {

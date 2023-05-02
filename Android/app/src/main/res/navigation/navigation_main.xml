@@ -142,6 +142,9 @@
                 android:name="userNickname"
                 app:argType="string"/>
         </action>
+        <action
+            android:id="@+id/action_myPageFragment_to_LoginFragment"
+            app:destination="@id/loginFragment"/>
     </fragment>
     <fragment
         android:id="@+id/interviewHistoryFragment"
