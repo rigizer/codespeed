@@ -75,29 +75,31 @@ class QuizViewModel @Inject constructor(
     // 퀴즈 문제 받기
     fun getQuizListData() = baseViewModelScope.launch {
         _quizList.postValue(UiState.Loading)
-
-//        getQuizListUseCase()
-//            .onSuccess {
-//                _quizList.postValue(UiState.Success(it.map {data -> data.toUi()}))
-//                _errorFunction.postValue(-1)
-//            }
-//            .onError {
-//                _errorFunction.postValue(1)
-//            }
-        _quizList.postValue(
-            UiState.Success(listOf(
-                QuizUiModel(1,"HTTP의 GET과 POST를 비교해서 설명하세요. 주소창에 naver.com을 치면 일어나는 일을 설명하세요.", 2,"HTTP 메소드 중 데이터가 Body에 담기는 방식은 POST이다.\nGET 방식은 데이터가 Header의 url에 담긴다."),
-                QuizUiModel(2,"TCP와 UDP의 차이점을 설명하세요.", 1,"23"),
-                QuizUiModel(3,"HTTP와 HTTPS의 차이점을 설명하세요.", 1,"23"),
-                QuizUiModel(4,"주소창에 naver.com을 치면 일어나는 일을 설명하세요.", 1,"23"),
-                QuizUiModel(5,"쿠키와 세션의 차이점을 설명하세요.", 1,"23"),
-                QuizUiModel(6,"REST와 REST API, RESTFUL에 대해 설명하세요.", 1,"23"),
-                QuizUiModel(7," DNS와 DNS 서버에 대해 설명하세요.", 1,"23"),
-                QuizUiModel(8,"URI와 URL과 URN의 차이점을 설명하세요.", 1,"23"),
-                QuizUiModel(9,"OSI 7계층에 대해 설명하세요.", 1,"23"),
-                QuizUiModel(10,"프록시 서버에 대해 설명하세요.", 1,"23"),
-            ))
-        )
+        showLoading()
+        getQuizListUseCase()
+            .onSuccess {
+                _quizList.postValue(UiState.Success(it.map {data -> data.toUi()}))
+                setError(0)
+                dismissLoading()
+            }
+            .onError {
+                dismissLoading()
+                setError(1)
+            }
+//        _quizList.postValue(
+//            UiState.Success(listOf(
+//                QuizUiModel(1,"HTTP의 GET과 POST를 비교해서 설명하세요. 주소창에 naver.com을 치면 일어나는 일을 설명하세요.", 2,"HTTP 메소드 중 데이터가 Body에 담기는 방식은 POST이다.\nGET 방식은 데이터가 Header의 url에 담긴다."),
+//                QuizUiModel(2,"TCP와 UDP의 차이점을 설명하세요.", 1,"23"),
+//                QuizUiModel(3,"HTTP와 HTTPS의 차이점을 설명하세요.", 1,"23"),
+//                QuizUiModel(4,"주소창에 naver.com을 치면 일어나는 일을 설명하세요.", 1,"23"),
+//                QuizUiModel(5,"쿠키와 세션의 차이점을 설명하세요.", 1,"23"),
+//                QuizUiModel(6,"REST와 REST API, RESTFUL에 대해 설명하세요.", 1,"23"),
+//                QuizUiModel(7," DNS와 DNS 서버에 대해 설명하세요.", 1,"23"),
+//                QuizUiModel(8,"URI와 URL과 URN의 차이점을 설명하세요.", 1,"23"),
+//                QuizUiModel(9,"OSI 7계층에 대해 설명하세요.", 1,"23"),
+//                QuizUiModel(10,"프록시 서버에 대해 설명하세요.", 1,"23"),
+//            ))
+//        )
     }
 
     // 타이머 시간 갱신
