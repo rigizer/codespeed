@@ -1,52 +1,50 @@
 package com.d208.codespeed.ui.mypage
 
-import android.util.Log
+import androidx.appcompat.widget.Toolbar
 import androidx.fragment.app.viewModels
 import com.d208.codespeed.R
-import com.d208.codespeed.databinding.FragmentMypageBinding
+import com.d208.codespeed.databinding.FragmentMyPageBinding
 import com.d208.codespeed.ui.base.BaseFragment
-import com.d208.codespeed.ui.mypage.logout.BtnClickListener
-import com.d208.codespeed.ui.mypage.logout.LogoutDialogFragment
 
-private const val TAG = "코스_MypageFragment"
-
-class MypageFragment: BaseFragment<FragmentMypageBinding, MypageViewModel>() {
-    override val layoutResourceId: Int
-        get() = R.layout.fragment_mypage
-
-    override val viewModel: MypageViewModel by viewModels()
+private const val TAG = "MyPageFragment_코드스피드"
+class MyPageFragment : BaseFragment<FragmentMyPageBinding, MyPageViewModel>() {
+    override val layoutResourceId: Int = R.layout.fragment_my_page
+    override val viewModel: MyPageViewModel by viewModels()
 
     override fun initStartView() {
         with(binding){
             vm = viewModel
+            onClickListener = viewModel
         }
     }
 
     override fun initDataBinding() {
-        viewModel.mypageSideEffects.observe(viewLifecycleOwner){
-            when(it){
-                is MypageSideEffects.Logout -> {
-                    makeLogoutDialog()
+        viewModel.myPageSideEffects.observe(viewLifecycleOwner) {
+            when(it) {
+                is MyPageSideEffects.NavigateAppInfoMainFragment -> {
+                    navigate(MyPageFragmentDirections.actionMyPageFragmentToAppInfoGraph())
+                }
+                is MyPageSideEffects.NavigateInterviewHistoryFragment -> {
+                    navigate(MyPageFragmentDirections.actionMyPageFragmentToInterviewHistoryFragment())
+                }
+                is MyPageSideEffects.NavigateUpdateUserFragment -> {
+                    navigate(MyPageFragmentDirections.actionMyPageFragmentToUpdateUserFragment(
+                        userProfileImg = null,
+                        userNickname = "NAME"
+                    ))
                 }
             }
         }
     }
 
     override fun initAfterBinding() {
+        initToolbar()
     }
 
-    // 로그아웃 dialog 생성
-    private fun makeLogoutDialog(){
-        val dialog = LogoutDialogFragment()
-        dialog.show(childFragmentManager, null)
-        dialog.setBtnClickListener(object : BtnClickListener{
-            override fun onClicked(logoutClick: Boolean) {
-                if (logoutClick){
-                    navigate(
-                        MypageFragmentDirections.actionMypageFragmentToLoginFragment()
-                    )
-                }
-            }
-        })
+    private fun initToolbar() {
+        val toolbar : Toolbar = binding.layoutToolbar.tbToolbar
+        toolbar.initToolbar("마이페이지", isBlack = true, isBackAvailable = true){
+            popBackStack()
+        }
     }
 }
