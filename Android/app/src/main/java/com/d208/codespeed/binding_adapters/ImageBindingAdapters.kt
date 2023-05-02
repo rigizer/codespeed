@@ -8,6 +8,7 @@ import com.bumptech.glide.Glide
 import com.d208.codespeed.R
 import com.d208.codespeed.ui.base.UiState
 import com.d208.codespeed.ui.base.successOrNull
+import java.io.File
 import com.d208.codespeed.ui.home.HomeUserInfoUiModel
 
 
@@ -23,15 +24,25 @@ object ImageBindingAdapters {
     }
 
     @JvmStatic
-    @BindingAdapter("profileImgByUri")
-    fun ImageView.bindProfileImageViewByUri(uri: UiState<Uri?>) {
-        // Glide를 통한 이미지 적용
-        val realUri = uri.successOrNull()
-        Glide.with(this.context)
-            .load(realUri)
-            .placeholder(R.drawable.ic_profile_default)
-            .circleCrop()
-            .into(this)
+    @BindingAdapter("profileImgByUrl", "profileImgByFile")
+    fun ImageView.bindProfileImageViewByUrlOrFile(
+        url: String?,
+        file: File?
+    ) {
+        // 회원 정보 수정의 프로필 이미지 변경
+        if (url != null){
+            Glide.with(context)
+                .load(url)
+                .placeholder(R.drawable.ic_profile_default)
+                .circleCrop()
+                .into(this)
+        } else{
+            Glide.with(context)
+                .load(file)
+                .placeholder(R.drawable.ic_profile_default)
+                .circleCrop()
+                .into(this)
+        }
     }
 
     @JvmStatic

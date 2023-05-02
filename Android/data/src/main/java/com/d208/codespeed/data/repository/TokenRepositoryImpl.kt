@@ -17,7 +17,7 @@ internal class TokenRepositoryImpl @Inject constructor(
 ) : TokenRepository{
     override suspend fun getJwtByKakaoAPI(accessToken: String, fcmToken: String): NetworkResult<JwtResponseModel> {
         return handleApi {
-            tokenApi.getUserInfoByKakao(
+            tokenApi.getJwtByKakaoAPI(
                 jwtRequestDto = JwtRequestDto(accessToken, fcmToken)
             ).result.toDomain()
         }
