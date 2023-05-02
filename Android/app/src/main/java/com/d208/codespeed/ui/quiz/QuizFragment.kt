@@ -65,7 +65,11 @@ class QuizFragment : BaseFragment<FragmentQuizBinding, QuizViewModel>() {
 
         viewModel.errorFunction.observe(viewLifecycleOwner){
             when(it){
-                1 -> showErrorDialog(dialog = ErrorDialog(mainActivity) { viewModel.getQuizListData()}, viewLifecycleOwner)
+                0 -> initTimer()
+                1 -> {
+                    showErrorDialog(dialog = ErrorDialog(mainActivity) { viewModel.getQuizListData()}, viewLifecycleOwner)
+                    timer?.cancel()
+                }
             }
         }
     }
@@ -104,10 +108,6 @@ class QuizFragment : BaseFragment<FragmentQuizBinding, QuizViewModel>() {
                 withContext(Dispatchers.IO){ // 퀴즈 정보 받기
                     delay(4000)
                     viewModel.getQuizListData()
-                }
-
-                withContext(Dispatchers.Main){ // 정보를 받으면 타이머 시작
-                    initTimer()
                 }
             }
         }
