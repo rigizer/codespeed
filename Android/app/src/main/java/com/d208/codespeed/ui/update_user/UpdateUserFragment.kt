@@ -1,6 +1,5 @@
 package com.d208.codespeed.ui.update_user
 
-import android.Manifest
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
@@ -9,7 +8,6 @@ import android.net.Uri
 import android.provider.MediaStore.Images
 import android.util.Log
 import android.view.View
-import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.widget.Toolbar
 import androidx.core.content.ContextCompat
@@ -20,8 +18,9 @@ import androidx.navigation.fragment.navArgs
 import com.d208.codespeed.R
 import com.d208.codespeed.databinding.FragmentUpdateUserBinding
 import com.d208.codespeed.ui.base.BaseFragment
+import com.d208.codespeed.util.PermissionUtil
 import com.d208.codespeed.util.gallery.FileSize
-import com.d208.codespeed.util.gallery.OpenSettingPermission
+import com.gun0912.tedpermission.PermissionListener
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.*
 import java.io.File
@@ -36,17 +35,16 @@ class UpdateUserFragment: BaseFragment<FragmentUpdateUserBinding, UpdateUserView
     override val viewModel: UpdateUserViewModel by viewModels()
 
     private val args: UpdateUserFragmentArgs by navArgs()
-    private lateinit var openSettingPermission: OpenSettingPermission
-    private lateinit var reqPermission: ActivityResultLauncher<String>
+
+    companion object{
+        private var instance: UpdateUserFragment? = null
+        fun getInstance(): UpdateUserFragment? {
+            return instance
+        }
+    }
 
     override fun initStartView() {
-        openSettingPermission = OpenSettingPermission(
-            this@UpdateUserFragment,
-            resources.getString(
-                R.string.title_chk_storage_permission
-            )
-        )
-        reqPermission = requestPermission()
+        instance = this
 
         with(binding){
             vm = viewModel
@@ -223,13 +221,9 @@ class UpdateUserFragment: BaseFragment<FragmentUpdateUserBinding, UpdateUserView
         dialog.apply {
             setItems(menuItems) { dialogInterface, dialogPos ->
                 if (dialogPos != 0) {  // 프로필 수정
-                    reqPermission.launch(
-                        Manifest.permission.READ_EXTERNAL_STORAGE
-                    )
-
+                    requestPermission()
                 } else {  // 기본으로 변경
                     viewModel.apply {
-                        Log.d(TAG, "makeDialog: ${profileImg.value}")
                         if(
                             profileImg.value != null ||
                             profileImg.value != File("")
@@ -269,8 +263,8 @@ class UpdateUserFragment: BaseFragment<FragmentUpdateUserBinding, UpdateUserView
 
     // 이미지뷰에 이미지 띄우기
     private fun setImg(uri: Uri){
-        val fileSize = FileSize(this)
-        if (!fileSize.getFileSize(uri)){
+        //val fileSize = FileSize
+        if (!FileSize.getFileSize(uri)){
             viewModel.setProfileImg(null)
             toastMessage(
                 resources.getString(
@@ -288,16 +282,15 @@ class UpdateUserFragment: BaseFragment<FragmentUpdateUserBinding, UpdateUserView
     }
 
     // 미디어 접근권한
-    private fun requestPermission(): ActivityResultLauncher<String> {
-        return registerForActivityResult(
-            ActivityResultContracts.RequestPermission()
-        ){
-            if (it){
+    private fun requestPermission(){
+        PermissionUtil.getGalleryPermission(object : PermissionListener {
+            override fun onPermissionGranted() {
                 openGallery()
-            } else{
-                openSettingPermission.disagreePermission()
             }
-        }
+
+            override fun onPermissionDenied(deniedPermissions: MutableList<String>?) {
+            }
+        })
     }
 
     // toolBar 설정
