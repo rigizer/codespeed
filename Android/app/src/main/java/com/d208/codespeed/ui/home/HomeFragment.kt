@@ -52,7 +52,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
         viewModel.homeSideEffects.observe(viewLifecycleOwner) {
             when (it) {
                 is HomeSideEffects.ShowToast -> {
-                    toastMessage(it.content)
+//                    toastMessage(it.content)
                 }
                 is HomeSideEffects.NavigateInterViewFragment -> {
                     navigate(HomeFragmentDirections.actionHomeFragmentToInterviewGraph())

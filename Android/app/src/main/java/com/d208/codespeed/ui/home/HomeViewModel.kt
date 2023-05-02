@@ -40,10 +40,6 @@ class HomeViewModel @Inject constructor(
     private val _bestList = MutableLiveData<UiState<List<BestQuestionUiModel>>>(UiState.Loading)
     val bestList: LiveData<UiState<List<BestQuestionUiModel>>> get() = _bestList
 
-    // 에러가 발생하였을 때 재요청 하는 함수 LiveData
-    private val _errorFunction = MutableLiveData(-1)
-    val errorFunction: LiveData<Int> get() = _errorFunction
-
     // 유저 정보 조회
     fun getUserInfoData() {
         baseViewModelScope.launch {
@@ -53,11 +49,10 @@ class HomeViewModel @Inject constructor(
                 .onSuccess {
                         _userInfo.postValue(UiState.Success(it.toUi()))
                         getList()
-                        _errorFunction.postValue(-1)
                 }
                 .onError { e ->
                     _userInfo.postValue(UiState.Error(e))
-                    _errorFunction.postValue(1)
+                    setError(1)
                 }
         }
     }
@@ -74,11 +69,10 @@ class HomeViewModel @Inject constructor(
                 .onSuccess {
                     // 데이터 통신 성공, 데이터바인딩을 하거나 이벤트(화면전환, 다이얼로그 표시 등)을 표시
                     _bestList.postValue(UiState.Success(it.map { data -> data.toUi() }))
-                    _errorFunction.postValue(-1)
                 }
                 .onError { e ->
                     // 해당 오류가 어떤 오류인지 분류 -> 커스텀 예외에 걸린다면 해당 로직에 맞게 처리 가능
-                    _errorFunction.postValue(2)
+                    setError(2)
                 }
         }
     }
