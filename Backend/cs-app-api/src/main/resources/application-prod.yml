@@ -7,7 +7,7 @@ spring:
 
   data:
     redis:
-      host: localhost
+      host: redisdb
       port: 6379
       password: REMOVED
 
