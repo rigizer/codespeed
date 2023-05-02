@@ -17,6 +17,7 @@ import com.d208.codespeed.R
 import com.d208.codespeed.databinding.FragmentInterviewBinding
 import com.d208.codespeed.ui.activities.MainActivity
 import com.d208.codespeed.ui.base.BaseFragment
+import com.d208.codespeed.ui.base.ErrorDialog
 import com.d208.codespeed.ui.base.UiState
 import com.d208.codespeed.ui.interview.facedetect.CameraManager
 import com.naver.speech.clientapi.SpeechRecognitionResult
@@ -27,9 +28,11 @@ import kotlin.math.roundToInt
 
 
 private const val TAG = "InterviewFragment_코드스피드"
+
 @RequiresApi(Build.VERSION_CODES.O)
 @AndroidEntryPoint
-class InterviewFragment : BaseFragment<FragmentInterviewBinding,InterviewViewModel>(),AudioManager.OnAudioFocusChangeListener {
+class InterviewFragment : BaseFragment<FragmentInterviewBinding, InterviewViewModel>(),
+    AudioManager.OnAudioFocusChangeListener {
     override val layoutResourceId: Int
         get() = R.layout.fragment_interview
 
@@ -54,6 +57,7 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding,InterviewViewMod
 
     override fun onAttach(context: Context) {
         super.onAttach(context)
+        Log.d(TAG, "onAttach: $context")
         mainActivity = context as MainActivity
     }
 
@@ -88,7 +92,7 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding,InterviewViewMod
     }
 
     override fun initStartView() {
-        with(binding){
+        with(binding) {
             vm = viewModel
         }
     }
@@ -104,7 +108,11 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding,InterviewViewMod
         initToolbar()
         setObserver()
         recognitionHandler = RecognitionHandler(this)
-        naverRecognizer = NaverRecognizer(requireContext(), recognitionHandler, resources.getString(R.string.NAVER_CLIENT_ID))
+        naverRecognizer = NaverRecognizer(
+            requireContext(),
+            recognitionHandler,
+            resources.getString(R.string.NAVER_CLIENT_ID)
+        )
 
         binding.btnInterview.setOnClickListener {
             if (viewModel.isAnswerMode.value == true) {
@@ -127,7 +135,11 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding,InterviewViewMod
 
                 if (viewModel.questionNum == 2) {
                     val res = attitudeResult.toIntArray()
-                    navigate(InterviewFragmentDirections.actionInterviewFragmentToInterviewFinishFragment(res))
+                    navigate(
+                        InterviewFragmentDirections.actionInterviewFragmentToInterviewFinishFragment(
+                            res
+                        )
+                    )
                 } else {
                     viewModel.setQuestionNum()
                 }
@@ -146,12 +158,18 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding,InterviewViewMod
             }
         }
 
-        viewModel.voice.observe(viewLifecycleOwner){
-            when(it){
+        viewModel.voice.observe(viewLifecycleOwner) {
+            when (it) {
                 is UiState.Success -> {
                     startVoice(it.data.voiceUrl)
                 }
                 else -> {}
+            }
+        }
+
+        viewModel.errorFunction.observe(viewLifecycleOwner) {
+            when (it) {
+                0 -> showErrorDialog(dialog = ErrorDialog(mainActivity) { viewModel.getVoice() }, viewLifecycleOwner) // tts 음성 파일 재요청
             }
         }
     }
@@ -192,11 +210,10 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding,InterviewViewMod
     }
 
 
-
     private fun initToolbar() {
-        val toolbar : Toolbar = binding.layoutToolbar.tbToolbar
+        val toolbar: Toolbar = binding.layoutToolbar.tbToolbar
         toolbar.setTitleTextColor(ContextCompat.getColor(requireContext(), R.color.white))
-        toolbar.initToolbar("모의 면접", isBlack = false, isBackAvailable = true){
+        toolbar.initToolbar("모의 면접", isBlack = false, isBackAvailable = true) {
             popBackStack()
         }
     }
@@ -214,7 +231,12 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding,InterviewViewMod
 
     private fun startTimer() {
         binding.apply {
-            cpiInterviewCounter.setIndicatorColor(ContextCompat.getColor(requireContext(), R.color.emerald_400))
+            cpiInterviewCounter.setIndicatorColor(
+                ContextCompat.getColor(
+                    requireContext(),
+                    R.color.emerald_400
+                )
+            )
 
             timer = object : CountDownTimer(60000, 1000) {
                 override fun onTick(millisUntilFinished: Long) {
@@ -223,9 +245,15 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding,InterviewViewMod
                     btnInterviewCounter.text = secondsUntilFinished.toString()
 
                     if (secondsUntilFinished <= 10) {
-                        cpiInterviewCounter.setIndicatorColor(ContextCompat.getColor(requireContext(), R.color.sunset))
+                        cpiInterviewCounter.setIndicatorColor(
+                            ContextCompat.getColor(
+                                requireContext(),
+                                R.color.sunset
+                            )
+                        )
                     }
                 }
+
                 override fun onFinish() {
                     if (cameraManager != null) {
                         cameraManager!!.stopCamera()
@@ -241,9 +269,9 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding,InterviewViewMod
         smileProbResult.add(smileProb)
     }
 
-    fun speechStart(){
+    fun speechStart() {
         with(binding) {
-            if(!naverRecognizer?.getSpeechRecognizer()?.isRunning!!) {
+            if (!naverRecognizer?.getSpeechRecognizer()?.isRunning!!) {
                 // Start button is pushed when SpeechRecognizer's state is inactive.
                 // Run SpeechRecongizer by calling recognize().
                 mResult = ""
@@ -310,7 +338,8 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding,InterviewViewMod
     }
 
     // Declare handler for handling SpeechRecognizer thread's Messages.
-    internal class RecognitionHandler(fragment: InterviewFragment) : Handler(Looper.getMainLooper()) {
+    internal class RecognitionHandler(fragment: InterviewFragment) :
+        Handler(Looper.getMainLooper()) {
         private val mFragment: WeakReference<InterviewFragment> = WeakReference(fragment)
 
         override fun handleMessage(msg: Message) {
@@ -320,7 +349,7 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding,InterviewViewMod
     }
 
     // 서버에서 받은 Clova Voice 재생
-    private fun startVoice(voiceUrl: String){
+    private fun startVoice(voiceUrl: String) {
         try {
             mediaPlayer = MediaPlayer().apply {
                 setAudioAttributes(
@@ -336,7 +365,7 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding,InterviewViewMod
                     it.start()
                 }
             }
-        }catch (e:Exception){
+        } catch (e: Exception) {
             Log.d(TAG, "재생 오류 발생: ${e.message}")
         }
 
@@ -358,8 +387,8 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding,InterviewViewMod
     }
 
     // MediaPlayer 해지
-    private fun releaseVoice(){
-        if(mediaPlayer != null) {
+    private fun releaseVoice() {
+        if (mediaPlayer != null) {
             mediaPlayer!!.release()
             mediaPlayer = null
         }
