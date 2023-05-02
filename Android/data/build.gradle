@@ -18,6 +18,7 @@ android {
 
         buildConfigField("String", "NAVER_CLIENT_ID", properties.getProperty('naver.client.id'))
         buildConfigField("String", "NAVER_CLIENT_SECRET", properties.getProperty('naver.client.secret'))
+
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         consumerProguardFiles "consumer-rules.pro"
     }

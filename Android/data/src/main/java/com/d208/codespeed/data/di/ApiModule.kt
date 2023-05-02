@@ -9,10 +9,8 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import retrofit2.Retrofit
-import retrofit2.create
 import javax.inject.Named
 import javax.inject.Singleton
-
 
 /**
  * Hilt의 의존성 주입 시기는 컴파일(즉, 컴파일에서 의존성 주입 오류가 나오면 실행이 안된다)
@@ -65,8 +63,16 @@ internal object ApiModule {
     @Singleton
     fun provideArchiveApi(
         @Named("Auth") retrofit: Retrofit
-    ): ArchiveApi {
+    ): ArchiveApi{
         return retrofit.create(ArchiveApi::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun provideQuizApi(
+        @Named("Auth") retrofit: Retrofit
+    ): QuizApi{
+        return retrofit.create(QuizApi::class.java)
     }
 
     @Provides

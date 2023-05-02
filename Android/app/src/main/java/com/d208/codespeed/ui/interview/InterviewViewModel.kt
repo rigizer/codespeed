@@ -62,12 +62,9 @@ class InterviewViewModel @Inject constructor(
                 dismissLoading()
             }
             .onError { e ->
+                catchError(e)
                 dismissLoading()
-                when (e) {
-                    is ServerNotFoundException -> Log.e(TAG, "checkAppState: 서버 찾지 못함")
-                    is InternalServerErrorException -> Log.e(TAG, "checkAppState: 서버 내부 오류")
-                    else -> catchError(e)
-                }
+                setError(0)
             }
     }
 
