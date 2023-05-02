@@ -61,6 +61,7 @@ class UpdateUserViewModel @Inject constructor(
     // 닉네임 중복 체크
     suspend fun chkExistNickname(nickname: String){
         baseViewModelScope.launch {
+            showLoading()
             chkNicknameApi(nickname)
                 .onSuccess {
                     setNicknameState(it)
@@ -72,6 +73,7 @@ class UpdateUserViewModel @Inject constructor(
                         else -> catchError(e)
                     }
                 }
+            dismissLoading()
         }
     }
 

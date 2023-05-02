@@ -98,7 +98,7 @@ class UpdateUserFragment: BaseFragment<FragmentUpdateUserBinding, UpdateUserView
             withContext(Dispatchers.IO) {
                 viewModel.chkExistNickname(nickname)
             }
-            delay(150)
+            delay(300)
             binding.tvFragmentUpdateUserNicknameChk.visibility = View.VISIBLE
         }
     }
