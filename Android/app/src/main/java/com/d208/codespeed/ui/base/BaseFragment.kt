@@ -236,22 +236,4 @@ abstract class BaseFragment<T : ViewDataBinding, R : BaseViewModel> : Fragment()
             requireActivity().getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
         ime.hideSoftInputFromWindow(view?.windowToken, 0)
     }
-
-    fun showDialog(
-        dialog: Dialog,
-        lifecycleOwner: LifecycleOwner?,
-        cancelable: Boolean = true,
-        dismissHandler: (() -> Unit)? = null,
-    ) {
-        val targetEvent = if (cancelable) Lifecycle.Event.ON_STOP else Lifecycle.Event.ON_DESTROY
-        val observer = LifecycleEventObserver { _: LifecycleOwner, event: Lifecycle.Event ->
-            if (event == targetEvent && dialog.isShowing) {
-                dialog.dismiss()
-                dismissHandler?.invoke()
-            }
-        }
-        dialog.show()
-        lifecycleOwner?.lifecycle?.addObserver(observer)
-        dialog.setOnDismissListener { lifecycleOwner?.lifecycle?.removeObserver(observer) }
-    }
 }

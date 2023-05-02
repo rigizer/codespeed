@@ -47,7 +47,7 @@
                     android:text="@string/title_logout"
                     android:textColor="@color/white"
                     android:textSize="13sp"
-                    app:onSingleClick="@{() -> vm.logout()}"/>
+                    app:onSingleClick="@{() -> vm.logoutClickEvent()}"/>
 
                 <androidx.appcompat.widget.AppCompatButton
                     android:id="@+id/btn_dialog_cancel"
@@ -59,7 +59,7 @@
                     android:text="@string/title_cancel"
                     android:textColor="@color/emerald_600"
                     android:textSize="13sp"
-                    app:onSingleClick="@{() -> vm.cancel()}"/>
+                    app:onSingleClick="@{() -> vm.cancelClickEvent()}"/>
             </LinearLayout>
 
         </LinearLayout>
