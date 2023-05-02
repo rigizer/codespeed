@@ -159,17 +159,15 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding, InterviewViewMo
         }
 
         viewModel.voice.observe(viewLifecycleOwner) {
-            when (it) {
-                is UiState.Success -> {
-                    startVoice(it.data.voiceUrl)
-                }
-                else -> {}
+            if (it is UiState.Success) {
+                startVoice(it.data.voiceUrl)
             }
         }
 
         viewModel.errorFunction.observe(viewLifecycleOwner) {
             when (it) {
-                0 -> showErrorDialog(dialog = ErrorDialog(mainActivity) { viewModel.getVoice() }, viewLifecycleOwner) // tts 음성 파일 재요청
+                // tts 음성 파일 재요청
+                1 -> showErrorDialog(dialog = ErrorDialog(mainActivity) { viewModel.getVoice() }, viewLifecycleOwner)
             }
         }
     }
