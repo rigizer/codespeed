@@ -128,6 +128,14 @@ abstract class BaseFragment<T : ViewDataBinding, R : BaseViewModel> : Fragment()
             if (it) showLoadingDialog()
             else dismissLoadingDialog()
         }
+
+        viewModel.errorFunction.observe(viewLifecycleOwner){ // 0은 로딩 애니메이션 사라지고 토큰이 만료되어서 로그아웃
+            when(it){
+                0 -> {
+                    dismissLoadingDialog()
+                }
+            }
+        }
     }
 
     override fun onDestroy() {
