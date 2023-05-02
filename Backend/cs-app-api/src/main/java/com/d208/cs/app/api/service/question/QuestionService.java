@@ -10,6 +10,7 @@ import com.d208.cs.common.entity.question.Question;
 import com.d208.cs.common.entity.question.QuestionBookmark;
 import com.d208.cs.common.entity.question.QuestionLike;
 import com.d208.cs.common.repository.category.CategoryRepository;
+import com.d208.cs.common.repository.question.AnswerRepository;
 import com.d208.cs.common.repository.question.QuestionBookmarkRepository;
 import com.d208.cs.common.repository.question.QuestionLikeRepository;
 import com.d208.cs.common.repository.question.QuestionRepository;
@@ -37,6 +38,7 @@ public class QuestionService implements BoardServiceWithFilter {
     private final QuestionLikeRepository questionLikeRepository;
     private final QuestionBookmarkRepository questionBookmarkRepository;
     private final CategoryRepository categoryRepository;
+    private final AnswerRepository answerRepository;
 
     @Override
     public Page<QuestionResponseDTO> getList(Member member, int page, int rowPerPage, int orderBy, String categoryFilter) {
@@ -79,10 +81,13 @@ public class QuestionService implements BoardServiceWithFilter {
                 int bookmarkCnt = Long.valueOf(questionBookmarkRepository.countByQuestion(question)).intValue();
                 Optional<QuestionBookmark> questionBookmark = questionBookmarkRepository.findByQuestionAndMember(question, member);
 
+                int answerCnt = answerRepository.countByQuestion(question);
+
                 return QuestionResponseDTO.builder()
                         .id(question.getId())
-                        .memberId(question.getMember().getId())
-                        .memberNickname((question.getMember().getNickname()))
+                        .isWriter(question.getMember().getId() == member.getId())
+                        .memberNickname(question.getMember().getNickname())
+                        .profileImg(question.getMember().getProfileImg())
                         .categoryId(question.getCategory().getId())
                         .title(question.getTitle())
                         .isDeleted(question.isDeleted())
@@ -90,6 +95,7 @@ public class QuestionService implements BoardServiceWithFilter {
                         .isLike(questionLike.isPresent())
                         .bookmarkCnt(bookmarkCnt)
                         .isBookmark(questionBookmark.isPresent())
+                        .answerCnt(answerCnt)
                         .build();
             });
         } catch (RuntimeException e) {
@@ -108,17 +114,26 @@ public class QuestionService implements BoardServiceWithFilter {
         }
 
         int likeCnt = Long.valueOf(questionLikeRepository.countByQuestion(question)).intValue();
+        Optional<QuestionLike> questionLike = questionLikeRepository.findByQuestionAndMember(question, member);
+
+        int bookmarkCnt = Long.valueOf(questionBookmarkRepository.countByQuestion(question)).intValue();
         Optional<QuestionBookmark> questionBookmark = questionBookmarkRepository.findByQuestionAndMember(question, member);
+
+        int answerCnt = answerRepository.countByQuestion(question);
 
         return QuestionResponseDTO.builder()
                 .id(question.getId())
-                .memberId(question.getMember().getId())
+                .isWriter(question.getMember().getId() == member.getId())
                 .memberNickname((question.getMember().getNickname()))
+                .profileImg(question.getMember().getProfileImg())
                 .categoryId(question.getCategory().getId())
                 .title(question.getTitle())
                 .isDeleted(question.isDeleted())
                 .likeCnt(likeCnt)
-                .isLike(questionBookmark.isPresent())
+                .isLike(questionLike.isPresent())
+                .bookmarkCnt(bookmarkCnt)
+                .isBookmark(questionBookmark.isPresent())
+                .answerCnt(answerCnt)
                 .build();
     }
 
@@ -224,18 +239,18 @@ public class QuestionService implements BoardServiceWithFilter {
             throw new RuntimeException("삭제된 게시물입니다");
         }
 
-        Optional<QuestionLike> like = questionLikeRepository.findByQuestionAndMember(question, new Member());
+        Optional<QuestionLike> like = questionLikeRepository.findByQuestionAndMember(question, member);
         if (like.isPresent()) {
+            questionLikeRepository.delete(like.get());
+
+            return false;
+        } else {
             QuestionLike questionLike = new QuestionLike();
             questionLike.setMember(member);
             questionLike.setQuestion(question);
             questionLikeRepository.save(questionLike);
 
             return true;
-        } else {
-            questionLikeRepository.delete(like.get());
-
-            return false;
         }
     }
 
@@ -248,18 +263,18 @@ public class QuestionService implements BoardServiceWithFilter {
             throw new RuntimeException("삭제된 게시물입니다");
         }
 
-        Optional<QuestionBookmark> bookmark = questionBookmarkRepository.findByQuestionAndMember(question, new Member());
+        Optional<QuestionBookmark> bookmark = questionBookmarkRepository.findByQuestionAndMember(question, member);
         if (bookmark.isPresent()) {
+            questionBookmarkRepository.delete(bookmark.get());
+
+            return false;
+        } else {
             QuestionBookmark questionBookmark = new QuestionBookmark();
             questionBookmark.setMember(member);
             questionBookmark.setQuestion(question);
             questionBookmarkRepository.save(questionBookmark);
 
             return true;
-        } else {
-            questionBookmarkRepository.delete(bookmark.get());
-
-            return false;
         }
     }
 }

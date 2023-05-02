@@ -7,8 +7,9 @@ import lombok.*;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class QuestionResponseDTO {
     private int id;
-    private int memberId;
+    private boolean isWriter;
     private String memberNickname;
+    private String profileImg;
     private int categoryId;
     private String title;
     private boolean isDeleted;
@@ -16,12 +17,14 @@ public class QuestionResponseDTO {
     private boolean isLike;
     private int bookmarkCnt;
     private boolean isBookmark;
+    private int answerCnt;
 
     @Builder
-    public QuestionResponseDTO(int id, int memberId, String memberNickname, int categoryId, String title, boolean isDeleted, int likeCnt, boolean isLike, int bookmarkCnt, boolean isBookmark) {
+    public QuestionResponseDTO(int id, boolean isWriter, String memberNickname, String profileImg, int categoryId, String title, boolean isDeleted, int likeCnt, boolean isLike, int bookmarkCnt, boolean isBookmark, int answerCnt) {
         this.id = id;
-        this.memberId = memberId;
+        this.isWriter = isWriter;
         this.memberNickname = memberNickname;
+        this.profileImg = profileImg;
         this.categoryId = categoryId;
         this.title = title;
         this.isDeleted = isDeleted;
@@ -29,5 +32,6 @@ public class QuestionResponseDTO {
         this.isLike = isLike;
         this.bookmarkCnt = bookmarkCnt;
         this.isBookmark = isBookmark;
+        this.answerCnt = answerCnt;
     }
 }
