@@ -36,6 +36,6 @@ public class Interview extends BaseEntity {
     private String title;
 
     @NotNull
-    @Column(length = 200)
+    @Column(length = 600)
     private String content;
 }
