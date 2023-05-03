@@ -56,7 +56,7 @@ CREATE TABLE IF NOT EXISTS "interview"
     "id"          INTEGER      NOT NULL AUTO_INCREMENT,
     "created_at"  BIGINT DEFAULT NULL,
     "updated_at"  BIGINT DEFAULT NULL,
-    "content"     varchar(200) NOT NULL,
+    "content"     varchar(600) NOT NULL,
     "title"       varchar(200) NOT NULL,
     "category_id" INTEGER      NOT NULL,
     "member_id"   INTEGER      NOT NULL
