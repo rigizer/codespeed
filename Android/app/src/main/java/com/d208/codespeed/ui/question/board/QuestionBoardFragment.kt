@@ -77,11 +77,14 @@ class QuestionBoardFragment: BaseFragment<FragmentQuestionBoardBinding, Question
                     SortBottomDialogFragment().show(childFragmentManager, null)
                 }
                 is QuestionBoardSideEffects.WriteFabClick -> {
-
+                    navigate(
+                        QuestionBoardFragmentDirections.actionQuestionBoardFragmentToAddQuestionFragment()
+                    )
                 }
                 is QuestionBoardSideEffects.ListItemClick -> {
                     navigate(
                         QuestionBoardFragmentDirections.actionQuestionBoardFragmentToQuestionDetailFragment(
+                            viewModel.questionId.value!!,
                             it.questionItemContent
                         )
                     )

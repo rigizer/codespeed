@@ -21,6 +21,9 @@ class QuestionBoardViewModel: BaseViewModel(), QuestionBoardEventHandler {
     private val _questionList = MutableLiveData<UiState<MutableList<QuestionItemContent>>>(UiState.Loading)
     val questionList: LiveData<UiState<MutableList<QuestionItemContent>>> = _questionList
 
+    private val _questionId = MutableLiveData<Int>()
+    val questionId: LiveData<Int> get() = _questionId
+
     // chip 상태 초기화
     fun getChipsClickStateMap(){
         baseViewModelScope.launch {
@@ -101,6 +104,10 @@ class QuestionBoardViewModel: BaseViewModel(), QuestionBoardEventHandler {
             _chipsClickState.value!!.successOrNull()!![key] =
                 !_chipsClickState.value!!.successOrNull()!![key]!!
         }
+    }
+
+    fun setQuestionId(id: Int){
+        _questionId.postValue(id)
     }
 
     override fun networkChipClickEvent() {
