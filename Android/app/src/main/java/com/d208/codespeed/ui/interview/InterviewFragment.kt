@@ -133,6 +133,8 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding, InterviewViewMo
                     cameraManager!!.stopCamera()
                 }
 
+                viewModel.addAnswerData(InterViewAnswerUiModel(1,mResult!!))
+
                 CoroutineScope(Dispatchers.Main).launch {
                     delay(1000)
                     viewModel.setInterviewMode(false)

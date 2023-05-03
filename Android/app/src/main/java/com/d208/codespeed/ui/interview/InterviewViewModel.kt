@@ -1,6 +1,7 @@
 package com.d208.codespeed.ui.interview
 
 import android.annotation.SuppressLint
+import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.d208.codespeed.common.SingleLiveEvent
@@ -48,6 +49,10 @@ class InterviewViewModel @Inject constructor(
     private val _voice = MutableLiveData<UiState<VoiceModel>>(UiState.Loading)
     val voice: LiveData<UiState<VoiceModel>> get() = _voice
 
+    // 사용자 모의 면접 문제 답변 리스트
+    private val _answerList = mutableListOf<InterViewAnswerUiModel>()
+    val answerList: MutableList<InterViewAnswerUiModel> get() = _answerList
+
     fun getVoice() = baseViewModelScope.launch {
         _voice.postValue(UiState.Loading)
         showLoading()
@@ -61,6 +66,11 @@ class InterviewViewModel @Inject constructor(
                 dismissLoading()
                 setError(1)
             }
+    }
+    
+    fun addAnswerData(data: InterViewAnswerUiModel){
+        _answerList.add(data)
+        Log.d(TAG, "addAnswerData: $_answerList")
     }
 
 }
