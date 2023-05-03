@@ -22,7 +22,7 @@ internal class AuthInterceptor @Inject constructor(
         var jwtToken = ""
         runBlocking {
             authSharedPreference.accessToken?.let {
-                jwtToken = it
+                jwtToken = "Bearer $it"
             }
         }
 
