@@ -1,0 +1,282 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <data>
+
+        <variable
+            name="vm"
+            type="com.d208.codespeed.ui.quiz.QuizViewModel" />
+
+        <variable
+            name="onClickListener"
+            type="com.d208.codespeed.ui.quiz.QuizEventHandler" />
+    </data>
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/emerald_600"
+        tools:context=".ui.quiz.QuizFragment">
+
+        <include
+            android:id="@+id/tb_quiz"
+            layout="@layout/common_toolbar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <LinearLayout
+            android:id="@+id/ll_quiz_progress"
+            android:layout_width="0dp"
+            android:layout_height="100dp"
+            android:orientation="vertical"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/tb_quiz">
+
+            <LinearLayout
+                android:id="@+id/ll_quiz_progress_question"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:id="@+id/ll_quiz_progress_indicator"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="30dp"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/tv_quiz_progress"
+                        style="@style/TextViewBold.Size14"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/title_interview_question"
+                        android:textColor="@color/white" />
+
+                    <TextView
+                        android:id="@+id/tv_quiz_progress_cur"
+                        style="@style/TextViewBold.Size14"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="4dp"
+                        android:text="@{vm.quizProgress}"
+                        android:textColor="@color/white" />
+                </LinearLayout>
+
+                <com.google.android.material.progressindicator.LinearProgressIndicator
+                    android:id="@+id/lpi_quiz"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="30dp"
+                    android:layout_marginTop="10dp"
+                    android:max="10"
+                    android:progress="@{vm.quizIndex+1}"
+                    app:indicatorColor="@color/emerald_400"
+                    app:indicatorDirectionLinear="leftToRight"
+                    app:trackColor="@color/white"
+                    app:trackCornerRadius="4dp"
+                    app:trackThickness="10dp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <FrameLayout
+            android:id="@+id/fl_quiz_progress_question"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:elevation="20dp"
+            app:layout_constraintBottom_toTopOf="@id/cv_quiz"
+            app:layout_constraintTop_toBottomOf="@id/ll_quiz_progress"
+            app:quizQuestionVisible="@{vm.quizStatus}">
+
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/btn_quiz_question"
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:layout_gravity="center"
+                android:background="@drawable/bg_circle_white"
+                android:clickable="false"
+                app:quizTimeText="@{vm.timerCount}"
+                android:fontFamily="@font/noto_sans_kr_black"
+                android:textSize="18sp" />
+
+            <com.google.android.material.progressindicator.CircularProgressIndicator
+                android:id="@+id/cpi_quiz_counter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:max="60"
+                android:progress="@{vm.timerCount}"
+                app:quizTimer="@{vm.timerCount}"
+                app:indicatorDirectionCircular="counterclockwise"
+                app:indicatorColor="@color/emerald_400"
+                app:indicatorSize="80dp"
+                app:trackColor="@color/grey_300"
+                app:trackThickness="12dp" />
+        </FrameLayout>
+
+        <FrameLayout
+            android:id="@+id/fl_quiz_answer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:elevation="20dp"
+            android:visibility="invisible"
+            app:layout_constraintBottom_toTopOf="@id/cv_quiz"
+            app:layout_constraintTop_toBottomOf="@id/ll_quiz_progress"
+            app:quizAnswerVisible="@{vm.quizStatus}">
+
+            <ImageView
+                android:id="@+id/iv_quiz_answer"
+                android:layout_width="96dp"
+                android:layout_height="96dp"
+                android:layout_gravity="center"
+                android:clickable="false"
+                android:src="@drawable/ic_bbiyak_smile"
+                app:answerImage="@{vm.correct}" />
+        </FrameLayout>
+
+        <androidx.cardview.widget.CardView
+            android:id="@+id/cv_quiz"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_marginHorizontal="30dp"
+            android:layout_marginTop="10dp"
+            android:layout_marginBottom="60dp"
+            app:cardCornerRadius="8dp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/ll_quiz_progress">
+
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent">
+
+                <TextView
+                    android:id="@+id/tv_quiz_question"
+                    style="@style/TextViewBold.Size18"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="30dp"
+                    android:paddingHorizontal="2dp"
+                    android:textColor="@color/black"
+                    app:layout_constraintBottom_toTopOf="@id/cv_quiz_yes"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintVertical_bias="0.3"
+                    app:quizIndex="@{vm.quizIndex}"
+                    app:quizList="@{vm.quizList}"
+                    app:quizQuestionVisible="@{vm.quizStatus}" />
+
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cv_quiz_yes"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="30dp"
+                    android:layout_marginBottom="20dp"
+                    app:cardCornerRadius="10dp"
+                    app:cardElevation="0dp"
+                    app:layout_constraintBottom_toTopOf="@id/cv_quiz_no"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:onSingleClick="@{()->onClickListener.clickYes()}"
+                    app:quizQuestionVisible="@{vm.quizStatus}"
+                    app:rippleColor="@color/transparent"
+                    app:strokeColor="@color/emerald_400"
+                    app:strokeWidth="4dp">
+
+                    <TextView
+                        style="@style/TextViewBold.Size36"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:gravity="center"
+                        android:paddingVertical="20dp"
+                        android:text="@string/title_yes"
+                        android:textColor="@color/emerald_400" />
+
+                </com.google.android.material.card.MaterialCardView>
+
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cv_quiz_no"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="30dp"
+                    android:layout_marginTop="40dp"
+                    android:layout_marginBottom="40dp"
+                    app:cardCornerRadius="10dp"
+                    app:cardElevation="0dp"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:onSingleClick="@{()->onClickListener.clickNo()}"
+                    app:quizQuestionVisible="@{vm.quizStatus}"
+                    app:rippleColor="@color/transparent"
+                    app:strokeColor="@color/sunset"
+                    app:strokeWidth="4dp">
+
+                    <TextView
+                        style="@style/TextViewBold.Size36"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:gravity="center"
+                        android:paddingVertical="20dp"
+                        android:text="@string/title_no"
+                        android:textColor="@color/sunset" />
+
+                </com.google.android.material.card.MaterialCardView>
+
+                <TextView
+                    android:id="@+id/tv_quiz_result"
+                    style="@style/TextViewBold.Size30"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingHorizontal="36dp"
+                    android:textColor="@color/black"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintVertical_bias="0.15"
+                    app:quizAnswerVisible="@{vm.quizStatus}"
+                    app:quizResultText="@{vm.quizAnswer}" />
+
+                <TextView
+                    android:id="@+id/tv_quiz_explanation"
+                    style="@style/TextViewBold.Size18"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_marginTop="30dp"
+                    android:layout_marginBottom="20dp"
+                    android:lineSpacingExtra="10dp"
+                    android:paddingHorizontal="36dp"
+                    android:text="@{vm.explanation}"
+                    android:textColor="@color/black"
+                    app:layout_constraintBottom_toTopOf="@id/btn_quiz_next"
+                    app:layout_constraintTop_toBottomOf="@id/tv_quiz_result"
+                    app:quizAnswerVisible="@{vm.quizStatus}" />
+
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/btn_quiz_next"
+                    style="@style/ButtonStyle.LargeStyle.Emerald4008Style"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="20dp"
+                    android:layout_marginBottom="30dp"
+                    android:text="@string/title_next"
+                    app:onSingleClick="@{()-> onClickListener.nextQuestion()}"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:quizAnswerVisible="@{vm.quizStatus}" />
+
+
+            </androidx.constraintlayout.widget.ConstraintLayout>
+
+        </androidx.cardview.widget.CardView>
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</layout>
