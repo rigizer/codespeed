@@ -55,7 +55,7 @@ internal class BearerInterceptor @Inject constructor(
                 return response
             }
             val newRequest =
-                chain.request().newBuilder().addHeader("Authorization", accessToken).build()
+                chain.request().newBuilder().addHeader("Authorization", "Bearer $accessToken").build()
             return chain.proceed(newRequest)
         } else {
             return response

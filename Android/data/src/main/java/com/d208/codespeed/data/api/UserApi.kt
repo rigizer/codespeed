@@ -1,6 +1,7 @@
 package com.d208.codespeed.data.api
 
 import com.d208.codespeed.data.remote.dto.BaseResponse
+import com.d208.codespeed.data.remote.dto.user.LogoutRequestDto
 import com.d208.codespeed.data.remote.dto.user.UserInfoRequestDto
 import com.d208.codespeed.data.remote.dto.user.UserInfoResponseDto
 import okhttp3.MultipartBody
@@ -23,5 +24,10 @@ interface UserApi {
     suspend fun changeUserInfo(
         @Part profileImg: MultipartBody.Part?,
         @Part("profileRequestDTO") userInfo: UserInfoRequestDto
-    ):BaseResponse<Boolean>
+    ): BaseResponse<Boolean>
+
+    @POST("members/logout")
+    suspend fun logout(
+        @Body logoutRequestDto: LogoutRequestDto
+    ): BaseResponse<Boolean>
 }
