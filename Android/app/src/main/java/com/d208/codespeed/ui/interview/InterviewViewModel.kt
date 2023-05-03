@@ -56,15 +56,15 @@ class InterviewViewModel @Inject constructor(
     fun getVoice() = baseViewModelScope.launch {
         _voice.postValue(UiState.Loading)
         showLoading()
+
         getVoiceUseCase(questions[questionNum])
             .onSuccess {
                 _voice.postValue(UiState.Success(it))
                 dismissLoading()
             }
-            .onError { e ->
-                catchError(e)
+            .onError {
                 dismissLoading()
-                setError(0)
+                setError(1)
             }
     }
 

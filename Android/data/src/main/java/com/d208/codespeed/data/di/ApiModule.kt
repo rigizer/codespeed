@@ -55,7 +55,7 @@ internal object ApiModule {
     @Provides
     @Singleton
     fun provideInterviewApi(
-        @Named("NoAuth") retrofit: Retrofit
+        @Named("Auth") retrofit: Retrofit
     ): InterviewApi{
         return retrofit.create(InterviewApi::class.java)
     }
