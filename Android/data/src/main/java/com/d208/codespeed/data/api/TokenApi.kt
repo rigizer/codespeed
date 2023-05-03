@@ -7,6 +7,7 @@ import retrofit2.http.Body
 import retrofit2.http.POST
 
 internal interface TokenApi {
+    // 카카오 로그인 후 jwt token 받아오기
     @POST("members/kakao-login")
     suspend fun getJwtByKakaoAPI(
         @Body jwtRequestDto: JwtRequestDto

@@ -2,6 +2,7 @@ package com.d208.codespeed.ui.login
 
 import android.app.Activity
 import android.util.Log
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.viewModels
 import com.d208.codespeed.R
@@ -52,6 +53,7 @@ class LoginFragment: BaseFragment<FragmentLoginBinding, LoginViewModel>() {
 
     override fun initAfterBinding() {
         FcmToken(viewModel).getFCMToken()
+        onBackPressed()
     }
 
     // 카카오 로그인
@@ -113,5 +115,15 @@ class LoginFragment: BaseFragment<FragmentLoginBinding, LoginViewModel>() {
         } catch (e: ApiException){
             Log.e(TAG, "구글 로그인 실패 ${e.message}")
         }
+    }
+
+    // 뒤로가기 시 앱 종료
+    private fun onBackPressed(){
+        requireActivity().onBackPressedDispatcher.addCallback(
+            viewLifecycleOwner, object : OnBackPressedCallback(true){
+                override fun handleOnBackPressed() {
+                    requireActivity().finish()
+                }
+        })
     }
 }

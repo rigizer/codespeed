@@ -4,6 +4,7 @@ import com.d208.codespeed.data.api.UserApi
 import com.d208.codespeed.data.api.handleApi
 import com.d208.codespeed.data.mapper.toDomain
 import com.d208.codespeed.data.preferences.AuthSharedPreference
+import com.d208.codespeed.data.remote.dto.user.LogoutRequestDto
 import com.d208.codespeed.data.remote.dto.user.UserInfoRequestDto
 import com.d208.codespeed.data.util.getMultipartData
 import com.d208.codespeed.domain.NetworkResult
@@ -40,6 +41,17 @@ internal class UserRepositoryImpl @Inject constructor(
                     nickname,
                     isBasicProfile
                 )
+            ).result
+        }
+    }
+
+    override suspend fun logout(
+        accessToken: String,
+        refreshToken: String
+    ): NetworkResult<Boolean> {
+        return handleApi {
+            userApi.logout(
+                logoutRequestDto = LogoutRequestDto(accessToken, refreshToken)
             ).result
         }
     }

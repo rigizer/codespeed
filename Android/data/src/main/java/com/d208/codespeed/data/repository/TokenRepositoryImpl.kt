@@ -34,4 +34,8 @@ internal class TokenRepositoryImpl @Inject constructor(
             authSharedPreference.refreshToken
         )
     }
+
+    override suspend fun clearJwtToken() {
+        authSharedPreference.clearAuthPreference()
+    }
 }
