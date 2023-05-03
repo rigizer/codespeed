@@ -38,6 +38,14 @@ class AddQuestionFragment: BaseFragment<FragmentAddQuestionBinding, AddQuestionV
                             binding.teFragmentAddQuestionExpectation.text.toString()
                         )
                     }
+                    is AddQuestionSideEffects.NavigateQuestionDetailFragment -> {
+                        navigate(
+                            AddQuestionFragmentDirections.actionAddQuestionFragmentToQuestionDetailFragment(
+                                questionId = viewModel.questionId.value!!,
+                                null
+                            )
+                        )
+                    }
                 }
             }
         }

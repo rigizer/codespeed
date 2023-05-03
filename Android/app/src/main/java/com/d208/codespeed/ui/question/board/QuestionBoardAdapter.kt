@@ -27,6 +27,7 @@ class QuestionBoardAdapter(
                     data.recommendState
                 )
             }
+            viewModel.setQuestionId(adapterPosition)
         }
     }
 

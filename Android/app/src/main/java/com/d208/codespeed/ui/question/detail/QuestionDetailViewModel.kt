@@ -15,6 +15,9 @@ class QuestionDetailViewModel: BaseViewModel(), QuestionDetailHandler {
     private val _questionCommentItem = MutableLiveData<UiState<QuestionCommentItem>>(UiState.Loading)
     val questionCommentItem: LiveData<UiState<QuestionCommentItem>> get() = _questionCommentItem
 
+    private val _questionId = MutableLiveData<Int>()
+    val questionId: LiveData<Int> get() = _questionId
+
     fun getCommentItem(){
         baseViewModelScope.launch {
             showLoading()
@@ -33,6 +36,10 @@ class QuestionDetailViewModel: BaseViewModel(), QuestionDetailHandler {
             )
             dismissLoading()
         }
+    }
+
+    fun setQuestionId(id: Int){
+        _questionId.postValue(id)
     }
 
     override fun bookMarkClickEvent() {

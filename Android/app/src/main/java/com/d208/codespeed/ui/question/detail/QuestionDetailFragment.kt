@@ -26,6 +26,7 @@ class QuestionDetailFragment: BaseFragment<FragmentQuestionDetailBinding, Questi
             questionItem = args.commentItem
         }
         initToolbar()
+        viewModel.setQuestionId(args.questionId)
         viewModel.getCommentItem()
     }
 
@@ -48,14 +49,18 @@ class QuestionDetailFragment: BaseFragment<FragmentQuestionDetailBinding, Questi
     }
 
     override fun initAfterBinding() {
-        changeBookMarkImg(args.commentItem!!.recommendState)
+        if(args.commentItem != null){ // Api 호출해서 commentItem에 띄워야함
+            changeBookMarkImg(args.commentItem!!.recommendState)
 
-        with(binding){
-            ivFragmentQuestionDetailRecommend.isPressed = !args.commentItem!!.recommendState
-        }
+            with(binding){
+                ivFragmentQuestionDetailRecommend.isPressed = !args.commentItem!!.recommendState
+            }
 
-        viewModel.questionCommentItem.observe(viewLifecycleOwner){
-            setViewVisible(it.successOrNull())
+            viewModel.questionCommentItem.observe(viewLifecycleOwner){
+                setViewVisible(it.successOrNull())
+            }
+        } else{
+            setViewVisible(null)
         }
     }
 
