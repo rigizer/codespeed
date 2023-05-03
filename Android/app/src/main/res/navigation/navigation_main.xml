@@ -318,4 +318,10 @@
             android:name="userNickname"
             app:argType="string"/>
     </fragment>
+    <fragment
+        android:id="@+id/addQuestionFragment"
+        android:name="com.d208.codespeed.ui.add_question.AddQuestionFragment"
+        android:label="addQuestionFragment"
+        tools:layout="@layout/fragment_add_question"/>
+
 </navigation>

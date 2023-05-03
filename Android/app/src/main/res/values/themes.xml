@@ -68,6 +68,13 @@
         <item name="android:windowBackground">@drawable/bg_rect_radius30_white</item>
     </style>
 
+    <!-- SpinnerFont -->
+    <style name="SpinnerFontStyle">
+        <item name="android:fontFamily">@font/noto_sans_kr_regular</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@color/black</item>
+    </style>
+
     <!-- TextView -->
     <style name="TextViewBlack" parent="Widget.AppCompat.TextView">
         <item name="android:fontFamily">@font/noto_sans_kr_black</item>

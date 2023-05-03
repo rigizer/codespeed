@@ -118,4 +118,12 @@
     <string name="content_logout">로그아웃 하시겠습니까?</string>
     <string name="title_logout">로그아웃</string>
     <string name="title_cancel">취소</string>
+
+    <!-- fragment_add_question -->
+    <string name="title_category">카테고리</string>
+    <string name="title_question_expectation">예상 질문</string>
+    <string name="content_question_expectation">선택한 카테고리에서 기술 면접에 나올 수 있는 질문을 작성해주세요.</string>
+    <string name="content_question_expectation_length_max">&#160;&#160;/ 100</string>
+    <string name="title_add">작성하기</string>
+
 </resources>

@@ -3,7 +3,6 @@ package com.d208.codespeed.binding_adapters
 import android.annotation.SuppressLint
 import android.content.res.ColorStateList
 import android.graphics.Color
-import android.view.View
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.databinding.BindingAdapter
@@ -21,6 +20,16 @@ import kotlinx.coroutines.launch
 
 // 텍스트 관련 바인딩
 object TextBindingAdapters{
+    @JvmStatic
+    @BindingAdapter("UiStateIntByText")
+    fun TextView.bindUiStateIntByText(uiState: UiState<Int>?){
+        // UiState의 int를 text로 변환
+        val result = uiState?.successOrNull()
+        if (result != null){
+            this.text = result.toString()
+        }
+    }
+
     @JvmStatic
     @BindingAdapter("app:homeUserInfo")
     fun TextView.bindHomeUserInfo(result:UiState<HomeUserInfoUiModel>){
