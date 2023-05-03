@@ -53,6 +53,9 @@
     <string name="content_interview_answer_finish">답변 완료</string>
     <string name="content_interview_answer_start">답변 시작</string>
     <string name="title_next">다음</string>
+    <string name="title_interview_result">답변 결과</string>
+    <string name="title_interview_face_recognition_result">표정 인식 결과</string>
+    <string name="title_interview_result_detail">(클릭시 상세 내용을 확인할 수 있습니다)</string>
 
     <!-- Navigation-->
     <string name="navigation_interview">interview</string>
