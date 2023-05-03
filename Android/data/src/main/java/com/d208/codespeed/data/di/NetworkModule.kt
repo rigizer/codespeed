@@ -22,8 +22,8 @@ import javax.inject.Singleton
 internal object NetworkModule {
 
     // 로컬 서버, 싸피 서버 URL
-    private const val BASE_URL = "https://code-speed.com/api/v1/"
-    //private const val BASE_URL = "https://develop.code-speed.com/api/v1/"  // 배포서버
+    //private const val BASE_URL = "https://code-speed.com/api/v1/"
+    private const val BASE_URL = "https://develop.code-speed.com/api/v1/"  // 배포서버
     //private const val BASE_URL = "http://192.168.100.163:8081/api/v1/"  // 용준서버
     //private const val BASE_URL = "http://192.168.100.80:8081/api/v1/"  // 재용서버
 
