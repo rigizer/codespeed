@@ -10,7 +10,7 @@
         </shape>
     </item>
     <item
-        android:drawable="@drawable/ic_google"
+        android:drawable="@drawable/ic_spinner_btn"
         android:gravity="center|right"
         android:width="24dp"
         android:height="24dp"

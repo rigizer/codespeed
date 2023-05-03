@@ -4,22 +4,51 @@ import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.d208.codespeed.common.SingleLiveEvent
+import com.d208.codespeed.data.remote.InternalServerErrorException
+import com.d208.codespeed.data.remote.ServerNotFoundException
+import com.d208.codespeed.domain.onError
+import com.d208.codespeed.domain.onSuccess
+import com.d208.codespeed.domain.usecase.question.AddQuestionApi
 import com.d208.codespeed.ui.base.BaseViewModel
 import com.d208.codespeed.ui.base.UiState
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
-class AddQuestionViewModel: BaseViewModel(), AddQuestionEventHandler {
+private const val TAG = "코스_AddQuestionViewModel"
+
+@HiltViewModel
+class AddQuestionViewModel @Inject constructor(
+    private val addQuestionApi: AddQuestionApi
+): BaseViewModel(), AddQuestionEventHandler {
     private val _addQuestionSideEffect = SingleLiveEvent<AddQuestionSideEffects>()
     val addQuestionSideEffects: LiveData<AddQuestionSideEffects> get() = _addQuestionSideEffect
 
     private val _spinnerList = MutableLiveData<UiState<List<String>>>(UiState.Loading)
     val spinnerList: LiveData<UiState<List<String>>> get() = _spinnerList
 
-    private var _spinnerCategory = MutableLiveData<UiState<String>>()
-    var spinnerCategory: LiveData<UiState<String>> = _spinnerCategory
-
-    private val _questionLen = MutableLiveData<UiState<Int>>()
+    private val _questionLen = MutableLiveData<UiState<Int>>(UiState.Loading)
     val questionLen: LiveData<UiState<Int>> get() = _questionLen
+
+    private val _categoryIdx = MutableLiveData<Int>()
+    val categoryIdx: LiveData<Int> get() = _categoryIdx
+
+    // 질문 등록
+    fun addQuestion(category: Int, title: String){
+        baseViewModelScope.launch {
+            showLoading()
+            addQuestionApi(category, title)
+                .onSuccess {
+                }.onError { e ->
+                    when(e){
+                        is ServerNotFoundException -> Log.e(TAG, "checkAppState: 서버 찾지 못함")
+                        is InternalServerErrorException -> Log.e(TAG, "checkAppState: 서버 내부 오류")
+                        else -> catchError(e)
+                    }
+                }
+            dismissLoading()
+        }
+    }
 
     fun getList(){
         baseViewModelScope.launch {
@@ -38,10 +67,8 @@ class AddQuestionViewModel: BaseViewModel(), AddQuestionEventHandler {
         }
     }
 
-    fun setSpinnerCategory(category: String){
-        _spinnerCategory.postValue(
-            UiState.Success(category)
-        )
+    fun setCategoryIdx(idx: Int){
+        _categoryIdx.postValue(idx)
     }
 
     fun setQuestionLen(length: Int){
