@@ -114,4 +114,8 @@
     <string name="title_interview_history_list_date">면접 일자 :</string>
     <string name="title_interview_history_detail">클릭시 문제를 확인할 수 있습니다</string>
 
+    <!-- dialog_fragment_logout -->
+    <string name="content_logout">로그아웃 하시겠습니까?</string>
+    <string name="title_logout">로그아웃</string>
+    <string name="title_cancel">취소</string>
 </resources>

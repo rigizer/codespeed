@@ -107,6 +107,7 @@
             android:layout_height="24dp"
             android:layout_marginEnd="20dp"
             android:src="@drawable/ic_logout"
+            onSingleClick="@{() -> onClickListener.logoutClickEvent()}"
             app:layout_constraintBottom_toBottomOf="@+id/cv_my_page_profile"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="@+id/cv_my_page_profile" />
