@@ -58,10 +58,9 @@ class LoginViewModel @Inject constructor(
     // SharedPreference에 JWT Token 넣기
     private fun setJwtToken(userInfo: JwtResponseModel){
         baseViewModelScope.launch {
-            val accessToken = "${userInfo.tokenType} ${userInfo.accessToken}"
             setJwtTokenUseCase(
                 JWTModel(
-                    accessToken,
+                    userInfo.accessToken,
                     userInfo.refreshToken
                 )
             )
