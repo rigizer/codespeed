@@ -117,14 +117,6 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding, InterviewViewMo
         )
 
         binding.btnInterview.setOnClickListener {
-//            attitudeResult.addAll(arrayListOf(1,2,3))
-//            val res = attitudeResult.toIntArray()
-//            navigate(
-//                InterviewFragmentDirections.actionInterviewFragmentToInterviewFinishFragment(
-//                    res
-//                )
-//            )
-//        }
             if (viewModel.isAnswerMode.value == true) {
                 val questionRes = if (smileProbResult.isNotEmpty()) {
                     (smileProbResult.average() * 100).roundToInt()
@@ -141,7 +133,7 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding, InterviewViewMo
                     cameraManager!!.stopCamera()
                 }
 
-                viewModel.addAnswerData(InterviewAnswerUiModel(1,mResult!!))
+                viewModel.addAnswerData(InterViewAnswerUiModel(1,mResult!!))
 
                 CoroutineScope(Dispatchers.Main).launch {
                     delay(1000)
