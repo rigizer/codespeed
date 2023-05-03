@@ -43,7 +43,7 @@
                         android:id="@+id/iv_item_fragment_question_board_profile"
                         android:layout_width="40dp"
                         android:layout_height="40dp"
-                        app:profileImgByUrl="@{questionItem.profileImgUrl}"
+                        app:profileImgOnlyUrl="@{questionItem.profileImgUrl}"
                         app:layout_constraintTop_toTopOf="parent"
                         app:layout_constraintLeft_toLeftOf="parent"/>
 

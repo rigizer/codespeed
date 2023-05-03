@@ -1,21 +1,24 @@
 package com.d208.codespeed.ui.home
 
 import android.content.Context
-import android.util.Log
 import androidx.activity.OnBackPressedCallback
 import androidx.fragment.app.viewModels
 import com.d208.codespeed.R
 import com.d208.codespeed.databinding.FragmentHomeBinding
 import com.d208.codespeed.ui.activities.MainActivity
 import com.d208.codespeed.ui.base.BaseFragment
+import com.d208.codespeed.ui.base.ErrorDialog
+import dagger.hilt.android.AndroidEntryPoint
 
-private const val TAG = "HomeFragment_코스"
-class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>(){
+private const val TAG = "HomeFragment_코드스피드"
+
+@AndroidEntryPoint
+class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
     override val layoutResourceId: Int
         get() = R.layout.fragment_home
 
     override val viewModel: HomeViewModel by viewModels()
-    private lateinit var homeAdapter : HomeAdapter
+    private lateinit var homeAdapter: HomeAdapter
 
     private lateinit var callback: OnBackPressedCallback
     private lateinit var mainActivity: MainActivity
@@ -23,7 +26,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>(){
     override fun onAttach(context: Context) {
         super.onAttach(context)
         mainActivity = context as MainActivity
-        callback = object : OnBackPressedCallback(true) {
+        callback = object : OnBackPressedCallback(true) { // 뒤로가기 버튼 누르면 앱 종료
             override fun handleOnBackPressed() {
                 mainActivity.finish()
             }
@@ -37,30 +40,46 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>(){
     }
 
     override fun initStartView() {
-        with(binding){
+        with(binding) {
             vm = viewModel
             onClickListener = viewModel
+            homeAdapter = HomeAdapter(viewModel, rvHome)
         }
-        viewModel.getList()
-        homeAdapter = HomeAdapter(viewModel)
     }
 
     // 뷰모델
     override fun initDataBinding() {
-        viewModel.homeSideEffects.observe(viewLifecycleOwner){
-            when(it){
+        viewModel.homeSideEffects.observe(viewLifecycleOwner) {
+            when (it) {
                 is HomeSideEffects.ShowToast -> {
-                    toastMessage(it.content)
+//                    toastMessage(it.content)
                 }
                 is HomeSideEffects.NavigateInterViewFragment -> {
-                    Log.d(TAG, "initDataBinding: navigate interview")
                     navigate(HomeFragmentDirections.actionHomeFragmentToInterviewGraph())
                 }
+                is HomeSideEffects.NavigateMyPageMainFragment -> {
+                    navigate(HomeFragmentDirections.actionHomeFragmentToMyPageFragment())
+                }
+                is HomeSideEffects.NavigateQuizStartFragment -> {
+                    navigate(HomeFragmentDirections.actionHomeFragmentToQuizGraph())
+                }
+                is HomeSideEffects.NavigateCsArchiveStartFragment -> {
+                    navigate(HomeFragmentDirections.actionHomeFragmentToCsArchiveGraph())
+                }
+            }
+        }
+
+        viewModel.errorFunction.observe(viewLifecycleOwner) {
+            when (it) {
+               1 -> showErrorDialog(dialog = ErrorDialog(mainActivity) { viewModel.getUserInfoData()}, viewLifecycleOwner)
+               2 -> showErrorDialog(dialog = ErrorDialog(mainActivity) { viewModel.getList()}, viewLifecycleOwner)
             }
         }
     }
 
     override fun initAfterBinding() {
+        binding.rvHome.itemAnimator = null
         binding.rvHome.adapter = homeAdapter
+        viewModel.getUserInfoData()
     }
 }

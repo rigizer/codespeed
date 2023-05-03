@@ -57,7 +57,7 @@
                         android:id="@+id/iv_fragment_question_detail_profile"
                         android:layout_width="48dp"
                         android:layout_height="48dp"
-                        app:profileImgByUrl="@{questionItem.profileImgUrl}"
+                        app:profileImgOnlyUrl="@{questionItem.profileImgUrl}"
                         app:layout_constraintTop_toTopOf="parent"
                         app:layout_constraintLeft_toLeftOf="parent"/>
 
@@ -290,7 +290,7 @@
                             android:id="@+id/iv_fragment_question_detail_writer_profile"
                             android:layout_width="24dp"
                             android:layout_height="24dp"
-                            app:profileImgByUrl="@{questionCommentItem.profileImgUrl}"
+                            app:profileImgOnlyUrl="@{questionCommentItem.profileImgUrl}"
                             app:layout_constraintTop_toTopOf="parent"
                             app:layout_constraintLeft_toLeftOf="parent"/>
 
