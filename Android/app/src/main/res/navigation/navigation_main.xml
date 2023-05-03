@@ -107,6 +107,15 @@
             <argument
                 android:name="attitudeResultList"
                 app:argType="integer[]" />
+            <action
+                android:id="@+id/action_interviewFinishFragment_to_HomeFragment"
+                app:destination="@id/homeFragment"
+                app:popUpTo="@id/interviewFinishFragment"
+                app:popUpToInclusive="true"
+                app:enterAnim="@animator/slide_right_enter"
+                app:exitAnim="@animator/slide_right_exit"
+                app:popEnterAnim="@animator/slide_left_enter"
+                app:popExitAnim="@animator/slide_left_exit"/>
         </fragment>
     </navigation>
     <fragment
