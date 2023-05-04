@@ -14,7 +14,7 @@ public class OpenAPI30Configuration {
     public OpenAPI customizeOpenAPI() {
         final String securitySchemeName = "bearerAuth";
         return new OpenAPI()
-                .addServersItem(new Server().url("/"))
+                .addServersItem(new Server().url("/api/v1/"))
                 .addSecurityItem(new SecurityRequirement()
                     .addList(securitySchemeName)
                 )
