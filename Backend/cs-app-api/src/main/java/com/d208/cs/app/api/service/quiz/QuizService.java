@@ -1,6 +1,5 @@
 package com.d208.cs.app.api.service.quiz;
 
-import com.d208.cs.app.api.dto.auth.MemberDetails;
 import com.d208.cs.app.api.dto.request.quiz.QuizRequestDTO;
 import com.d208.cs.app.api.dto.response.quiz.QuizResponseDTO;
 import com.d208.cs.app.api.dto.response.quiz.QuizResultResponseDTO;
@@ -8,6 +7,7 @@ import com.d208.cs.common.entity.member.Member;
 import com.d208.cs.common.entity.quiz.Quiz;
 import com.d208.cs.common.repository.member.MemberRepository;
 import com.d208.cs.common.repository.quiz.QuizRepository;
+import com.d208.cs.common.util.member.MemberUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -17,6 +17,8 @@ import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
+
+import static com.d208.cs.common.util.member.MemberUtils.QUIZ_EXP;
 
 @Slf4j
 @Service
@@ -63,10 +65,7 @@ public class QuizService {
             }
         });
 
-        if (member.getExp() + expIncrease.get() >= 20) {
-            member.setLevel(member.getLevel() + 1);
-        }
-        member.setExp(member.getExp() + expIncrease.get());
+        MemberUtils.setIncreasedExp(member, QUIZ_EXP * correctCnt.get());
         memberRepository.save(member);
 
         return QuizResultResponseDTO.builder()
