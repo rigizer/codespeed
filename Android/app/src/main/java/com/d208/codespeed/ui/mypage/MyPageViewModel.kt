@@ -1,12 +1,41 @@
 package com.d208.codespeed.ui.mypage
 
 import androidx.lifecycle.LiveData
+import androidx.lifecycle.MutableLiveData
 import com.d208.codespeed.common.SingleLiveEvent
+import com.d208.codespeed.domain.onError
+import com.d208.codespeed.domain.onSuccess
+import com.d208.codespeed.domain.usecase.user.GetUserInfoUseCase
 import com.d208.codespeed.ui.base.BaseViewModel
+import com.d208.codespeed.ui.base.UiState
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 private const val TAG = "코스_MypageViewModel"
 
-class MyPageViewModel: BaseViewModel(), MyPageEventHandler {
+@HiltViewModel
+class MyPageViewModel @Inject constructor(
+    private val getUserInfoUseCase: GetUserInfoUseCase
+): BaseViewModel(), MyPageEventHandler {
+
+    private val _myPageUserInfo = MutableLiveData<UiState<MyPageUiModel>>(UiState.Loading)
+    val myPageUserInfo: LiveData<UiState<MyPageUiModel>> get() = _myPageUserInfo
+
+    fun getMyPageUserInfoData() = baseViewModelScope.launch {
+        _myPageUserInfo.postValue(UiState.Loading)
+        showLoading()
+
+        getUserInfoUseCase()
+            .onSuccess {
+                _myPageUserInfo.postValue(UiState.Success(it.toUi()))
+                dismissLoading()
+            }
+            .onError {
+                dismissLoading()
+                setError(1)
+            }
+    }
 
     private val _myPageSideEffects = SingleLiveEvent<MyPageSideEffects>()
     val myPageSideEffects: LiveData<MyPageSideEffects> get() = _myPageSideEffects
