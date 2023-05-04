@@ -10,6 +10,7 @@ import com.d208.codespeed.R
 import com.d208.codespeed.ui.base.UiState
 import com.d208.codespeed.ui.base.successOrNull
 import com.d208.codespeed.ui.home.HomeUserInfoUiModel
+import com.d208.codespeed.ui.mypage.MyPageUiModel
 import com.d208.codespeed.ui.quiz.QuizResultUiModel
 import com.d208.codespeed.ui.quiz.QuizUiModel
 import com.d208.codespeed.util.TextUtills
@@ -157,6 +158,42 @@ object TextBindingAdapters{
                     }
                 }
             }
+        }
+    }
+
+    @JvmStatic
+    @BindingAdapter("app:myPageNickname")
+    fun TextView.bindMyPageNickname(result: UiState<MyPageUiModel>){
+        text = when(result) {
+            is UiState.Success -> result.data.nickname
+            else -> ""
+        }
+    }
+
+    @JvmStatic
+    @BindingAdapter("app:myPageLevel")
+    fun TextView.bindMyPageLevel(result: UiState<MyPageUiModel>){
+        text = when(result) {
+            is UiState.Success -> result.data.level
+            else -> ""
+        }
+    }
+
+    @JvmStatic
+    @BindingAdapter("app:myPageNextLevel")
+    fun TextView.bindMyPageNextLevel(result: UiState<MyPageUiModel>){
+        text = when(result) {
+            is UiState.Success -> "${result.data.nextLevel}까지"
+            else -> ""
+        }
+    }
+
+    @JvmStatic
+    @BindingAdapter("app:myPageRemainingExp")
+    fun TextView.bindMyPageRemainingExp(result: UiState<MyPageUiModel>){
+        text = when(result) {
+            is UiState.Success -> "-${result.data.expRemainingNextLevel}"
+            else -> ""
         }
     }
 }
