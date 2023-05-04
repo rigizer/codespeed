@@ -1,5 +1,23 @@
 <resources>
-    <string name="app_name">CodeSpeed</string>
+    <string name="app_name">코드스피드</string>
+
+    <!-- fragment_login -->
+    <string name="title_sns_login">SNS로 간편 로그인</string>
+    <string name="title_login_google">구글로 로그인</string>
+
+    <!-- fragment_update_user -->
+    <string name="title_update_user">회원 정보 수정</string>
+    <string name="title_nickname">닉네임</string>
+    <string name="title_nickname_chk">확인</string>
+    <string name="title_nickname_possible">사용 가능한 닉네임입니다</string>
+    <string name="title_nickname_impossible">이미 사용중인 닉네임입니다</string>
+    <string name="title_signin">완료</string>
+    <string name="category_profile_change">프로필 수정</string>
+    <string name="category_profile_init">기본 프로필로 변경</string>
+    <string name="title_fail_upload_img">기본 프로필로 변경</string>
+    <string name="title_chk_storage_permission">저장장치 접근 권한을 확인해주세요</string>
+    <string name="title_again">다시 시도해주세요</string>
+    <string name="title_big_img_size">이미지의 용량이 너무 큽니다</string>
 
     <!-- Home -->
     <string name="content_welcome">오늘도 열심히 CS 공부 해봐요:)</string>
@@ -8,6 +26,23 @@
     <string name="title_simulated_interview">모의 면접</string>
     <string name="title_ox_quiz">OX 퀴즈</string>
     <string name="title_best_question">Best 질문</string>
+    <string name="content_sir">님</string>
+    <string name="content_welcome_user_info">환영합니다 회원님!</string>
+    <!-- Level -->
+    <string name="title_level_1">코린이 삐약이</string>
+    <string name="title_level_2">똘똘이 삐약이</string>
+    <string name="title_level_3">학사모 삐약이</string>
+    <string name="title_level_4">개발자 삐약이</string>
+
+    <!-- STT -->
+    <string name="action_settings">Settings</string>
+    <string name="title_start">Start</string>
+    <string name="title_stop">Stop</string>
+
+    <!-- Error -->
+    <string name="title_app_retry">재시도</string>
+    <string name="title_app_finish">앱 종료</string>
+    <string name="content_error_request">서버에 연결하지 못했습니다. 다시 시도해 주세요.</string>
 
     <!-- 모의 면접 -->
     <string name="title_interview_start">모의 면접을 통해\n실전 연습을 해보세요</string>
@@ -17,6 +52,7 @@
     <string name="title_interview_camera_guide">위 사진과 같이 얼굴이 잘 보이게\n카메라 위치를 조정해주세요.</string>
     <string name="content_interview_answer_finish">답변 완료</string>
     <string name="content_interview_answer_start">답변 시작</string>
+    <string name="title_next">다음</string>
 
     <!-- Navigation-->
     <string name="navigation_interview">interview</string>
@@ -31,4 +67,63 @@
     <string name="title_my_page_alarm">알림 설정</string>
     <string name="title_my_page_info_change">회원 정보 수정</string>
     <string name="title_my_page_withdraw">회원 탈퇴</string>
+
+    <!-- 앱 정보 -->
+    <string name="title_app_info_use">이용약관</string>
+    <string name="title_app_info_privacy">개인정보처리방침</string>
+    <string name="title_app_info_opensource">오픈소스 정보</string>
+    <string name="title_app_info_developer">개발자 정보</string>
+    <string name="title_app_info_version_label">버전 정보</string>
+    <string name="title_app_info_version_content">V 1.0</string>
+    <string name="title_app_info_email">ssafy8th.gumi@gmail.com</string>
+
+    <!-- 기술 면접 모아보기 -->
+    <string name="title_archive_start">카테고리를 선택해주세요</string>
+    <string name="title_archive_start_network">네트워크</string>
+    <string name="title_archive_start_os">운영체제</string>
+    <string name="title_archive_start_db">데이터베이스</string>
+    <string name="title_archive_start_data_struct">자료구조</string>
+    <string name="title_archive_start_design_pattern">디자인패턴</string>
+    <string name="title_archive_start_programming">프로그래밍언어</string>
+    <string name="content_archive_start_btn">시작하기</string>
+    <string name="title_cs_archive">Question</string>
+
+    <!-- TODO: Remove or change this placeholder text -->
+    <string name="hello_blank_fragment">Hello blank fragment</string>
+    <string name="content_cs_archive_done">완료</string>
+    <string name="content_cs_archive_finish_home">홈으로</string>
+    <string name="title_cs_archive_finish_top">수고하셨습니다</string>
+    <string name="content_cs_archive_finish_other">다른 주제 학습하기</string>
+
+    <!-- Quiz -->
+    <string name="title_quiz">퀴즈</string>
+    <string name="title_quiz_start">OX 퀴즈를 풀면서\n공부한 내용을 확인해보세요</string>
+    <string name="title_yes">O</string>
+    <string name="title_no">X</string>
+    <string name="content_result_yes">정답: O</string>
+    <string name="content_result_no">정답: X</string>
+    <string name="content_quiz_loading">문제가 여기에 표시 되어요!</string>
+    <string name="title_quiz_finish">퀴즈 결과</string>
+    <string name="title_move_to_home">홈으로</string>
+    <string name="content_quiz_result_count_first">10문제 중 </string>
+    <string name="content_quiz_result_count_second">문제 정답</string>
+    <string name="content_quiz_result_score_first">경험치가</string>
+    <string name="content_quiz_result_score_second">증가했습니다.</string>
+
+    <!-- Interview History-->
+    <string name="title_interview_history_list_date">면접 일자 :</string>
+    <string name="title_interview_history_detail">클릭시 문제를 확인할 수 있습니다</string>
+
+    <!-- dialog_fragment_logout -->
+    <string name="content_logout">로그아웃 하시겠습니까?</string>
+    <string name="title_logout">로그아웃</string>
+    <string name="title_cancel">취소</string>
+
+    <!-- fragment_add_question -->
+    <string name="title_category">카테고리</string>
+    <string name="title_question_expectation">예상 질문</string>
+    <string name="content_question_expectation">선택한 카테고리에서 기술 면접에 나올 수 있는 질문을 작성해주세요.</string>
+    <string name="content_question_expectation_length_max">&#160;&#160;/ 100</string>
+    <string name="title_add">작성하기</string>
+
 </resources>

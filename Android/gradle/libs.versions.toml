@@ -53,8 +53,12 @@ mlkit_version = "17.1.0"
 # glide
 glide_version = "4.13.0"
 
+# clova
+clova_csr_version = "1.1.6"
+
 # lottie
 lottie_version = "5.2.0"
+lottie_dialog_version = "v1.0.2"
 
 # CameraX
 camerax_version = "1.1.0-beta01"
@@ -64,6 +68,12 @@ mp_chart_version = "v3.1.0"
 
 #tedpermission
 tedpermission_version = "3.3.0"
+
+# shimmer
+shimmer_version = "0.5.0"
+
+# oss licenses
+oss_licenses_version = "17.0.1"
 
 ## 사용 라이브러리 (module = 사용 라이브러리, version.ref = 사용버전(위에서 작성한 버전))
 [libraries]
@@ -93,6 +103,9 @@ hilt_compiler = { module = "com.google.dagger:hilt-compiler", version.ref = "hil
 
 # Kakao (카카오 로그인)
 kakao-sdk = { module = "com.kakao.sdk:v2-all", version.ref = "kakao_sdk_version" }
+
+# Google Cloud (OAuth)
+google_auth = { module = "com.google.android.gms:play-services-auth", version.ref = "google_auth_version" }
 
 # Jetpack Databinding (모델과 뷰 사이의 데이터 바인딩)
 databinding = { module = "androidx.databinding:databinding-runtime", version.ref = "databinding" }
@@ -139,8 +152,12 @@ glide-compiler = { module = "com.github.bumptech.glide:compiler", version.ref = 
 # MLKit (파이어베이스 얼굴 인식)
 mlkit = { module = "com.google.android.gms:play-services-mlkit-face-detection", version.ref = "mlkit_version" }
 
+# clova (네이버 클로바 API)
+clova-csr = { module = "com.naver.speech.clientapi:naverspeech-ncp-sdk-android", version.ref = "clova_csr_version"}
+
 # lottie
 lottie = { module = "com.airbnb.android:lottie", version.ref = "lottie_version" }
+lottie-dialog = { module ="com.github.LordSaac:ProgressLottieIGB", version.ref = "lottie_dialog_version"}
 
 # MPAndroidChart
 mp-chart = { module = "com.github.PhilJay:MPAndroidChart", version.ref = "mp_chart_version" }
@@ -155,6 +172,12 @@ camera-lifecycle = { module = "androidx.camera:camera-lifecycle", version.ref = 
 camera-video = { module = "androidx.camera:camera-video", version.ref = "camerax_version" }
 camera-view = { module = "androidx.camera:camera-view", version.ref = "camerax_version" }
 camera-extensions = { module = "androidx.camera:camera-extensions", version.ref = "camerax_version" }
+
+# oss licenses
+oss_licenses = { module = "com.google.android.gms:play-services-oss-licenses", version.ref = "oss_licenses_version"}
+
+# shimmer (recyclerview 로딩 효과)
+shimmer = { module = "com.facebook.shimmer:shimmer", version.ref = "shimmer_version"}
 
 ## bundles는 여러 라이브러리를 한가지로 묶기 위함
 [bundles]
