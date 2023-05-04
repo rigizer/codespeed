@@ -2,10 +2,11 @@ package com.d208.codespeed.ui.interview
 
 import androidx.appcompat.widget.Toolbar
 import androidx.core.content.ContextCompat
-import androidx.fragment.app.viewModels
+import androidx.navigation.navGraphViewModels
 import com.d208.codespeed.R
 import com.d208.codespeed.databinding.FragmentInterviewStartBinding
 import com.d208.codespeed.ui.base.BaseFragment
+import com.d208.codespeed.ui.base.UiState
 import com.d208.codespeed.util.PermissionUtil
 import com.gun0912.tedpermission.PermissionListener
 import dagger.hilt.android.AndroidEntryPoint
@@ -14,12 +15,26 @@ import dagger.hilt.android.AndroidEntryPoint
 class InterviewStartFragment : BaseFragment<FragmentInterviewStartBinding, InterviewViewModel>() {
 
     override val layoutResourceId: Int = R.layout.fragment_interview_start
-    override val viewModel: InterviewViewModel by viewModels()
+    override val viewModel by navGraphViewModels<InterviewViewModel>(R.id.interviewGraph) {
+        defaultViewModelProviderFactory
+    }
 
     override fun initStartView() {
     }
 
     override fun initDataBinding() {
+        viewModel.interviewQuestions.observe(viewLifecycleOwner) { result ->
+            when(result) {
+                is UiState.Success -> {
+                    result.data.map {
+                        viewModel.questions.add(it.title)
+                        viewModel.questionsId.add(it.questionId)
+                    }
+                    navigate(InterviewStartFragmentDirections.actionInterviewStartFragmentToInterviewFragment())
+                }
+                else -> {}
+            }
+        }
     }
 
     override fun initAfterBinding() {
@@ -28,7 +43,7 @@ class InterviewStartFragment : BaseFragment<FragmentInterviewStartBinding, Inter
         binding.btnInterviewStart.setOnClickListener {
             PermissionUtil.getCameraAndMicPermission(object : PermissionListener {
                 override fun onPermissionGranted() {
-                    navigate(InterviewStartFragmentDirections.actionInterviewStartFragmentToInterviewFragment())
+                    viewModel.getInterviewQuestions()
                 }
 
                 override fun onPermissionDenied(deniedPermissions: MutableList<String>?) {
