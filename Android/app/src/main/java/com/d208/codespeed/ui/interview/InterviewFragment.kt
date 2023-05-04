@@ -12,7 +12,7 @@ import android.view.View
 import androidx.annotation.RequiresApi
 import androidx.appcompat.widget.Toolbar
 import androidx.core.content.ContextCompat
-import androidx.fragment.app.viewModels
+import androidx.navigation.navGraphViewModels
 import com.d208.codespeed.R
 import com.d208.codespeed.databinding.FragmentInterviewBinding
 import com.d208.codespeed.ui.activities.MainActivity
@@ -36,7 +36,9 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding, InterviewViewMo
     override val layoutResourceId: Int
         get() = R.layout.fragment_interview
 
-    override val viewModel: InterviewViewModel by viewModels()
+    override val viewModel by navGraphViewModels<InterviewViewModel>(R.id.interviewGraph) {
+        defaultViewModelProviderFactory
+    }
 
     private var cameraManager: CameraManager? = null
     private var timer: CountDownTimer? = null
@@ -180,6 +182,10 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding, InterviewViewMo
                 // tts 음성 파일 재요청
                 1 -> showErrorDialog(
                     dialog = ErrorDialog(mainActivity) { viewModel.getVoice() },
+                    viewLifecycleOwner
+                )
+                2 -> showErrorDialog(
+                    dialog = ErrorDialog(mainActivity) { viewModel.getInterviewQuestions() },
                     viewLifecycleOwner
                 )
             }
