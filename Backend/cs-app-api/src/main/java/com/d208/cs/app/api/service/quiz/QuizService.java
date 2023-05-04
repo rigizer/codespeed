@@ -1,6 +1,5 @@
 package com.d208.cs.app.api.service.quiz;
 
-import com.d208.cs.app.api.dto.auth.MemberDetails;
 import com.d208.cs.app.api.dto.request.quiz.QuizRequestDTO;
 import com.d208.cs.app.api.dto.response.quiz.QuizResponseDTO;
 import com.d208.cs.app.api.dto.response.quiz.QuizResultResponseDTO;
@@ -8,6 +7,7 @@ import com.d208.cs.common.entity.member.Member;
 import com.d208.cs.common.entity.quiz.Quiz;
 import com.d208.cs.common.repository.member.MemberRepository;
 import com.d208.cs.common.repository.quiz.QuizRepository;
+import com.d208.cs.common.util.member.MemberUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -26,6 +26,7 @@ public class QuizService {
     private final QuizRepository quizRepository;
     private final MemberRepository memberRepository;
 
+    private final int QUIZ_EXP = 5;
     public List<QuizResponseDTO> getRandomQuiz() {
         // 전체 문제 목록 가져오기
         List<QuizResponseDTO> quizList = quizRepository.findRandomQuiz()
@@ -63,10 +64,7 @@ public class QuizService {
             }
         });
 
-        if (member.getExp() + expIncrease.get() >= 20) {
-            member.setLevel(member.getLevel() + 1);
-        }
-        member.setExp(member.getExp() + expIncrease.get());
+        MemberUtils.setIncreasedExp(member, QUIZ_EXP * correctCnt.get());
         memberRepository.save(member);
 
         return QuizResultResponseDTO.builder()
