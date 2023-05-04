@@ -77,6 +77,7 @@ CREATE TABLE IF NOT EXISTS "interview_solve_history"
     "id"                        INTEGER      NOT NULL AUTO_INCREMENT,
     "is_correct"                BOOLEAN       NOT NULL,
     "member_answer"             varchar(500) NOT NULL,
+    "facial_score"              INTEGER      NOT NULL,
     "interview_id"              INTEGER      NOT NULL,
     "interview_play_history_id" INTEGER      NOT NULL
 );

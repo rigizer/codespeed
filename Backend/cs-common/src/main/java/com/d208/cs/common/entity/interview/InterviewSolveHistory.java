@@ -33,5 +33,8 @@ public class InterviewSolveHistory {
     private String memberAnswer;
 
     @NotNull
+    private int facialScore;
+
+    @NotNull
     private boolean isCorrect;
 }
