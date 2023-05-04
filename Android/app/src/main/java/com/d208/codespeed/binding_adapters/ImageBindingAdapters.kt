@@ -1,13 +1,11 @@
 package com.d208.codespeed.binding_adapters
 
-import android.net.Uri
 import android.view.View
 import android.widget.ImageView
 import androidx.databinding.BindingAdapter
 import com.bumptech.glide.Glide
 import com.d208.codespeed.R
 import com.d208.codespeed.ui.base.UiState
-import com.d208.codespeed.ui.base.successOrNull
 import java.io.File
 import com.d208.codespeed.ui.home.HomeUserInfoUiModel
 import com.d208.codespeed.ui.mypage.MyPageUiModel
@@ -99,6 +97,39 @@ object ImageBindingAdapters {
             is UiState.Success -> Glide.with(this.context).load(result.data.profileImage).circleCrop().into(this)
             is UiState.Error -> Glide.with(this.context).load(R.drawable.ic_profile_default).into(this)
             else -> {}
+        }
+    }
+
+    @JvmStatic
+    @BindingAdapter("profileImgOnlyUrl")
+    fun ImageView.bindProfileImgOnlyUrl(url: String?) {
+        // Glide를 통한 질문게시판 프로필 이미지 적용
+        Glide.with(this.context)
+            .load(url)
+            .placeholder(R.drawable.ic_profile_default)
+            .circleCrop()
+            .into(this)
+    }
+
+    @JvmStatic
+    @BindingAdapter("bookmarkImage")
+    fun ImageView.bindBookmarkImage(isClicked: Boolean){
+        // 질문 상세 북마크
+        if (!isClicked){
+            setImageResource(R.drawable.ic_bookmark_no_click)
+        } else{
+            setImageResource(R.drawable.ic_bookmark_click)
+        }
+    }
+
+    @JvmStatic
+    @BindingAdapter("recommendImage")
+    fun ImageView.bindRecommendImage(isClicked: Boolean){
+        // 질문 상세 추천해요
+        if (!isClicked){
+            setImageResource(R.drawable.ic_recommend_no_click)
+        } else{
+            setImageResource(R.drawable.ic_recommend_click)
         }
     }
 }

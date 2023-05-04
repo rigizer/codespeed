@@ -146,6 +146,7 @@
                 </androidx.constraintlayout.widget.ConstraintLayout>
 
                 <androidx.constraintlayout.widget.ConstraintLayout
+                    onSingleClick="@{() -> onClickListener.navigateQuestionBoardFragment()}"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
                     android:layout_weight="1">

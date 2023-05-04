@@ -33,12 +33,17 @@ class AddQuestionViewModel @Inject constructor(
     private val _categoryIdx = MutableLiveData<Int>()
     val categoryIdx: LiveData<Int> get() = _categoryIdx
 
+    private val _questionId = MutableLiveData<Int>()
+    val questionId: LiveData<Int> get() = _questionId
+
     // 질문 등록
     fun addQuestion(category: Int, title: String){
         baseViewModelScope.launch {
             showLoading()
             addQuestionApi(category, title)
                 .onSuccess {
+                    setQuestionId(it)
+                    navigateQuestionDetailFragment()
                 }.onError { e ->
                     when(e){
                         is ServerNotFoundException -> Log.e(TAG, "checkAppState: 서버 찾지 못함")
@@ -67,6 +72,10 @@ class AddQuestionViewModel @Inject constructor(
         }
     }
 
+    private fun setQuestionId(id: Int){
+        _questionId.postValue(id)
+    }
+
     fun setCategoryIdx(idx: Int){
         _categoryIdx.postValue(idx)
     }
@@ -74,6 +83,12 @@ class AddQuestionViewModel @Inject constructor(
     fun setQuestionLen(length: Int){
         _questionLen.postValue(
             UiState.Success(length)
+        )
+    }
+
+    private fun navigateQuestionDetailFragment(){
+        _addQuestionSideEffect.postValue(
+            AddQuestionSideEffects.NavigateQuestionDetailFragment
         )
     }
 

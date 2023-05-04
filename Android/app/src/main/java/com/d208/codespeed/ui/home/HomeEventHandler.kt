@@ -5,6 +5,7 @@ interface HomeEventHandler {
     fun listClickEvent(questionId: String)
     fun navigateInterviewFragment()
     fun navigateMyPageMainFragment()
+    fun navigateQuestionBoardFragment()
     fun navigateCsArchiveStartFragment()
     fun navigateQuizStartFragment()
 }
