@@ -379,7 +379,9 @@
         tools:layout="@layout/fragment_update_user">
         <action
             android:id="@+id/action_updateUserFragment_to_myPageFragment"
-            app:destination="@+id/myPageFragment"/>
+            app:destination="@+id/myPageFragment"
+            app:popUpTo="@+id/myPageFragment"
+            app:popUpToInclusive="true"/>
         <argument
             android:name="userProfileImg"
             app:argType="string"
