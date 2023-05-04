@@ -18,6 +18,8 @@ import java.util.NoSuchElementException;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
+import static com.d208.cs.common.util.member.MemberUtils.QUIZ_EXP;
+
 @Slf4j
 @Service
 @Transactional
@@ -26,7 +28,6 @@ public class QuizService {
     private final QuizRepository quizRepository;
     private final MemberRepository memberRepository;
 
-    private final int QUIZ_EXP = 5;
     public List<QuizResponseDTO> getRandomQuiz() {
         // 전체 문제 목록 가져오기
         List<QuizResponseDTO> quizList = quizRepository.findRandomQuiz()
