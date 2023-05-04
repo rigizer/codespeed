@@ -21,6 +21,7 @@ public class MemberInfoResponseDTO {
     private Provider provider;
     private String email;
     private Boolean isLeft;
+    private Integer maxExp;
 
     @Builder
     public MemberInfoResponseDTO(Member member) {
@@ -35,5 +36,6 @@ public class MemberInfoResponseDTO {
         this.expRemainingNextLevel =
                 member.getLevel() >= MemberUtils.MAX_LEVEL ? this.level * MemberUtils.MULTIPLIER
                 : member.getLevel() * MemberUtils.MULTIPLIER - member.getExp();
+        this.maxExp = this.level * MemberUtils.MULTIPLIER;
     }
 }
