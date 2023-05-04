@@ -1,0 +1,54 @@
+package com.d208.codespeed.ui.question.answer
+
+import androidx.appcompat.widget.Toolbar
+import androidx.fragment.app.viewModels
+import com.d208.codespeed.R
+import com.d208.codespeed.databinding.FragmentQuestionAnswerBinding
+import com.d208.codespeed.ui.base.BaseFragment
+
+class QuestionAnswerFragment : BaseFragment<FragmentQuestionAnswerBinding, QuestionAnswerViewModel>() {
+    override val layoutResourceId: Int
+        get() = R.layout.fragment_question_answer
+
+    override val viewModel: QuestionAnswerViewModel by viewModels()
+    private lateinit var questionAnsAdapter: QuestionAnsAdapter
+
+    override fun initStartView() {
+        with(binding){
+            vm = viewModel
+            onClickListener = viewModel
+        }
+        initToolbar()
+        viewModel.getAnsItemList()
+        questionAnsAdapter = QuestionAnsAdapter()
+    }
+
+    override fun initDataBinding() {
+        viewModel.answerEventHandler.observe(viewLifecycleOwner){
+            when(it){
+                is QuestionAnswerSideEffects.WriteAnsFabClick -> {
+                    navigate(
+                        QuestionAnswerFragmentDirections
+                            .actionQuestionAnswerFragmentToQuestionAnswerWriteFragment()
+                    )
+                }
+            }
+        }
+    }
+
+    override fun initAfterBinding() {
+        binding.rvFragmentQuestionAnswer.adapter = questionAnsAdapter
+    }
+
+    // toolbar 초기화
+    private fun initToolbar() {
+        val toolbar : Toolbar = binding.layoutToolbar.tbToolbar
+        toolbar.initToolbar(
+            resources.getString(R.string.title_question_answer),
+            isBlack = false,
+            isBackAvailable = false
+        ){
+            popBackStack()
+        }
+    }
+}

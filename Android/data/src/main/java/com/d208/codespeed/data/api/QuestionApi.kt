@@ -2,10 +2,13 @@ package com.d208.codespeed.data.api
 
 import com.d208.codespeed.data.remote.dto.BaseResponse
 import com.d208.codespeed.data.remote.dto.question.AddQuestionRequestDto
+import com.d208.codespeed.data.remote.dto.question.BestAnswerResponseDto
 import com.d208.codespeed.data.remote.dto.question.BestQuestionResponseDto
+import com.d208.codespeed.data.remote.dto.question.QuestionDetailResponseDto
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.POST
+import retrofit2.http.Path
 
 internal interface QuestionApi {
     // best 질문 받아오기
@@ -17,4 +20,28 @@ internal interface QuestionApi {
     suspend fun addQuestion(
         @Body addQuestionRequestDto: AddQuestionRequestDto
     ): BaseResponse<Int>
+
+    // 질문 상세 페이지
+    @GET("question/{id}")
+    suspend fun getQuestionDetail(
+        @Path("id") id: Int
+    ): BaseResponse<QuestionDetailResponseDto>
+
+    // 질문 북마크
+    @GET("question/bookmark/{id}")
+    suspend fun setBookMark(
+        @Path("id") id: Int
+    ): BaseResponse<Boolean>
+
+    // 질문 추천해요
+    @GET("question/like/{id}")
+    suspend fun setRecommend(
+        @Path("id") id: Int
+    ): BaseResponse<Boolean>
+
+    // 질문 상세 페이지 베스트 답변
+    @GET("answer/best-answer/{questionId}")
+    suspend fun getBestAnswer(
+        @Path("questionId") questionId: Int
+    ): BaseResponse<BestAnswerResponseDto>
 }

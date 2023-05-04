@@ -91,7 +91,12 @@ class HomeViewModel @Inject constructor(
     override fun navigateMyPageMainFragment() =
         _homeSideEffect.postValue(HomeSideEffects.NavigateMyPageMainFragment)
 
-    //퀴즈 시작 화면으로 이동
+    // 기술면접 예상질문으로 이동
+    override fun navigateQuestionBoardFragment() {
+        _homeSideEffect.postValue(HomeSideEffects.NavigateQuestionBoardFragment)
+    }
+
+    // 퀴즈 시작 화면으로 이동
     override fun navigateQuizStartFragment() =
         _homeSideEffect.postValue(HomeSideEffects.NavigateQuizStartFragment)
 
