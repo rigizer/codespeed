@@ -7,6 +7,7 @@ import com.d208.codespeed.databinding.FragmentMyPageBinding
 import com.d208.codespeed.ui.base.BaseFragment
 import com.d208.codespeed.ui.base.ErrorDialog
 import com.d208.codespeed.ui.base.UiState
+import com.d208.codespeed.ui.base.successOrNull
 import com.d208.codespeed.ui.mypage.logout.BtnClickListener
 import com.d208.codespeed.ui.mypage.logout.LogoutDialogFragment
 import dagger.hilt.android.AndroidEntryPoint
@@ -39,8 +40,8 @@ class MyPageFragment : BaseFragment<FragmentMyPageBinding, MyPageViewModel>() {
                 }
                 is MyPageSideEffects.NavigateUpdateUserFragment -> {
                     navigate(MyPageFragmentDirections.actionMyPageFragmentToUpdateUserFragment(
-                        userProfileImg = null,
-                        userNickname = "NAME"
+                        userProfileImg = viewModel.myPageUserInfo.value?.successOrNull()?.profileImage,
+                        userNickname = viewModel.myPageUserInfo.value?.successOrNull()!!.nickname
                     ))
                 }
                 is MyPageSideEffects.NavigateLoginFragment -> {

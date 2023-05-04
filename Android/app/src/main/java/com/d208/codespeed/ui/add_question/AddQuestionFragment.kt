@@ -3,6 +3,7 @@ package com.d208.codespeed.ui.add_question
 import android.util.Log
 import android.view.View
 import android.widget.AdapterView
+import androidx.appcompat.widget.Toolbar
 import androidx.fragment.app.viewModels
 import com.d208.codespeed.R
 import com.d208.codespeed.databinding.FragmentAddQuestionBinding
@@ -38,12 +39,20 @@ class AddQuestionFragment: BaseFragment<FragmentAddQuestionBinding, AddQuestionV
                             binding.teFragmentAddQuestionExpectation.text.toString()
                         )
                     }
+                    is AddQuestionSideEffects.NavigateQuestionDetailFragment -> {
+                        navigate(
+                            AddQuestionFragmentDirections.actionAddQuestionFragmentToQuestionDetailFragment(
+                                questionId = viewModel.questionId.value!!
+                            )
+                        )
+                    }
                 }
             }
         }
     }
 
     override fun initAfterBinding() {
+        initToolbar()
         selectCategoryIdx()
         chkContent()
     }
@@ -72,6 +81,18 @@ class AddQuestionFragment: BaseFragment<FragmentAddQuestionBinding, AddQuestionV
             val length = it.successOrNull()
             binding.btnFragmentAddQuestionComplete.isEnabled = length != null &&
                     binding.teFragmentAddQuestionExpectation.text.toString().trim().length > 0
+        }
+    }
+
+    // toolbar 초기화
+    private fun initToolbar() {
+        val toolbar : Toolbar = binding.layoutToolbar.tbToolbar
+        toolbar.initToolbar(
+            resources.getString(R.string.title_fragment_question_bord),
+            isBlack = true,
+            isBackAvailable = true
+        ){
+            popBackStack()
         }
     }
 }

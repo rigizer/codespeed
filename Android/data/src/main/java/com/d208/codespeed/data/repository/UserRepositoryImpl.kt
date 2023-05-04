@@ -36,7 +36,7 @@ internal class UserRepositoryImpl @Inject constructor(
     ): NetworkResult<Boolean> {
         return handleApi {
             userApi.changeUserInfo(
-                getMultipartData("", profileImg),
+                getMultipartData("profileImg", profileImg),
                 userInfo = UserInfoRequestDto(
                     nickname,
                     isBasicProfile
