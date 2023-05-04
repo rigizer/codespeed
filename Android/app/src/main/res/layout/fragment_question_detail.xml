@@ -9,12 +9,6 @@
         <variable
             name="onClickListener"
             type="com.d208.codespeed.ui.question.detail.QuestionDetailHandler" />
-        <variable
-            name="questionItem"
-            type="com.d208.codespeed.ui.question.board.QuestionItemContent" />
-        <variable
-            name="questionCommentItem"
-            type="com.d208.codespeed.ui.question.detail.QuestionCommentItem" />
     </data>
 
     <androidx.constraintlayout.widget.ConstraintLayout
@@ -57,7 +51,7 @@
                         android:id="@+id/iv_fragment_question_detail_profile"
                         android:layout_width="48dp"
                         android:layout_height="48dp"
-                        app:profileImgOnlyUrl="@{questionItem.profileImgUrl}"
+                        app:profileImgOnlyUrl="@{vm.questionContent.profileImg}"
                         app:layout_constraintTop_toTopOf="parent"
                         app:layout_constraintLeft_toLeftOf="parent"/>
 
@@ -67,7 +61,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="8dp"
                         android:layout_marginBottom="2dp"
-                        android:text="@{questionItem.nickname}"
+                        android:text="@{vm.questionContent.memberNickname}"
                         android:textColor="@color/black"
                         style="@style/TextViewBold.Size14"
                         app:layout_constraintTop_toTopOf="parent"
@@ -82,9 +76,9 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
                     android:layout_marginEnd="8dp"
-                    android:src="@drawable/ic_bookmark_no_click"
                     app:layout_constraintTop_toTopOf="parent"
                     app:layout_constraintRight_toRightOf="parent"
+                    app:bookmarkImage="@{vm.bookmarkState}"
                     app:onSingleClick="@{() -> onClickListener.bookMarkClickEvent()}"/>
 
                 <androidx.constraintlayout.widget.ConstraintLayout
@@ -99,7 +93,7 @@
                         android:id="@+id/tv_fragment_question_detail_category"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@{questionItem.category}"
+                        android:text="@{vm.questionContent.categoryName}"
                         android:textColor="@color/emerald_500"
                         style="@style/TextViewBold.Size14"
                         app:layout_constraintTop_toTopOf="parent"
@@ -110,7 +104,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
-                        android:text="@{questionItem.content}"
+                        android:text="@{vm.questionContent.title}"
                         android:textColor="@color/black"
                         style="@style/TextViewRegular.Size16"
                         app:layout_constraintTop_toBottomOf="@+id/tv_fragment_question_detail_category"
@@ -144,12 +138,12 @@
                         android:id="@+id/iv_fragment_question_detail_recommend"
                         android:layout_width="14dp"
                         android:layout_height="14dp"
-                        android:src="@drawable/recommend_iv_pressed"
                         app:layout_constraintHorizontal_chainStyle="packed"
                         app:layout_constraintTop_toTopOf="parent"
                         app:layout_constraintLeft_toLeftOf="parent"
                         app:layout_constraintRight_toLeftOf="@+id/tv_fragment_question_detail_recommend"
-                        app:layout_constraintBottom_toBottomOf="parent" />
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:recommendImage="@{vm.recommendState}"/>
 
                     <TextView
                         android:id="@+id/tv_fragment_question_detail_recommend"
@@ -169,7 +163,7 @@
                         android:id="@+id/tv_fragment_question_detail_recommend_cnt"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="10"
+                        android:text="@{vm.recommendCnt.toString()}"
                         android:textColor="@color/emerald_500"
                         app:layout_constraintTop_toTopOf="parent"
                         app:layout_constraintLeft_toRightOf="@+id/tv_fragment_question_detail_recommend"
@@ -211,7 +205,7 @@
                         android:id="@+id/tv_fragment_question_detail_comment_cnt"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="10"
+                        android:text="@{vm.questionContent.answerCnt.toString()}"
                         android:textColor="@color/emerald_500"
                         app:layout_constraintTop_toTopOf="parent"
                         app:layout_constraintLeft_toRightOf="@+id/tv_fragment_question_detail_comment"
@@ -238,13 +232,13 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:layout_margin="20dp"
-                android:visibility="gone">
+                app:answerVisibility="@{vm.bestAnswerState}">
 
                 <TextView
                     android:id="@+id/tv_fragment_question_detail_best_anaswer_title"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Best 답변"
+                    android:text="@string/title_best_answer"
                     android:textColor="@color/black"
                     app:layout_constraintTop_toTopOf="parent"
                     app:layout_constraintLeft_toLeftOf="parent"
@@ -255,7 +249,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="20dp"
-                    android:text="@{questionCommentItem.content}"
+                    android:text="@{vm.bestAnswer.content}"
                     android:textColor="@color/black"
                     app:layout_constraintTop_toBottomOf="@+id/tv_fragment_question_detail_best_anaswer_title"
                     style="@style/TextViewRegular.Size14"/>
@@ -265,7 +259,8 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     app:layout_constraintRight_toRightOf="parent"
-                    app:layout_constraintBottom_toBottomOf="parent">
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:answerVisibility="@{vm.bestAnswerState}">
 
                     <TextView
                         android:id="@+id/tv_fragment_question_detail_writer_writtenby"
@@ -290,7 +285,7 @@
                             android:id="@+id/iv_fragment_question_detail_writer_profile"
                             android:layout_width="24dp"
                             android:layout_height="24dp"
-                            app:profileImgOnlyUrl="@{questionCommentItem.profileImgUrl}"
+                            app:profileImgOnlyUrl="@{vm.bestAnswer.profileImg}"
                             app:layout_constraintTop_toTopOf="parent"
                             app:layout_constraintLeft_toLeftOf="parent"/>
 
@@ -300,7 +295,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginStart="4dp"
                             android:layout_marginBottom="2dp"
-                            android:text="@{questionCommentItem.nickname}"
+                            android:text="@{vm.bestAnswer.memberNickname}"
                             android:textColor="@color/black"
                             style="@style/TextViewBold.Size12"
                             app:layout_constraintTop_toTopOf="parent"
@@ -319,7 +314,8 @@
                 android:id="@+id/cl_fragment_question_detail_noanaswer"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:layout_margin="20dp">
+                android:layout_margin="20dp"
+                app:noAnswerVisibility="@{vm.bestAnswerState}">
 
                 <ImageView
                     android:id="@+id/iv_fragment_question_detail_noanaswer"

@@ -84,8 +84,7 @@ class QuestionBoardFragment: BaseFragment<FragmentQuestionBoardBinding, Question
                 is QuestionBoardSideEffects.ListItemClick -> {
                     navigate(
                         QuestionBoardFragmentDirections.actionQuestionBoardFragmentToQuestionDetailFragment(
-                            viewModel.questionId.value!!,
-                            it.questionItemContent
+                            viewModel.questionId.value!!
                         )
                     )
                 }
@@ -121,8 +120,8 @@ class QuestionBoardFragment: BaseFragment<FragmentQuestionBoardBinding, Question
         val toolbar : Toolbar = binding.layoutToolbar.tbToolbar
         toolbar.initToolbar(
             resources.getString(R.string.title_fragment_question_bord),
-            isBlack = false,
-            isBackAvailable = false
+            isBlack = true,
+            isBackAvailable = true
         ){
             popBackStack()
         }

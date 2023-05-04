@@ -139,10 +139,6 @@
             <argument
                 android:name="questionId"
                 app:argType="integer"/>
-            <argument
-                android:name="commentItem"
-                app:nullable="true"
-                app:argType="com.d208.codespeed.ui.question.board.QuestionItemContent"/>
         </action>
     </fragment>
 
@@ -161,10 +157,6 @@
         <argument
             android:name="questionId"
             app:argType="integer"/>
-        <argument
-            android:name="commentItem"
-            app:nullable="true"
-            app:argType="com.d208.codespeed.ui.question.board.QuestionItemContent"/>
     </fragment>
 
     <fragment

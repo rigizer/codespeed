@@ -1,17 +1,17 @@
 package com.d208.codespeed.ui.question.detail
 
 import android.util.Log
-import android.view.View
 import androidx.appcompat.widget.Toolbar
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.navArgs
 import com.d208.codespeed.R
 import com.d208.codespeed.databinding.FragmentQuestionDetailBinding
 import com.d208.codespeed.ui.base.BaseFragment
-import com.d208.codespeed.ui.base.successOrNull
+import dagger.hilt.android.AndroidEntryPoint
 
 private const val TAG = "코스_QuestionDetailFragment"
 
+@AndroidEntryPoint
 class QuestionDetailFragment: BaseFragment<FragmentQuestionDetailBinding, QuestionDetailViewModel>() {
     override val layoutResourceId: Int
         get() = R.layout.fragment_question_detail
@@ -22,22 +22,21 @@ class QuestionDetailFragment: BaseFragment<FragmentQuestionDetailBinding, Questi
 
     override fun initStartView() {
         with(binding){
+            vm = viewModel
             onClickListener = viewModel
-            questionItem = args.commentItem
         }
         initToolbar()
         viewModel.setQuestionId(args.questionId)
-        viewModel.getCommentItem()
     }
 
     override fun initDataBinding() {
         viewModel.questionDetailSideEffect.observe(viewLifecycleOwner){
             when(it){
                 is QuestionDetailSideEffects.BookMarkClick -> {
-                    changeBookMarkImg(!args.commentItem!!.recommendState)
+                    viewModel.setBookmark(viewModel.questionId.value!!)
                 }
                 is QuestionDetailSideEffects.RecommendClick -> {
-                    changeRecommendImg(args.commentItem!!.recommendState)
+                    viewModel.setRecommend(viewModel.questionId.value!!)
                 }
                 is QuestionDetailSideEffects.CommentClick -> {
                     navigate(
@@ -49,53 +48,16 @@ class QuestionDetailFragment: BaseFragment<FragmentQuestionDetailBinding, Questi
     }
 
     override fun initAfterBinding() {
-        if(args.commentItem != null){ // Api 호출해서 commentItem에 띄워야함
-            changeBookMarkImg(args.commentItem!!.recommendState)
-
-            with(binding){
-                ivFragmentQuestionDetailRecommend.isPressed = !args.commentItem!!.recommendState
+        viewModel.apply {
+            questionId.observe(viewLifecycleOwner){
+                getQuestionDetail(it)
+                getBestAnswer(it)
             }
 
-            viewModel.questionCommentItem.observe(viewLifecycleOwner){
-                setViewVisible(it.successOrNull())
-            }
-        } else{
-            setViewVisible(null)
-        }
-    }
-
-    // 답변 레이아웃 visibility 변경
-    private fun setViewVisible(commentItem: QuestionCommentItem?){
-        binding.apply {
-            questionCommentItem = commentItem
-
-            if (commentItem != null){
-                clFragmentQuestionDetailBestAnaswer.visibility = View.VISIBLE
-                clFragmentQuestionDetailNoanaswer.visibility = View.GONE
-            } else{
-                clFragmentQuestionDetailBestAnaswer.visibility = View.GONE
-                clFragmentQuestionDetailNoanaswer.visibility = View.VISIBLE
-            }
-        }
-
-    }
-
-    // 북마크 이미지 변경
-    private fun changeBookMarkImg(recommendState: Boolean){
-        with(binding){
-            if (!recommendState){
-                ivFragmentQuestionDetailBookmark.setImageResource(R.drawable.ic_bookmark_click)
-            } else{
-                ivFragmentQuestionDetailBookmark.setImageResource(R.drawable.ic_bookmark_no_click)
-            }
-        }
-    }
-
-    // 좋아요 이미지 변경
-    private fun changeRecommendImg(recommendState: Boolean){
-        with(binding){
-            ivFragmentQuestionDetailRecommend.setOnClickListener {
-                ivFragmentQuestionDetailRecommend.isPressed = !recommendState
+            questionContent.observe(viewLifecycleOwner){
+                setBookmarkState(it.bookmark!!)
+                setRecommendState(it.like!!)
+                setRecommendCnt(it.likeCnt!!)
             }
         }
     }
@@ -105,8 +67,8 @@ class QuestionDetailFragment: BaseFragment<FragmentQuestionDetailBinding, Questi
         val toolbar : Toolbar = binding.layoutToolbar.tbToolbar
         toolbar.initToolbar(
             resources.getString(R.string.title_fragment_question_bord),
-            isBlack = false,
-            isBackAvailable = false
+            isBlack = true,
+            isBackAvailable = true
         ){
             popBackStack()
         }
