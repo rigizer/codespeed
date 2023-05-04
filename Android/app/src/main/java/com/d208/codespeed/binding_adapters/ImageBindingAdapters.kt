@@ -8,6 +8,7 @@ import com.d208.codespeed.R
 import com.d208.codespeed.ui.base.UiState
 import java.io.File
 import com.d208.codespeed.ui.home.HomeUserInfoUiModel
+import com.d208.codespeed.ui.mypage.MyPageUiModel
 
 
 // 이미지 관련 데이터 바인딩
@@ -87,6 +88,16 @@ object ImageBindingAdapters {
     fun ImageView.bindAnswerImage(answer: Boolean) {
         if(answer) Glide.with(context).load(R.drawable.ic_bbiyak_smile).into(this)
         else Glide.with(context).load(R.drawable.ic_bbiyak_cry).into(this)
+    }
+
+    @JvmStatic
+    @BindingAdapter("app:myPageProfileImage")
+    fun ImageView.bindMyPageProfileImage(result: UiState<MyPageUiModel>){
+        when(result){
+            is UiState.Success -> Glide.with(this.context).load(result.data.profileImage).circleCrop().into(this)
+            is UiState.Error -> Glide.with(this.context).load(R.drawable.ic_profile_default).into(this)
+            else -> {}
+        }
     }
 
     @JvmStatic
