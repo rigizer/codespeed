@@ -1,6 +1,13 @@
 package com.d208.cs.app.api.service.interview;
 
+import com.d208.cs.app.api.dto.request.interview.InterviewResultRequestDTO;
 import com.d208.cs.app.api.dto.response.interview.InterviewResponseDTO;
+import com.d208.cs.app.api.dto.response.interview.InterviewResultResponseDTO;
+import com.d208.cs.app.api.service.chatgpt.ChatGPTService;
+import com.d208.cs.common.entity.interview.Interview;
+import com.d208.cs.common.entity.interview.InterviewPlayHistory;
+import com.d208.cs.common.entity.interview.InterviewSolveHistory;
+import com.d208.cs.common.entity.member.Member;
 import com.d208.cs.common.repository.interview.InterviewPlayHistoryRepository;
 import com.d208.cs.common.repository.interview.InterviewRepository;
 import com.d208.cs.common.repository.interview.InterviewSolveHistoryRepository;
@@ -9,7 +16,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -20,6 +29,7 @@ public class InterviewService {
     private final InterviewRepository interviewRepository;
     private final InterviewPlayHistoryRepository interviewPlayHistoryRepository;
     private final InterviewSolveHistoryRepository interviewSolveHistoryRepository;
+    private final ChatGPTService chatGPTService;
 
     public List<InterviewResponseDTO> getInterviewList() {
         List<InterviewResponseDTO> interviewList = interviewRepository.findRandomInterview()
@@ -35,5 +45,66 @@ public class InterviewService {
         }
 
         return interviewList;
+    }
+
+    public List<InterviewResultResponseDTO> interviewResult(Member member, List<InterviewResultRequestDTO> interviewData) {
+        InterviewPlayHistory interviewPlayHistory = new InterviewPlayHistory();
+        interviewPlayHistory.setMember(member);
+        interviewPlayHistory = interviewPlayHistoryRepository.save(interviewPlayHistory);
+
+        List<InterviewResultResponseDTO> interviewResultResponse = new ArrayList<>();
+        for (InterviewResultRequestDTO interviewResult: interviewData) {
+            Interview interview = getInterview(interviewResult.getQuestionId());
+            boolean isCorrect = getMemberAnswerIsCorrect(interview.getTitle(), interviewResult.getMemberAnswer());
+            String memberAnswer = interviewResult.getMemberAnswer();
+            if (memberAnswer.length() >= 500) {
+                memberAnswer = memberAnswer.substring(0, 500);
+            }
+
+            // 데이터베이스 저장
+            InterviewSolveHistory interviewSolveHistory = new InterviewSolveHistory();
+            interviewSolveHistory.setInterviewPlayHistory(interviewPlayHistory);
+            interviewSolveHistory.setInterview(interview);
+            interviewSolveHistory.setMemberAnswer(memberAnswer);
+            interviewSolveHistory.setFacialScore(interviewResult.getFacialScore());
+            interviewSolveHistory.setCorrect(isCorrect);
+
+            interviewSolveHistoryRepository.save(interviewSolveHistory);
+
+            // 반환할 결과 저장
+            interviewResultResponse.add(
+                    InterviewResultResponseDTO.builder()
+                            .questionId(interviewResult.getQuestionId())
+                            .isCorrect(isCorrect)
+                            .comment(interview.getContent())
+                            .build()
+            );
+        }
+
+        return interviewResultResponse;
+    }
+
+    private Interview getInterview(int interviewId) {
+        return interviewRepository.findById(interviewId).orElseThrow(() -> {
+            throw new NoSuchElementException("해당하는 인터뷰 질문을 찾을 수 없습니다");
+        });
+    }
+
+    private boolean getMemberAnswerIsCorrect(String interviewQuestion, String memberAnswer) {
+        String chatQuestion = String.format(
+                "\"%s\"라는 질문에 대해 \"%s\"라는 답변이 맞는지 아닌지에 대해 네 아니오 만으로 말해줘"
+                ,interviewQuestion
+                ,memberAnswer
+        );
+
+        String chatAnswer = chatGPTService.chatgpt(chatQuestion);
+
+        if (chatAnswer.contains("네")) {
+            return true;
+        } else if (chatAnswer.contains("아니오")) {
+            return false;
+        } else {
+            return false;
+        }
     }
 }
