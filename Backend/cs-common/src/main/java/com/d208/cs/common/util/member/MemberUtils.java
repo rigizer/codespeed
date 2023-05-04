@@ -5,9 +5,10 @@ import com.d208.cs.common.entity.member.Member;
 public class MemberUtils {
 
     public static final int MAX_LEVEL = 5;
+    public static final int QUIZ_EXP = 5;
     public static final int MULTIPLIER = 100;
     public static void setIncreasedExp(Member member, int exp) {
-        final int MAX_EXP = member.getLevel() * 100;
+        final int MAX_EXP = member.getLevel() * MULTIPLIER;
         final int curLevel = member.getLevel();
         final int curExp = member.getExp();
         int newExp = 0;
