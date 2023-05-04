@@ -145,6 +145,7 @@
     <!-- fragment_question_detail -->
     <string name="title_recommend">추천해요</string>
     <string name="title_comment">답변</string>
+    <string name="title_best_answer">Best 답변</string>
     <string name="content_writer">written by</string>
     <string name="content_noanswer">아직 Best 답변이 존재하지 않아요</string>
     <string name="contet_noanswer_hero">답변을 달아서\nBest 답변의 주인공이 되어보아요</string>

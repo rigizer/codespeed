@@ -99,4 +99,26 @@ object ImageBindingAdapters {
             .circleCrop()
             .into(this)
     }
+
+    @JvmStatic
+    @BindingAdapter("bookmarkImage")
+    fun ImageView.bindBookmarkImage(isClicked: Boolean){
+        // 질문 상세 북마크
+        if (!isClicked){
+            setImageResource(R.drawable.ic_bookmark_no_click)
+        } else{
+            setImageResource(R.drawable.ic_bookmark_click)
+        }
+    }
+
+    @JvmStatic
+    @BindingAdapter("recommendImage")
+    fun ImageView.bindRecommendImage(isClicked: Boolean){
+        // 질문 상세 추천해요
+        if (!isClicked){
+            setImageResource(R.drawable.ic_recommend_no_click)
+        } else{
+            setImageResource(R.drawable.ic_recommend_click)
+        }
+    }
 }
