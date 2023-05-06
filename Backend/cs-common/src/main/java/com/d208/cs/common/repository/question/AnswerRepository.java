@@ -13,7 +13,6 @@ import java.util.Optional;
 
 @Repository
 public interface AnswerRepository extends JpaRepository<Answer, Integer> {
-    @EntityGraph(attributePaths = {"answerLike"})
     Page<Answer> findAllByQuestionId(int questionId, Pageable pageable);
 
     @Query(
