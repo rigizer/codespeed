@@ -15,7 +15,7 @@ internal fun GetVoiceResponseDto.toDomain() = VoiceModel(
 
 internal fun GetInterviewResultResponseDto.toDomain() = InterViewResultModel(
     questionId = this.questionId,
-    isCorrect = this.isCorrect,
+    correct = this.correct,
     solution = this.solution
 )
 

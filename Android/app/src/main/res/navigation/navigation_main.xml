@@ -123,7 +123,15 @@
                 app:exitAnim="@animator/slide_right_exit"
                 app:popEnterAnim="@animator/slide_left_enter"
                 app:popExitAnim="@animator/slide_left_exit"/>
+            <action
+                android:id="@+id/action_interviewFinishFragment_to_interviewDetailFragment"
+                app:destination="@id/interviewDetailFragment" />
         </fragment>
+        <fragment
+            android:id="@+id/interviewDetailFragment"
+            android:name="com.d208.codespeed.ui.interview.InterviewDetailFragment"
+            android:label="InterviewDetailFragment" />
+
     </navigation>
 
     <fragment
@@ -414,5 +422,4 @@
                 app:argType="integer"/>
         </action>
     </fragment>
-
 </navigation>

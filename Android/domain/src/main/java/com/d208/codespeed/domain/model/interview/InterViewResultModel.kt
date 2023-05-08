@@ -2,6 +2,6 @@ package com.d208.codespeed.domain.model.interview
 
 data class InterViewResultModel(
     val questionId: Int,
-    val isCorrect: Boolean,
+    val correct: Boolean,
     val solution: String
 )

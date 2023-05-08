@@ -46,7 +46,9 @@ class InterviewFinishFragment : BaseFragment<FragmentInterviewFinishBinding, Int
     override fun initDataBinding() {
         viewModel.interviewSideEffects.observe(viewLifecycleOwner){
             when(it){
-                is InterviewSideEffects.ClickAnswerResult -> toastMessage(it.questionIndex.toString())
+                is InterviewSideEffects.NavigateFirstDetailFragment -> navigate(InterviewFinishFragmentDirections.actionInterviewFinishFragmentToInterviewDetailFragment())
+                is InterviewSideEffects.NavigateSecondDetailFragment -> navigate(InterviewFinishFragmentDirections.actionInterviewFinishFragmentToInterviewDetailFragment())
+                is InterviewSideEffects.NavigateThirdDetailFragment -> navigate(InterviewFinishFragmentDirections.actionInterviewFinishFragmentToInterviewDetailFragment())
                 is InterviewSideEffects.NavigateHomerFragment -> navigate(InterviewFinishFragmentDirections.actionInterviewFinishFragmentToHomeFragment())
             }
         }

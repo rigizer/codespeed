@@ -6,7 +6,9 @@ import androidx.navigation.navGraphViewModels
 import com.d208.codespeed.R
 import com.d208.codespeed.databinding.FragmentInterviewDetailBinding
 import com.d208.codespeed.ui.base.BaseFragment
+import dagger.hilt.android.AndroidEntryPoint
 
+@AndroidEntryPoint
 class InterviewDetailFragment: BaseFragment<FragmentInterviewDetailBinding,InterviewViewModel>() {
     override val layoutResourceId: Int = R.layout.fragment_interview_detail
     override val viewModel: InterviewViewModel by navGraphViewModels(R.id.interviewGraph){
@@ -21,7 +23,7 @@ class InterviewDetailFragment: BaseFragment<FragmentInterviewDetailBinding,Inter
     }
 
     override fun initDataBinding() {
-        TODO("Not yet implemented")
+
     }
 
     override fun initAfterBinding() {
