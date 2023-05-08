@@ -12,7 +12,7 @@ import android.view.View
 import androidx.annotation.RequiresApi
 import androidx.appcompat.widget.Toolbar
 import androidx.core.content.ContextCompat
-import androidx.fragment.app.viewModels
+import androidx.navigation.navGraphViewModels
 import com.d208.codespeed.R
 import com.d208.codespeed.databinding.FragmentInterviewBinding
 import com.d208.codespeed.ui.activities.MainActivity
@@ -36,7 +36,9 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding, InterviewViewMo
     override val layoutResourceId: Int
         get() = R.layout.fragment_interview
 
-    override val viewModel: InterviewViewModel by viewModels()
+    override val viewModel by navGraphViewModels<InterviewViewModel>(R.id.interviewGraph) {
+        defaultViewModelProviderFactory
+    }
 
     private var cameraManager: CameraManager? = null
     private var timer: CountDownTimer? = null
@@ -117,14 +119,7 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding, InterviewViewMo
         )
 
         binding.btnInterview.setOnClickListener {
-//            attitudeResult.addAll(arrayListOf(1,2,3))
-//            val res = attitudeResult.toIntArray()
-//            navigate(
-//                InterviewFragmentDirections.actionInterviewFragmentToInterviewFinishFragment(
-//                    res
-//                )
-//            )
-//        }
+
             if (viewModel.isAnswerMode.value == true) {
                 val questionRes = if (smileProbResult.isNotEmpty()) {
                     (smileProbResult.average() * 100).roundToInt()
@@ -141,7 +136,7 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding, InterviewViewMo
                     cameraManager!!.stopCamera()
                 }
 
-                viewModel.addAnswerData(InterviewAnswerUiModel(1,mResult!!))
+                viewModel.addAnswerData(InterviewAnswerUiModel(viewModel.questionsId[viewModel.questionNum],mResult!!,questionRes))
 
                 CoroutineScope(Dispatchers.Main).launch {
                     delay(1000)
@@ -313,7 +308,6 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding, InterviewViewMo
         CoroutineScope(Dispatchers.Main).launch {
             if (naverRecognizer?.getSpeechRecognizer()?.isRunning!!) {
                 naverRecognizer?.getSpeechRecognizer()?.stop()
-                Log.d(TAG, "speechStop: $mResult")
             }
         }
     }
@@ -329,7 +323,6 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding, InterviewViewMo
             R.id.audioRecording -> writer!!.write((msg.obj as ShortArray))
             R.id.partialResult -> {
                 mResult = msg.obj.toString()
-//                Log.d(TAG, "중간 문자: $mResult")
             }
             R.id.finalResult -> {
                 val speechRecognitionResult = msg.obj as SpeechRecognitionResult
@@ -340,7 +333,6 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding, InterviewViewMo
                     strBuf.append("\n")
                 }
                 mResult = strBuf.toString()
-//                Log.d(TAG, "최종 문자열: $mResult")
             }
             R.id.recognitionError -> {
                 if (writer != null) {

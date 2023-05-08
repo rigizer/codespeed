@@ -6,6 +6,7 @@ import com.d208.codespeed.domain.model.interview.InterviewModel
 data class InterviewAnswerUiModel(
     val questionId: Int,
     val answer: String,
+    val facialScore: Int
 )
 
 data class InterviewResultUiModel(
@@ -17,10 +18,11 @@ data class InterviewResultUiModel(
 fun InterViewResultModel.toUi() = InterviewResultUiModel(
     questionId = this.questionId,
     solution = this.solution,
-    answer = this.isCorrect
+    answer = this.isCorrect,
 )
 
 fun InterviewAnswerUiModel.toDomain() = InterviewModel(
     questionId = this.questionId,
-    answer = this.answer
+    answer = this.answer,
+    facialScore = this.facialScore
 )

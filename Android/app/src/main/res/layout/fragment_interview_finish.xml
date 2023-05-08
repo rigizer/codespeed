@@ -4,6 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <data>
+
         <variable
             name="vm"
             type="com.d208.codespeed.ui.interview.InterviewViewModel" />
@@ -100,31 +101,37 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="20dp"
+                    android:visibility="invisible"
                     app:answerResult="@{vm.firstResult}"
+                    app:isUpdate="@{vm.resultChanged}"
                     app:layout_constraintEnd_toEndOf="@id/hbc_interview_finish_score"
                     app:layout_constraintStart_toStartOf="@id/hbc_interview_finish_score"
                     app:layout_constraintTop_toBottomOf="@id/tv_interview_result"
                     app:num="1"
-                    app:onSingleClick="@{()-> onClickListener.clickAnswerResult(vm.firstResult.questionId)}" />
+                    app:onSingleClick="@{()-> onClickListener.clickAnswerResult(vm.questionNum)}" />
 
                 <com.d208.codespeed.ui.base.CustomInterviewResult
                     android:id="@+id/cir_interview_result_2"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="14dp"
+                    android:visibility="invisible"
                     app:answerResult="@{vm.secondResult}"
+                    app:isUpdate="@{vm.resultChanged}"
                     app:layout_constraintEnd_toEndOf="@id/hbc_interview_finish_score"
                     app:layout_constraintStart_toStartOf="@id/hbc_interview_finish_score"
                     app:layout_constraintTop_toBottomOf="@id/cir_interview_result_1"
                     app:num="2"
-                    app:onSingleClick="@{()-> onClickListener.clickAnswerResult(vm.secondResult.questionId)}" />
+                    app:onSingleClick="@{()-> onClickListener.clickAnswerResult()}" />
 
                 <com.d208.codespeed.ui.base.CustomInterviewResult
                     android:id="@+id/cir_interview_result_3"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="14dp"
+                    android:visibility="invisible"
                     app:answerResult="@{vm.thirdResult}"
+                    app:isUpdate="@{vm.resultChanged}"
                     app:layout_constraintEnd_toEndOf="@id/hbc_interview_finish_score"
                     app:layout_constraintStart_toStartOf="@id/hbc_interview_finish_score"
                     app:layout_constraintTop_toBottomOf="@id/cir_interview_result_2"
