@@ -12,10 +12,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -40,7 +37,7 @@ public class InterviewController {
                 .build();
     }
 
-    @GetMapping("/result")
+    @PostMapping("/result")
     @Operation(summary = "모의면접 결과기록 및 채점", description = "모의면접 결과기록 및 채점")
     public DataResponseDTO<?> interviewResult(
             @AuthenticationPrincipal MemberDetails memberDetails
