@@ -5,6 +5,9 @@ import androidx.fragment.app.viewModels
 import com.d208.codespeed.R
 import com.d208.codespeed.databinding.FragmentMyPageBinding
 import com.d208.codespeed.ui.base.BaseFragment
+import com.d208.codespeed.ui.base.ErrorDialog
+import com.d208.codespeed.ui.base.UiState
+import com.d208.codespeed.ui.base.successOrNull
 import com.d208.codespeed.ui.mypage.logout.BtnClickListener
 import com.d208.codespeed.ui.mypage.logout.LogoutDialogFragment
 import dagger.hilt.android.AndroidEntryPoint
@@ -37,8 +40,8 @@ class MyPageFragment : BaseFragment<FragmentMyPageBinding, MyPageViewModel>() {
                 }
                 is MyPageSideEffects.NavigateUpdateUserFragment -> {
                     navigate(MyPageFragmentDirections.actionMyPageFragmentToUpdateUserFragment(
-                        userProfileImg = null,
-                        userNickname = "NAME"
+                        userProfileImg = viewModel.myPageUserInfo.value?.successOrNull()?.profileImage,
+                        userNickname = viewModel.myPageUserInfo.value?.successOrNull()!!.nickname
                     ))
                 }
                 is MyPageSideEffects.NavigateLoginFragment -> {
@@ -46,10 +49,34 @@ class MyPageFragment : BaseFragment<FragmentMyPageBinding, MyPageViewModel>() {
                 }
             }
         }
+
+        viewModel.myPageUserInfo.observe(viewLifecycleOwner) {
+            when(it) {
+                is UiState.Success -> {
+                    binding.lpiMyPageExp.apply {
+                        max = it.data.maxExp
+                        progress = it.data.exp
+                    }
+                }
+                else -> {
+                    binding.lpiMyPageExp.apply {
+                        max = 0
+                        progress = 0
+                    }
+                }
+            }
+        }
+
+        viewModel.errorFunction.observe(viewLifecycleOwner) {
+            when(it) {
+                1 -> showErrorDialog(dialog = ErrorDialog(requireContext()) {viewModel.getMyPageUserInfoData()}, viewLifecycleOwner)
+            }
+        }
     }
 
     override fun initAfterBinding() {
         initToolbar()
+        viewModel.getMyPageUserInfoData()
     }
 
     // 로그아웃 dialog 생성

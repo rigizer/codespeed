@@ -57,6 +57,13 @@
             app:popEnterAnim="@animator/slide_left_enter"
             app:popExitAnim="@animator/slide_left_exit"/>
         <action
+            android:id="@+id/action_homeFragment_to_questionBoardFragment"
+            app:destination="@id/questionBoardFragment"
+            app:enterAnim="@animator/slide_right_enter"
+            app:exitAnim="@animator/slide_right_exit"
+            app:popEnterAnim="@animator/slide_left_enter"
+            app:popExitAnim="@animator/slide_left_exit"/>
+        <action
             android:id="@+id/action_homeFragment_to_quizGraph"
             app:destination="@id/quizGraph" />
         <action
@@ -118,6 +125,69 @@
                 app:popExitAnim="@animator/slide_left_exit"/>
         </fragment>
     </navigation>
+
+    <fragment
+        android:id="@+id/questionBoardFragment"
+        android:name="com.d208.codespeed.ui.question.board.QuestionBoardFragment"
+        android:label="QuestionBoardFragment"
+        tools:layout="@layout/fragment_question_board">
+        <action
+            android:id="@+id/action_questionBoardFragment_to_addQuestionFragment"
+            app:destination="@id/addQuestionFragment"
+            app:enterAnim="@animator/slide_right_enter"
+            app:exitAnim="@animator/slide_right_exit"
+            app:popEnterAnim="@animator/slide_left_enter"
+            app:popExitAnim="@animator/slide_left_exit"/>
+        <action
+            android:id="@+id/action_questionBoardFragment_to_questionDetailFragment"
+            app:destination="@id/questionDetailFragment"
+            app:enterAnim="@animator/slide_right_enter"
+            app:exitAnim="@animator/slide_right_exit"
+            app:popEnterAnim="@animator/slide_left_enter"
+            app:popExitAnim="@animator/slide_left_exit">
+            <argument
+                android:name="questionId"
+                app:argType="integer"/>
+        </action>
+    </fragment>
+
+    <fragment
+        android:id="@+id/questionDetailFragment"
+        android:name="com.d208.codespeed.ui.question.detail.QuestionDetailFragment"
+        android:label="QuestionDetailFragment"
+        tools:layout="@layout/fragment_question_detail">
+        <action
+            android:id="@+id/action_questionDetailFragment_to_questionAnswerFragment"
+            app:destination="@id/questionAnswerFragment"
+            app:enterAnim="@animator/slide_right_enter"
+            app:exitAnim="@animator/slide_right_exit"
+            app:popEnterAnim="@animator/slide_left_enter"
+            app:popExitAnim="@animator/slide_left_exit"/>
+        <argument
+            android:name="questionId"
+            app:argType="integer"/>
+    </fragment>
+
+    <fragment
+        android:id="@+id/questionAnswerFragment"
+        android:name="com.d208.codespeed.ui.question.answer.QuestionAnswerFragment"
+        android:label="QuestionAnswerFragment"
+        tools:layout="@layout/fragment_question_answer">
+        <action
+            android:id="@+id/action_questionAnswerFragment_to_questionAnswerWriteFragment"
+            app:destination="@+id/questionAnswerWriteFragment"
+            app:enterAnim="@animator/slide_right_enter"
+            app:exitAnim="@animator/slide_right_exit"
+            app:popEnterAnim="@animator/slide_left_enter"
+            app:popExitAnim="@animator/slide_left_exit"/>
+    </fragment>
+
+    <fragment
+        android:id="@+id/questionAnswerWriteFragment"
+        android:name="com.d208.codespeed.ui.question.add_answer.QuestionAddAnsFragment"
+        android:label="QuestionAnswerWriteFragment"
+        tools:layout="@layout/fragment_question_add_answer"/>
+
     <fragment
         android:id="@+id/myPageFragment"
         android:name="com.d208.codespeed.ui.mypage.MyPageFragment"
@@ -318,7 +388,9 @@
         tools:layout="@layout/fragment_update_user">
         <action
             android:id="@+id/action_updateUserFragment_to_myPageFragment"
-            app:destination="@+id/myPageFragment"/>
+            app:destination="@+id/myPageFragment"
+            app:popUpTo="@+id/myPageFragment"
+            app:popUpToInclusive="true"/>
         <argument
             android:name="userProfileImg"
             app:argType="string"
@@ -327,4 +399,20 @@
             android:name="userNickname"
             app:argType="string"/>
     </fragment>
+    <fragment
+        android:id="@+id/addQuestionFragment"
+        android:name="com.d208.codespeed.ui.add_question.AddQuestionFragment"
+        android:label="addQuestionFragment"
+        tools:layout="@layout/fragment_add_question">
+        <action
+            android:id="@+id/action_addQuestionFragment_to_questionDetailFragment"
+            app:destination="@+id/questionDetailFragment"
+            app:popUpTo="@id/addQuestionFragment"
+            app:popUpToInclusive="true">
+            <argument
+                android:name="questionId"
+                app:argType="integer"/>
+        </action>
+    </fragment>
+
 </navigation>

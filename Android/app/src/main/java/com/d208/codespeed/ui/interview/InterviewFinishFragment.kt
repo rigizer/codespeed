@@ -46,14 +46,14 @@ class InterviewFinishFragment : BaseFragment<FragmentInterviewFinishBinding, Int
     override fun initDataBinding() {
         viewModel.interviewSideEffects.observe(viewLifecycleOwner){
             when(it){
-                is InterviewSideEffects.ClickAnswerResult -> toastMessage(it.questionId.toString())
+                is InterviewSideEffects.ClickAnswerResult -> toastMessage(it.questionIndex.toString())
                 is InterviewSideEffects.NavigateHomerFragment -> navigate(InterviewFinishFragmentDirections.actionInterviewFinishFragmentToHomeFragment())
             }
         }
 
         viewModel.errorFunction.observe(viewLifecycleOwner){
             when(it){
-                2 -> showErrorDialog(dialog = ErrorDialog(mainActivity) { viewModel.getInterviewResultData()}, viewLifecycleOwner)
+                3 -> showErrorDialog(dialog = ErrorDialog(mainActivity) { viewModel.getInterviewResultData()}, viewLifecycleOwner)
             }
         }
     }
@@ -62,6 +62,7 @@ class InterviewFinishFragment : BaseFragment<FragmentInterviewFinishBinding, Int
         initBarChart()
         initToolbar()
         prepareChartData(createChartData(args.attitudeResultList.reversedArray()))
+        viewModel.getInterviewResultData()
     }
 
     private fun initToolbar() {

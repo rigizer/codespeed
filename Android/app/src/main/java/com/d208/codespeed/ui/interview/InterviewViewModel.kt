@@ -4,11 +4,14 @@ import android.annotation.SuppressLint
 import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.viewModelScope
 import com.d208.codespeed.common.SingleLiveEvent
+import com.d208.codespeed.domain.model.interview.InterviewQuestionDomainModel
 import com.d208.codespeed.domain.model.interview.VoiceModel
 import com.d208.codespeed.domain.onError
 import com.d208.codespeed.domain.onSuccess
 import com.d208.codespeed.domain.usecase.interview.GetInterviewResultUseCase
+import com.d208.codespeed.domain.usecase.interview.GetInterviewQuestionUseCase
 import com.d208.codespeed.domain.usecase.interview.GetVoiceUseCase
 import com.d208.codespeed.ui.base.BaseViewModel
 import com.d208.codespeed.ui.base.UiState
@@ -25,9 +28,11 @@ private const val TAG = "InterviewViewModel_코드스피드"
 @SuppressLint("LongLogTag")
 class InterviewViewModel @Inject constructor(
     private val getVoiceUseCase: GetVoiceUseCase,
+    private val getInterviewQuestionUseCase: GetInterviewQuestionUseCase,
     private val getInterviewResultUseCase: GetInterviewResultUseCase
 ) : BaseViewModel(), InterviewEventHandler {
-    private var _isAnswerMode = SingleLiveEvent<Boolean>()
+
+    private var _isAnswerMode = MutableLiveData<Boolean>()
     val isAnswerMode: LiveData<Boolean> get() = _isAnswerMode
 
     fun setInterviewMode(isAnswerMode: Boolean) {
@@ -41,18 +46,31 @@ class InterviewViewModel @Inject constructor(
         _questionNum += 1
     }
 
-    var questions = arrayListOf<String>(
-        "HTTP의 메소드 중 GET과 POST를 비교해서 설명하세요",
-        "SQL과 NoSQL의 차이점을 설명하세요",
-        "데드락의 발생 조건을 설명하세요"
-    )
+    // questions : 면접 문제 - C언어와 C++언어의 차이점을 설명하세요
+    // questionsId : 면접 문제 id - 46
+    val questions = arrayListOf<String>()
+    val questionsId = arrayListOf<Int>()
 
-    init {
-        _isAnswerMode.postValue(false)
+    private val _interviewQuestions = SingleLiveEvent<UiState<List<InterviewQuestionDomainModel>>>()
+    val interviewQuestions: LiveData<UiState<List<InterviewQuestionDomainModel>>> get() = _interviewQuestions
+
+    fun getInterviewQuestions() = baseViewModelScope.launch {
+        _interviewQuestions.postValue(UiState.Loading)
+        showLoading()
+
+        getInterviewQuestionUseCase()
+            .onSuccess {
+                _interviewQuestions.postValue(UiState.Success(it))
+                dismissLoading()
+            }
+            .onError {
+                dismissLoading()
+                setError(2)
+            }
     }
 
     // TTS 음성 파일 Url
-    private val _voice = MutableLiveData<UiState<VoiceModel>>(UiState.Loading)
+    private val _voice = SingleLiveEvent<UiState<VoiceModel>>()
     val voice: LiveData<UiState<VoiceModel>> get() = _voice
 
     // 사용자 모의 면접 문제 답변 리스트
@@ -79,7 +97,13 @@ class InterviewViewModel @Inject constructor(
     private val _interviewResultList = MutableLiveData<UiState<List<InterviewResultUiModel>>>(UiState.Loading)
     val interviewResultList: LiveData<UiState<List<InterviewResultUiModel>>> get() = _interviewResultList
 
+    // 면접 결과 데이터 수신 boolean
+    private val _resultChanged = MutableLiveData(false)
+    val resultChanged: LiveData<Boolean> get() = _resultChanged
+
     init {
+        _isAnswerMode.postValue(false)
+        _resultChanged.postValue(false)
         _firstResult.value = InterviewResultUiModel(1,"true",true)
         _secondResult.value = InterviewResultUiModel(2,"true",false)
         _thirdResult.value = InterviewResultUiModel(3,"true",true)
@@ -99,16 +123,17 @@ class InterviewViewModel @Inject constructor(
                 setError(1)
             }
     }
-    
+
+
     fun addAnswerData(data: InterviewAnswerUiModel){
         _answerList.add(data)
-        Log.d(TAG, "addAnswerData: $_answerList")
     }
+
 
     fun getInterviewResultData() = baseViewModelScope.launch{
         _interviewResultList.postValue(UiState.Loading)
+        _resultChanged.postValue(false)
         showLoading()
-
         getInterviewResultUseCase(_answerList.map { it.toDomain() }.toMutableList())
             .onSuccess {
 
@@ -116,21 +141,30 @@ class InterviewViewModel @Inject constructor(
                     _interviewResultList.postValue(UiState.Success(it.map { data -> data.toUi() }))
                 }
 
-                withContext(Dispatchers.IO){
+                withContext(Dispatchers.Main){
                     _firstResult.postValue(_interviewResultList.value!!.successOrNull()!![0])
-                    _secondResult.postValue(_interviewResultList.value!!.successOrNull()!![0])
-                    _thirdResult.postValue(_interviewResultList.value!!.successOrNull()!![0])
+                    _secondResult.postValue(_interviewResultList.value!!.successOrNull()!![1])
+                    _thirdResult.postValue(_interviewResultList.value!!.successOrNull()!![2])
+                    _resultChanged.postValue(true)
+                    dismissLoading()
                 }
-
-                dismissLoading()
             }
             .onError {
                 dismissLoading()
-                setError(2)
+                setError(3)
             }
     }
 
-    override fun clickAnswerResult(questionId: Int) = _interviewSideEffects.postValue(InterviewSideEffects.ClickAnswerResult(questionId))
+    override fun navigateFirstDetailFragment() =  _interviewSideEffects.postValue(InterviewSideEffects.NavigateFirstDetailFragment)
+
+    override fun navigateSecondDetailFragment() {
+        TODO("Not yet implemented")
+    }
+
+    override fun navigateThirdDetailFragment() {
+        TODO("Not yet implemented")
+    }
+
     override fun navigateHomeFragment() = _interviewSideEffects.postValue(InterviewSideEffects.NavigateHomerFragment)
 
 }

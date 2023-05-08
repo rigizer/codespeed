@@ -60,6 +60,9 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
                 is HomeSideEffects.NavigateMyPageMainFragment -> {
                     navigate(HomeFragmentDirections.actionHomeFragmentToMyPageFragment())
                 }
+                is HomeSideEffects.NavigateQuestionBoardFragment -> {
+                    navigate(HomeFragmentDirections.actionHomeFragmentToQuestionBoardFragment())
+                }
                 is HomeSideEffects.NavigateQuizStartFragment -> {
                     navigate(HomeFragmentDirections.actionHomeFragmentToQuizGraph())
                 }

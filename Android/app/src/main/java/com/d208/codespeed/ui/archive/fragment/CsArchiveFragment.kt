@@ -1,6 +1,5 @@
 package com.d208.codespeed.ui.archive.fragment
 
-import android.util.Log
 import android.view.View
 import android.view.animation.AlphaAnimation
 import androidx.appcompat.widget.Toolbar

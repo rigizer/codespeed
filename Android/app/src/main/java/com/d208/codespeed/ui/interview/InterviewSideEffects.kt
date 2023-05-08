@@ -1,6 +1,8 @@
 package com.d208.codespeed.ui.interview
 
 sealed class InterviewSideEffects{
-    class ClickAnswerResult(val questionId: Int): InterviewSideEffects()
+    object NavigateFirstDetailFragment: InterviewSideEffects()
+    object NavigateSecondDetailFragment: InterviewSideEffects()
+    object NavigateThirdDetailFragment: InterviewSideEffects()
     object NavigateHomerFragment: InterviewSideEffects()
 }
