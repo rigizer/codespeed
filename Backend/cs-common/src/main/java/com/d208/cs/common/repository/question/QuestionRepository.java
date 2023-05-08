@@ -14,11 +14,8 @@ import java.util.Optional;
 
 @Repository
 public interface QuestionRepository extends JpaRepository<Question, Integer> {
-    @Override
-    @EntityGraph(attributePaths = {"questionLike"})
     Page<Question> findAll(Pageable pageable);
 
-    @EntityGraph(attributePaths = {"questionLike"})
     Page<Question> findAllByCategoryIdIn(@Param("categoryId") List<Integer> filter, Pageable pageable);
 
     @Query(value = """
