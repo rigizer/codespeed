@@ -11,6 +11,7 @@ import com.d208.cs.common.entity.member.Member;
 import com.d208.cs.common.repository.interview.InterviewPlayHistoryRepository;
 import com.d208.cs.common.repository.interview.InterviewRepository;
 import com.d208.cs.common.repository.interview.InterviewSolveHistoryRepository;
+import com.d208.cs.common.util.StringUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -91,6 +92,11 @@ public class InterviewService {
     }
 
     private boolean getMemberAnswerIsCorrect(String interviewQuestion, String memberAnswer) {
+        // 아무런 대답을 하지 않은 경우 chat-gpt를 확인하지 않고 false 반환
+        if (StringUtils.isNullOrEmpty(memberAnswer.trim()) == true) {
+            return false;
+        }
+
         String chatQuestion = String.format(
                 "\"%s\"라는 질문에 대해 \"%s\"라는 답변이 맞는지 아닌지에 대해 네 아니오 만으로 말해줘"
                 ,interviewQuestion
@@ -99,9 +105,9 @@ public class InterviewService {
 
         String chatAnswer = chatGPTService.chatgpt(chatQuestion);
 
-        if (chatAnswer.contains("네")) {
+        if (chatAnswer.contains("네") || chatAnswer.contains("예")) {
             return true;
-        } else if (chatAnswer.contains("아니오")) {
+        } else if (chatAnswer.contains("아니오") || chatAnswer.contains("아니요")) {
             return false;
         } else {
             return false;
