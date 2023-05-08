@@ -42,7 +42,7 @@ class InterviewStartFragment : BaseFragment<FragmentInterviewStartBinding, Inter
 
     override fun initAfterBinding() {
         initToolbar()
-
+        viewModel.resetQuestionNum()
         binding.btnInterviewStart.setOnClickListener {
             PermissionUtil.getCameraAndMicPermission(object : PermissionListener {
                 override fun onPermissionGranted() {

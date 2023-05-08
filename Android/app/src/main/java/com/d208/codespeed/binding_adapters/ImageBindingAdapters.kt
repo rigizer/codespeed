@@ -5,9 +5,11 @@ import android.widget.ImageView
 import androidx.databinding.BindingAdapter
 import com.bumptech.glide.Glide
 import com.d208.codespeed.R
+import com.d208.codespeed.binding_adapters.ImageBindingAdapters.bindMyPageProfileImage
 import com.d208.codespeed.ui.base.UiState
 import java.io.File
 import com.d208.codespeed.ui.home.HomeUserInfoUiModel
+import com.d208.codespeed.ui.interview.InterviewDetailUiModel
 import com.d208.codespeed.ui.mypage.MyPageUiModel
 
 
@@ -132,4 +134,12 @@ object ImageBindingAdapters {
             setImageResource(R.drawable.ic_recommend_click)
         }
     }
+
+    @JvmStatic
+    @BindingAdapter("app:interviewDetailImage")
+    fun ImageView.bindInterviewDetailImage(result: InterviewDetailUiModel){
+        if(result.answer) Glide.with(this.context).load(R.drawable.ic_bbiyak_smile).into(this)
+        else Glide.with(this.context).load(R.drawable.ic_bbiyak_cry).into(this)
+    }
+
 }

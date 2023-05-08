@@ -108,7 +108,7 @@
                     app:layout_constraintStart_toStartOf="@id/hbc_interview_finish_score"
                     app:layout_constraintTop_toBottomOf="@id/tv_interview_result"
                     app:num="1"
-                    app:onSingleClick="@{()-> onClickListener.clickAnswerResult(vm.questionNum)}" />
+                    app:onSingleClick="@{()-> onClickListener.navigateFirstDetailFragment()}" />
 
                 <com.d208.codespeed.ui.base.CustomInterviewResult
                     android:id="@+id/cir_interview_result_2"
@@ -122,7 +122,7 @@
                     app:layout_constraintStart_toStartOf="@id/hbc_interview_finish_score"
                     app:layout_constraintTop_toBottomOf="@id/cir_interview_result_1"
                     app:num="2"
-                    app:onSingleClick="@{()-> onClickListener.clickAnswerResult()}" />
+                    app:onSingleClick="@{()-> onClickListener.navigateSecondDetailFragment()}" />
 
                 <com.d208.codespeed.ui.base.CustomInterviewResult
                     android:id="@+id/cir_interview_result_3"
@@ -136,7 +136,7 @@
                     app:layout_constraintStart_toStartOf="@id/hbc_interview_finish_score"
                     app:layout_constraintTop_toBottomOf="@id/cir_interview_result_2"
                     app:num="3"
-                    app:onSingleClick="@{()-> onClickListener.clickAnswerResult(vm.thirdResult.questionId)}" />
+                    app:onSingleClick="@{()-> onClickListener.navigateThirdDetailFragment()}" />
 
                 <androidx.appcompat.widget.AppCompatButton
                     android:id="@+id/btn_interview_finish"

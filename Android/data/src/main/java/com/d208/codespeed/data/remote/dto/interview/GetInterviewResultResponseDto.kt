@@ -4,6 +4,6 @@ import com.google.gson.annotations.SerializedName
 
 data class GetInterviewResultResponseDto(
     val questionId: Int,
-    val isCorrect: Boolean,
+    val correct: Boolean,
     @SerializedName("comment") val solution: String
 )

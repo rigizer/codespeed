@@ -15,10 +15,16 @@ data class InterviewResultUiModel(
     val answer: Boolean
 )
 
+data class InterviewDetailUiModel(
+    val question: String,
+    val solution: String,
+    val answer: Boolean
+)
+
 fun InterViewResultModel.toUi() = InterviewResultUiModel(
     questionId = this.questionId,
     solution = this.solution,
-    answer = this.isCorrect,
+    answer = this.correct,
 )
 
 fun InterviewAnswerUiModel.toDomain() = InterviewModel(

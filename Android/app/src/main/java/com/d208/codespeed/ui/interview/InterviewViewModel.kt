@@ -46,6 +46,10 @@ class InterviewViewModel @Inject constructor(
         _questionNum += 1
     }
 
+    fun resetQuestionNum() {
+        _questionNum = 0
+    }
+
     // questions : 면접 문제 - C언어와 C++언어의 차이점을 설명하세요
     // questionsId : 면접 문제 id - 46
     val questions = arrayListOf<String>()
@@ -101,12 +105,17 @@ class InterviewViewModel @Inject constructor(
     private val _resultChanged = MutableLiveData(false)
     val resultChanged: LiveData<Boolean> get() = _resultChanged
 
+    // 면접 결과 상세 화면 데이터
+    private val _interviewDetailData = MutableLiveData<InterviewDetailUiModel>()
+    val interviewDetailData: LiveData<InterviewDetailUiModel> get() = _interviewDetailData
+
     init {
         _isAnswerMode.postValue(false)
         _resultChanged.postValue(false)
         _firstResult.value = InterviewResultUiModel(1,"true",true)
         _secondResult.value = InterviewResultUiModel(2,"true",false)
         _thirdResult.value = InterviewResultUiModel(3,"true",true)
+        _interviewDetailData.postValue(InterviewDetailUiModel("","",false))
     }
 
     fun getVoice() = baseViewModelScope.launch {
@@ -144,7 +153,7 @@ class InterviewViewModel @Inject constructor(
                 withContext(Dispatchers.Main){
                     _firstResult.postValue(_interviewResultList.value!!.successOrNull()!![0])
                     _secondResult.postValue(_interviewResultList.value!!.successOrNull()!![1])
-                    _thirdResult.postValue(_interviewResultList.value!!.successOrNull()!![2])
+                    _thirdResult.value = _interviewResultList.value!!.successOrNull()!![2]
                     _resultChanged.postValue(true)
                     dismissLoading()
                 }
@@ -155,14 +164,19 @@ class InterviewViewModel @Inject constructor(
             }
     }
 
-    override fun navigateFirstDetailFragment() =  _interviewSideEffects.postValue(InterviewSideEffects.NavigateFirstDetailFragment)
+    override fun navigateFirstDetailFragment() {
+        _interviewSideEffects.postValue(InterviewSideEffects.NavigateFirstDetailFragment)
+        _interviewDetailData.postValue(InterviewDetailUiModel(questions[0],_interviewResultList.value!!.successOrNull()!![0].solution,_interviewResultList.value!!.successOrNull()!![0].answer))
+    }
 
     override fun navigateSecondDetailFragment() {
-        TODO("Not yet implemented")
+        _interviewSideEffects.postValue(InterviewSideEffects.NavigateSecondDetailFragment)
+        _interviewDetailData.postValue(InterviewDetailUiModel(questions[1],_interviewResultList.value!!.successOrNull()!![1].solution,_interviewResultList.value!!.successOrNull()!![1].answer))
     }
 
     override fun navigateThirdDetailFragment() {
-        TODO("Not yet implemented")
+        _interviewSideEffects.postValue(InterviewSideEffects.NavigateThirdDetailFragment)
+        _interviewDetailData.postValue(InterviewDetailUiModel(questions[2],_interviewResultList.value!!.successOrNull()!![2].solution,_interviewResultList.value!!.successOrNull()!![2].answer))
     }
 
     override fun navigateHomeFragment() = _interviewSideEffects.postValue(InterviewSideEffects.NavigateHomerFragment)
