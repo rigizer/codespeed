@@ -50,7 +50,7 @@ logging:
 openai:
   chatgpt:
     api-url: https://api.openai.com/v1/chat/completions
-    api-key: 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
+    api-key: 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
     model: gpt-3.5-turbo
 
 cloud:
