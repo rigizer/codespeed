@@ -3,13 +3,18 @@ package com.d208.cs.app.api.controller.interview;
 import com.d208.cs.app.api.dto.DataResponseDTO;
 import com.d208.cs.app.api.dto.auth.MemberDetails;
 import com.d208.cs.app.api.dto.request.interview.InterviewResultRequestDTO;
+import com.d208.cs.app.api.dto.response.csstudy.CSStudyResponseDTO;
 import com.d208.cs.app.api.dto.response.interview.InterviewResponseDTO;
 import com.d208.cs.app.api.dto.response.interview.InterviewResultResponseDTO;
+import com.d208.cs.app.api.service.csstudy.CSStudyService;
 import com.d208.cs.app.api.service.interview.InterviewService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.Parameters;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
@@ -23,6 +28,7 @@ import java.util.List;
 @Tag(name = "Interview", description = "인터뷰")
 public class InterviewController {
     private final InterviewService interviewService;
+    private final CSStudyService csStudyService;
 
     @GetMapping("/random")
     @Operation(summary = "랜덤 인터뷰 질문 목록", description = "랜덤한 인터뷰 질문/모범답안을 반환합니다")
@@ -50,6 +56,28 @@ public class InterviewController {
                 .statusName(HttpStatus.OK.name())
                 .message("인터뷰 결과를 정상적으로 채점했습니다")
                 .data(interviewResultResponseDTO)
+                .build();
+    }
+
+    @GetMapping("/{categoryId}/{page}/{rowPerPage}")
+    @Operation(summary = "카테고리별 기술면접질문 및 답변 목록", description = "카테고리별 기술면접질문 및 답변 목록")
+    @Parameters({
+            @Parameter(name = "categoryId", description = "카테고리 ID")
+            ,@Parameter(name = "page", description = "페이지 번호 (0부터 시작)")
+            ,@Parameter(name = "rowPerPage", description = "페이지 당 아이템 수")
+    })
+    public DataResponseDTO<?> getCSStudyList(
+            @PathVariable(name = "categoryId") int categoryId
+            ,@PathVariable(name = "page") int page
+            ,@PathVariable(name = "rowPerPage") int rowPerPage
+    ) {
+        Page<CSStudyResponseDTO> csStudyList = csStudyService.getCSStudyList(categoryId, page, rowPerPage);
+
+        return DataResponseDTO.builder()
+                .status(HttpStatus.OK.value())
+                .statusName(HttpStatus.OK.name())
+                .message("카테고리별 기술면접질문 및 답변목록을 정상적으로 조회했습니다")
+                .data(csStudyList)
                 .build();
     }
 }
