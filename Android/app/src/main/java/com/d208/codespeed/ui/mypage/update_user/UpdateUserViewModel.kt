@@ -1,4 +1,4 @@
-package com.d208.codespeed.ui.update_user
+package com.d208.codespeed.ui.mypage.update_user
 
 import android.util.Log
 import androidx.lifecycle.LiveData

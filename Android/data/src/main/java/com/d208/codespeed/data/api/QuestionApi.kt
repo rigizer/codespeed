@@ -1,10 +1,7 @@
 package com.d208.codespeed.data.api
 
 import com.d208.codespeed.data.remote.dto.BaseResponse
-import com.d208.codespeed.data.remote.dto.question.AddQuestionRequestDto
-import com.d208.codespeed.data.remote.dto.question.BestAnswerResponseDto
-import com.d208.codespeed.data.remote.dto.question.BestQuestionResponseDto
-import com.d208.codespeed.data.remote.dto.question.QuestionDetailResponseDto
+import com.d208.codespeed.data.remote.dto.question.*
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.POST
@@ -44,4 +41,13 @@ internal interface QuestionApi {
     suspend fun getBestAnswer(
         @Path("questionId") questionId: Int
     ): BaseResponse<BestAnswerResponseDto>
+
+    // 질문 리스트 띄우기
+    @GET("question/list/{page}/{rowPerPage}/{orderBy}/{categoryFilter}")
+    suspend fun getQuestionList(
+        @Path("page") page: Int,
+        @Path("rowPerPage") rowPerPage: Int,
+        @Path("orderBy") orderBy: Int,
+        @Path("categoryFilter") categoryFilter: String
+    ): BaseResponse<QuestionResponseDto>
 }

@@ -4,11 +4,17 @@
 
     <data>
         <variable
+            name="vm"
+            type="com.d208.codespeed.ui.question.board.QuestionBoardViewModel" />
+        <variable
             name="onClickListener"
             type="com.d208.codespeed.ui.question.board.QuestionBoardEventHandler" />
         <variable
             name="questionItem"
-            type="com.d208.codespeed.ui.question.board.QuestionItemContent" />
+            type="com.d208.codespeed.ui.question.board.ContentUiModel" />
+        <variable
+            name="position"
+            type="Integer" />
     </data>
 
     <androidx.constraintlayout.widget.ConstraintLayout
@@ -16,6 +22,7 @@
         android:layout_height="wrap_content">
 
         <androidx.cardview.widget.CardView
+            android:id="@+id/cv_item_question_board"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
@@ -43,7 +50,7 @@
                         android:id="@+id/iv_item_fragment_question_board_profile"
                         android:layout_width="40dp"
                         android:layout_height="40dp"
-                        app:profileImgOnlyUrl="@{questionItem.profileImgUrl}"
+                        app:profileImgOnlyUrl="@{questionItem.profileImg}"
                         app:layout_constraintTop_toTopOf="parent"
                         app:layout_constraintLeft_toLeftOf="parent"/>
 
@@ -53,7 +60,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="8dp"
                         android:layout_marginBottom="2dp"
-                        android:text="@{questionItem.nickname}"
+                        android:text="@{questionItem.memberNickname}"
                         android:textColor="@color/black"
                         style="@style/TextViewBold.Size12"
                         app:layout_constraintTop_toTopOf="parent"
@@ -75,15 +82,15 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginEnd="4dp"
-                        android:src="@drawable/recommend_iv_pressed"
+                        android:src="@drawable/ic_recommend_no_click"
                         app:layout_constraintTop_toTopOf="parent"
-                        app:layout_constraintRight_toLeftOf="@+id/tv_item_fragment_question_board_recommend"/>
+                        app:layout_constraintRight_toLeftOf="@+id/tv_item_fragment_question_board_recommend" />
 
                     <TextView
                         android:id="@+id/tv_item_fragment_question_board_recommend"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@{String.valueOf(questionItem.recommendCnt)}"
+                        android:text="@{String.valueOf(questionItem.likeCnt)}"
                         android:textColor="@color/emerald_400"
                         app:layout_constraintTop_toTopOf="parent"
                         app:layout_constraintRight_toRightOf="parent"
@@ -104,7 +111,7 @@
                         android:id="@+id/tv_item_fragment_question_board_category"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@{questionItem.category}"
+                        android:text="@{questionItem.categoryName}"
                         android:textColor="@color/emerald_500"
                         style="@style/TextViewBold.Size12"
                         app:layout_constraintTop_toTopOf="parent"
@@ -115,7 +122,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
-                        android:text="@{questionItem.content}"
+                        android:text="@{questionItem.title}"
                         android:textColor="@color/black"
                         style="@style/TextViewRegular.Size14"
                         app:layout_constraintTop_toBottomOf="@+id/tv_item_fragment_question_board_category"

@@ -11,7 +11,9 @@ import com.d208.codespeed.ui.home.BestQuestionUiModel
 import com.d208.codespeed.ui.home.HomeAdapter
 import com.d208.codespeed.ui.question.answer.QuestionAnsAdapter
 import com.d208.codespeed.ui.question.answer.QuestionAnsItem
+import com.d208.codespeed.ui.question.board.ContentUiModel
 import com.d208.codespeed.ui.question.board.QuestionBoardAdapter
+import com.d208.codespeed.ui.question.board.QuestionBoardUiModel
 import com.d208.codespeed.ui.question.board.QuestionItemContent
 import com.facebook.shimmer.ShimmerFrameLayout
 
@@ -46,7 +48,7 @@ object RecyclerViewBindingAdapters {
 
     @BindingAdapter("questionBoardList")
     @JvmStatic
-    fun RecyclerView.bindQuestionBoardList(data: UiState<List<QuestionItemContent>>) {
+    fun RecyclerView.bindQuestionBoardList(data: UiState<List<ContentUiModel>>) {
         val bindAdapter = this.adapter
         if(bindAdapter is QuestionBoardAdapter){
             bindAdapter.submitList(data.successOrNull())

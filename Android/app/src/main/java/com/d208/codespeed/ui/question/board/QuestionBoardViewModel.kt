@@ -1,28 +1,44 @@
 package com.d208.codespeed.ui.question.board
 
+import android.annotation.SuppressLint
 import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.d208.codespeed.common.SingleLiveEvent
+import com.d208.codespeed.data.remote.InternalServerErrorException
+import com.d208.codespeed.data.remote.ServerNotFoundException
+import com.d208.codespeed.domain.*
+import com.d208.codespeed.domain.usecase.question.GetQuestionListApi
+import com.d208.codespeed.domain.usecase.question.SetRecommendApi
 import com.d208.codespeed.ui.base.BaseViewModel
 import com.d208.codespeed.ui.base.UiState
 import com.d208.codespeed.ui.base.successOrNull
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 private const val TAG = "코스_QuestionBoardViewModel"
 
-class QuestionBoardViewModel: BaseViewModel(), QuestionBoardEventHandler {
+@SuppressLint("LongLogTag")
+@HiltViewModel
+class QuestionBoardViewModel @Inject constructor(
+    private val getQuestionListApi: GetQuestionListApi,
+    private val setRecommendApi: SetRecommendApi
+): BaseViewModel(), QuestionBoardEventHandler {
     private val _questionSideEffect = SingleLiveEvent<QuestionBoardSideEffects>()
     val questionSideEffect: LiveData<QuestionBoardSideEffects> get() = _questionSideEffect
 
     private val _chipsClickState = SingleLiveEvent<UiState<MutableMap<String, Boolean>>>()
     val chipsClickState: LiveData<UiState<MutableMap<String, Boolean>>> get() = _chipsClickState
 
-    private val _questionList = MutableLiveData<UiState<MutableList<QuestionItemContent>>>(UiState.Loading)
-    val questionList: LiveData<UiState<MutableList<QuestionItemContent>>> = _questionList
+    private val _questionListContent = MutableLiveData<UiState<MutableList<ContentUiModel>>>(UiState.Loading)
+    val questionListContent: LiveData<UiState<MutableList<ContentUiModel>>> get() = _questionListContent
 
-    private val _questionId = MutableLiveData<Int>()
-    val questionId: LiveData<Int> get() = _questionId
+    private val _listOrder =  SingleLiveEvent<Int>()
+    val listOrder: LiveData<Int> get() = _listOrder
+
+    private val _categoryId =  SingleLiveEvent<Int>()
+    val categoryId: LiveData<Int> get() = _categoryId
 
     // chip 상태 초기화
     fun getChipsClickStateMap(){
@@ -43,58 +59,39 @@ class QuestionBoardViewModel: BaseViewModel(), QuestionBoardEventHandler {
     }
 
     // 질문 리스트 가져오기
-    fun getQuestionListItem(){
+    fun getQuestionList(order:Int, categoryId: Int){
         baseViewModelScope.launch {
             showLoading()
-
-            _questionList.postValue(
-                UiState.Success(
-                    mutableListOf(
-                        QuestionItemContent(
-                            null,
-                            "민하",
-                            true,
-                            100,
-                            "데이터베이스",
-                            "TCP와 UDP의 차이??"
-                        ),
-                        QuestionItemContent(
-                            "",
-                            "민하",
-                            false,
-                            100,
-                            "데이터베이스",
-                            "TCP와 UDP의 차이??"
-                        ),
-                        QuestionItemContent(
-                            "",
-                            "민하",
-                            false,
-                            100,
-                            "데이터베이스",
-                            "TCP와 UDP의 차이??"
-                        ),
-                        QuestionItemContent(
-                            "",
-                            "민하",
-                            true,
-                            100,
-                            "데이터베이스",
-                            "TCP와 UDP의 차이??"
-                        ),
-                        QuestionItemContent(
-                            "",
-                            "민하",
-                            true,
-                            100,
-                            "데이터베이스",
-                            "TCP와 UDP의 차이??"
+            getQuestionListApi(0, 99, order, categoryId.toString())
+                .onSuccess {
+                    _questionListContent.postValue(
+                        UiState.Success(
+                            it.toUi().content!!.toMutableList()
                         )
                     )
-
-                )
-            )
+                }.onError { e ->
+                    when (e) {
+                        is ServerNotFoundException -> Log.e(TAG, "checkAppState: 서버 찾지 못함")
+                        is InternalServerErrorException -> Log.e(TAG, "checkAppState: 서버 내부 오류")
+                        else -> catchError(e)
+                    }
+                }
             dismissLoading()
+        }
+    }
+
+    fun setListOrder(order: Int){
+        _listOrder.postValue(order)
+    }
+
+    fun setCategoryId(id: Int){
+        _categoryId.postValue(id)
+    }
+
+    // 추천해요 클릭 서버 통신
+    fun setRecommend(id: Int){
+        baseViewModelScope.launch {
+            setRecommendApi(id)
         }
     }
 
@@ -104,10 +101,6 @@ class QuestionBoardViewModel: BaseViewModel(), QuestionBoardEventHandler {
             _chipsClickState.value!!.successOrNull()!![key] =
                 !_chipsClickState.value!!.successOrNull()!![key]!!
         }
-    }
-
-    fun setQuestionId(id: Int){
-        _questionId.postValue(id)
     }
 
     override fun networkChipClickEvent() {
@@ -158,10 +151,10 @@ class QuestionBoardViewModel: BaseViewModel(), QuestionBoardEventHandler {
         )
     }
 
-    override fun listItemClickEvent(questionItemContent: QuestionItemContent) {
+    override fun listItemClickEvent(contentUiModel: ContentUiModel) {
         _questionSideEffect.postValue(
             QuestionBoardSideEffects.ListItemClick(
-                questionItemContent
+                contentUiModel
             )
         )
     }
