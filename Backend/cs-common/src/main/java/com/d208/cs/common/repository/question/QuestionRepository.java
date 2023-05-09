@@ -3,7 +3,6 @@ package com.d208.cs.common.repository.question;
 import com.d208.cs.common.entity.question.Question;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -13,11 +12,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public interface QuestionRepository extends JpaRepository<Question, Integer> {
-    Page<Question> findAll(Pageable pageable);
-
-    Page<Question> findAllByCategoryIdIn(@Param("categoryId") List<Integer> filter, Pageable pageable);
-
+public interface QuestionRepository extends JpaRepository<Question, Integer>, QuestionQRepository {
     @Query(value = """
         SELECT
             q.*
