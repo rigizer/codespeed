@@ -4,6 +4,7 @@ import com.d208.codespeed.data.api.QuestionApi
 import com.d208.codespeed.data.api.handleApi
 import com.d208.codespeed.data.mapper.toDomain
 import com.d208.codespeed.data.remote.dto.question.AddQuestionRequestDto
+import com.d208.codespeed.data.remote.dto.question.WriteAnswerRequestDto
 import com.d208.codespeed.domain.NetworkResult
 import com.d208.codespeed.domain.model.question.*
 import com.d208.codespeed.domain.repository.QuestionRepository
@@ -60,6 +61,14 @@ internal class QuestionRepositoryImpl @Inject constructor(
             questionApi.getQuestionList(
                 page, rowPerPage, orderBy, categoryFilter
             ).result.toDomain()
+        }
+    }
+
+    override suspend fun writeAnswer(questionId: Int, answer: String): NetworkResult<String> {
+        return handleApi {
+            questionApi.writeAnswer(
+                WriteAnswerRequestDto(questionId, answer)
+            ).result
         }
     }
 }
