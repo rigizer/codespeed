@@ -12,6 +12,7 @@ public class BoardUtils {
 
     public static final String SORT_BY_ID = "id";
     public static final String SORT_BY_LIKE = "like";
+    public static final String SORT_BY_BEST = "best";
 
     public static final boolean BOARD_DELETE_STATUS_FALSE = false;
     public static final boolean BOARD_DELETE_STATUS_TRUE = true;
