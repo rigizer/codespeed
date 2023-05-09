@@ -12,9 +12,11 @@ import com.d208.codespeed.ui.base.BaseFragment
 import com.d208.codespeed.ui.base.successOrNull
 import com.d208.codespeed.ui.question.board.bottomsheet.SortBottomDialogFragment
 import com.google.android.material.chip.Chip
+import dagger.hilt.android.AndroidEntryPoint
 
 private const val TAG = "코스_QuestionBoardFragment"
 
+@AndroidEntryPoint
 class QuestionBoardFragment: BaseFragment<FragmentQuestionBoardBinding, QuestionBoardViewModel>() {
     override val layoutResourceId: Int
         get() = R.layout.fragment_question_board
@@ -29,7 +31,8 @@ class QuestionBoardFragment: BaseFragment<FragmentQuestionBoardBinding, Question
         }
         initToolbar()
         viewModel.getChipsClickStateMap()
-        viewModel.getQuestionListItem()
+        viewModel.setCategoryId(0)
+        viewModel.setListOrder(0)
         questionBoardAdapter = QuestionBoardAdapter(viewModel)
     }
 
@@ -38,43 +41,67 @@ class QuestionBoardFragment: BaseFragment<FragmentQuestionBoardBinding, Question
         viewModel.questionSideEffect.observe(viewLifecycleOwner){
             when(it){
                 is QuestionBoardSideEffects.NetworkChipClick -> {
+                    viewModel.setCategoryId(1)
+                    viewModel.categoryId.observe(viewLifecycleOwner){ categoryId ->
+                        viewModel.getQuestionList(viewModel.listOrder.value!!, categoryId!!)
+                    }
                     changeChip(
                         resources.getString(R.string.category_network),
                         binding.chipFragmentQuestionListNetwork
                     )
                 }
                 is QuestionBoardSideEffects.OperatingSystemChipClick -> {
+                    viewModel.setCategoryId(2)
+                    viewModel.categoryId.observe(viewLifecycleOwner){ categoryId ->
+                        viewModel.getQuestionList(viewModel.listOrder.value!!, categoryId!!)
+                    }
                     changeChip(
                         resources.getString(R.string.category_operating_system),
                         binding.chipFragmentQuestionListOperatingSystem
                     )
                 }
                 is QuestionBoardSideEffects.DatabaseChipClick -> {
+                    viewModel.setCategoryId(3)
+                    viewModel.categoryId.observe(viewLifecycleOwner){ categoryId ->
+                        viewModel.getQuestionList(viewModel.listOrder.value!!, categoryId!!)
+                    }
                     changeChip(
                         resources.getString(R.string.category_database),
                         binding.chipFragmentQuestionListDatabase
                     )
                 }
                 is QuestionBoardSideEffects.DataStructureChipClick -> {
+                    viewModel.setCategoryId(4)
+                    viewModel.categoryId.observe(viewLifecycleOwner){ categoryId ->
+                        viewModel.getQuestionList(viewModel.listOrder.value!!, categoryId!!)
+                    }
                     changeChip(
                         resources.getString(R.string.category_data_structure),
                         binding.chipFragmentQuestionListDataStructure
                     )
                 }
                 is QuestionBoardSideEffects.LanguageChipClick -> {
+                    viewModel.setCategoryId(5)
+                    viewModel.categoryId.observe(viewLifecycleOwner){ categoryId ->
+                        viewModel.getQuestionList(viewModel.listOrder.value!!, categoryId!!)
+                    }
                     changeChip(
                         resources.getString(R.string.category_language),
                         binding.chipFragmentQuestionListLanguage
                     )
                 }
                 is QuestionBoardSideEffects.DesignPatternChipClick -> {
+                    viewModel.setCategoryId(6)
+                    viewModel.categoryId.observe(viewLifecycleOwner){ categoryId ->
+                        viewModel.getQuestionList(viewModel.listOrder.value!!, categoryId!!)
+                    }
                     changeChip(
                         resources.getString(R.string.category_design_pattern),
                         binding.chipFragmentQuestionListDesignPattern
                     )
                 }
                 is QuestionBoardSideEffects.SortClick -> {
-                    SortBottomDialogFragment().show(childFragmentManager, null)
+                    showBottomSheet()
                 }
                 is QuestionBoardSideEffects.WriteFabClick -> {
                     navigate(
@@ -84,7 +111,7 @@ class QuestionBoardFragment: BaseFragment<FragmentQuestionBoardBinding, Question
                 is QuestionBoardSideEffects.ListItemClick -> {
                     navigate(
                         QuestionBoardFragmentDirections.actionQuestionBoardFragmentToQuestionDetailFragment(
-                            viewModel.questionId.value!!
+                            it.contentUiModel.id!!
                         )
                     )
                 }
@@ -93,6 +120,10 @@ class QuestionBoardFragment: BaseFragment<FragmentQuestionBoardBinding, Question
     }
 
     override fun initAfterBinding() {
+        viewModel.listOrder.observe(viewLifecycleOwner){
+            viewModel.getQuestionList(it!!, viewModel.categoryId.value!!)
+        }
+
         binding.rvFragmentQuestionBoard.adapter = questionBoardAdapter
     }
 
@@ -113,6 +144,19 @@ class QuestionBoardFragment: BaseFragment<FragmentQuestionBoardBinding, Question
                 ContextCompat.getColor(requireContext(), R.color.emerald_400)
             )
         }
+    }
+
+    private fun showBottomSheet(){
+        val dialog = SortBottomDialogFragment()
+        dialog.show(childFragmentManager, null)
+        dialog.setSheetItemClickListener(object : SheetItemClickListener{
+            override fun onClicked(itemPosition: Int) {
+                viewModel.setListOrder(itemPosition)
+                viewModel.listOrder.observe(viewLifecycleOwner){
+                    viewModel.getQuestionList(it!!, viewModel.categoryId.value!!)
+                }
+            }
+        })
     }
 
     // toolbar 초기화

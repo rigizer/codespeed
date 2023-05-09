@@ -5,9 +5,7 @@ import com.d208.codespeed.data.api.handleApi
 import com.d208.codespeed.data.mapper.toDomain
 import com.d208.codespeed.data.remote.dto.question.AddQuestionRequestDto
 import com.d208.codespeed.domain.NetworkResult
-import com.d208.codespeed.domain.model.question.BestAnswerModel
-import com.d208.codespeed.domain.model.question.BestQuestionModel
-import com.d208.codespeed.domain.model.question.QuestionDetailModel
+import com.d208.codespeed.domain.model.question.*
 import com.d208.codespeed.domain.repository.QuestionRepository
 import javax.inject.Inject
 
@@ -51,4 +49,18 @@ internal class QuestionRepositoryImpl @Inject constructor(
             questionApi.getBestAnswer(questionId).result.toDomain()
         }
     }
+
+    override suspend fun getQuestionList(
+        page: Int,
+        rowPerPage: Int,
+        orderBy: Int,
+        categoryFilter: String
+    ): NetworkResult<QuestionModel> {
+        return handleApi {
+            questionApi.getQuestionList(
+                page, rowPerPage, orderBy, categoryFilter
+            ).result.toDomain()
+        }
+    }
 }
+

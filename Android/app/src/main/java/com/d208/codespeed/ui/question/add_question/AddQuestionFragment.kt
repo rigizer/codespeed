@@ -1,4 +1,4 @@
-package com.d208.codespeed.ui.add_question
+package com.d208.codespeed.ui.question.add_question
 
 import android.util.Log
 import android.view.View

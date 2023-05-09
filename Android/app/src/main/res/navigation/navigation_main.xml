@@ -374,7 +374,7 @@
     </navigation>
     <fragment
         android:id="@+id/updateUserFragment"
-        android:name="com.d208.codespeed.ui.update_user.UpdateUserFragment"
+        android:name="com.d208.codespeed.ui.mypage.update_user.UpdateUserFragment"
         android:label="UpdateUserFragment"
         tools:layout="@layout/fragment_update_user">
         <action
@@ -392,7 +392,7 @@
     </fragment>
     <fragment
         android:id="@+id/addQuestionFragment"
-        android:name="com.d208.codespeed.ui.add_question.AddQuestionFragment"
+        android:name="com.d208.codespeed.ui.question.add_question.AddQuestionFragment"
         android:label="addQuestionFragment"
         tools:layout="@layout/fragment_add_question">
         <action

@@ -55,7 +55,6 @@ class QuestionDetailViewModel @Inject constructor(
     // 질문 내용 불러오기
     fun getQuestionDetail(id: Int){
         baseViewModelScope.launch {
-            showLoading()
             questionDetailApi(id)
                 .onSuccess {
                     setQuestionContent(it.toUI())
@@ -66,7 +65,6 @@ class QuestionDetailViewModel @Inject constructor(
                         else -> catchError(e)
                     }
                 }
-            dismissLoading()
         }
     }
 

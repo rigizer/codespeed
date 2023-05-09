@@ -11,5 +11,5 @@ interface QuestionBoardEventHandler {
     fun sortClickEvent()
     fun fabClickEvent()
 
-    fun listItemClickEvent(questionItemContent: QuestionItemContent)
+    fun listItemClickEvent(contentUiModel: ContentUiModel)
 }
