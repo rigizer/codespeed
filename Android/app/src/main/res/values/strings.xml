@@ -138,9 +138,9 @@
 
     <!-- bottomsheet_question_board_sort -->
     <string name="title_sort">정렬</string>
-    <string name="content_recommend">좋아요 순</string>
+    <string name="content_recommend">추천 순</string>
     <string name="content_date">최신 순</string>
-    <string name="content_comment">댓글 많은 순</string>
+    <string name="content_comment">답변 많은 순</string>
 
     <!-- fragment_question_detail -->
     <string name="title_recommend">추천해요</string>
