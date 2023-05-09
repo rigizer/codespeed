@@ -24,11 +24,11 @@ class SortBottomDialogFragment
     override fun initDataBinding() {
         viewModel.bottomSheetSideEffect.observe(viewLifecycleOwner){
             when(it){
-                is SortBottomsheetSideEffects.RecommendSort -> {
+                is SortBottomsheetSideEffects.DateSort -> {
                     sheetItemClickListener.onClicked(0)
                     dismiss()
                 }
-                is SortBottomsheetSideEffects.DateSort -> {
+                is SortBottomsheetSideEffects.RecommendSort -> {
                     sheetItemClickListener.onClicked(1)
                     dismiss()
                 }

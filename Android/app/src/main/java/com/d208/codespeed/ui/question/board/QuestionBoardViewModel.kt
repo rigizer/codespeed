@@ -37,8 +37,8 @@ class QuestionBoardViewModel @Inject constructor(
     private val _listOrder =  SingleLiveEvent<Int>()
     val listOrder: LiveData<Int> get() = _listOrder
 
-    private val _categoryId =  SingleLiveEvent<Int>()
-    val categoryId: LiveData<Int> get() = _categoryId
+    private val _categoryId =  SingleLiveEvent<String>()
+    val categoryId: LiveData<String> get() = _categoryId
 
     // chip 상태 초기화
     fun getChipsClickStateMap(){
@@ -58,11 +58,36 @@ class QuestionBoardViewModel @Inject constructor(
         }
     }
 
+    // 선택된 카테고리ID 구하기
+    fun categoryIdToString(){
+        var categoryStr = "0"
+        chipsClickState.value?.successOrNull()?.forEach{ data ->
+            if(!data.value) return@forEach
+            Log.d(TAG, "categoryIdToString: $categoryStr")
+            when(data.key){
+                "네트워크" -> categoryStr = categoryStr.plus(",1")
+                "운영체제" -> categoryStr = categoryStr.plus(",2")
+                "데이터베이스" -> categoryStr = categoryStr.plus(",3")
+                "자료구조" -> categoryStr = categoryStr.plus(",4")
+                "프로그래밍언어" -> categoryStr = categoryStr.plus(",5")
+                "디자인패턴" -> categoryStr = categoryStr.plus(",6")
+            }
+        }
+        if (categoryStr != "0"){
+            categoryStr = categoryStr.substring(2)
+        }
+
+        setCategoryId(categoryStr)
+    }
+
+    fun setCategoryId(id: String){
+        _categoryId.value = id
+    }
+
     // 질문 리스트 가져오기
-    fun getQuestionList(order:Int, categoryId: Int){
+    fun getQuestionList(order:Int, categoryId: String){
         baseViewModelScope.launch {
-            showLoading()
-            getQuestionListApi(0, 99, order, categoryId.toString())
+            getQuestionListApi(0, 99, order, categoryId)
                 .onSuccess {
                     _questionListContent.postValue(
                         UiState.Success(
@@ -76,16 +101,11 @@ class QuestionBoardViewModel @Inject constructor(
                         else -> catchError(e)
                     }
                 }
-            dismissLoading()
         }
     }
 
     fun setListOrder(order: Int){
-        _listOrder.postValue(order)
-    }
-
-    fun setCategoryId(id: Int){
-        _categoryId.postValue(id)
+        _listOrder.value = order
     }
 
     // 추천해요 클릭 서버 통신

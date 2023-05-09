@@ -31,7 +31,7 @@ class QuestionBoardFragment: BaseFragment<FragmentQuestionBoardBinding, Question
         }
         initToolbar()
         viewModel.getChipsClickStateMap()
-        viewModel.setCategoryId(0)
+        viewModel.setCategoryId("0")
         viewModel.setListOrder(0)
         questionBoardAdapter = QuestionBoardAdapter(viewModel)
     }
@@ -41,64 +41,58 @@ class QuestionBoardFragment: BaseFragment<FragmentQuestionBoardBinding, Question
         viewModel.questionSideEffect.observe(viewLifecycleOwner){
             when(it){
                 is QuestionBoardSideEffects.NetworkChipClick -> {
-                    viewModel.setCategoryId(1)
-                    viewModel.categoryId.observe(viewLifecycleOwner){ categoryId ->
-                        viewModel.getQuestionList(viewModel.listOrder.value!!, categoryId!!)
-                    }
                     changeChip(
                         resources.getString(R.string.category_network),
                         binding.chipFragmentQuestionListNetwork
                     )
+                    viewModel.apply {
+                        getQuestionList(listOrder.value!!, categoryId.value!!)
+                    }
                 }
                 is QuestionBoardSideEffects.OperatingSystemChipClick -> {
-                    viewModel.setCategoryId(2)
-                    viewModel.categoryId.observe(viewLifecycleOwner){ categoryId ->
-                        viewModel.getQuestionList(viewModel.listOrder.value!!, categoryId!!)
-                    }
                     changeChip(
                         resources.getString(R.string.category_operating_system),
                         binding.chipFragmentQuestionListOperatingSystem
                     )
+                    viewModel.apply {
+                        getQuestionList(listOrder.value!!, categoryId.value!!)
+                    }
                 }
                 is QuestionBoardSideEffects.DatabaseChipClick -> {
-                    viewModel.setCategoryId(3)
-                    viewModel.categoryId.observe(viewLifecycleOwner){ categoryId ->
-                        viewModel.getQuestionList(viewModel.listOrder.value!!, categoryId!!)
-                    }
                     changeChip(
                         resources.getString(R.string.category_database),
                         binding.chipFragmentQuestionListDatabase
                     )
+                    viewModel.apply {
+                        getQuestionList(listOrder.value!!, categoryId.value!!)
+                    }
                 }
                 is QuestionBoardSideEffects.DataStructureChipClick -> {
-                    viewModel.setCategoryId(4)
-                    viewModel.categoryId.observe(viewLifecycleOwner){ categoryId ->
-                        viewModel.getQuestionList(viewModel.listOrder.value!!, categoryId!!)
-                    }
                     changeChip(
                         resources.getString(R.string.category_data_structure),
                         binding.chipFragmentQuestionListDataStructure
                     )
+                    viewModel.apply {
+                        getQuestionList(listOrder.value!!, categoryId.value!!)
+                    }
                 }
                 is QuestionBoardSideEffects.LanguageChipClick -> {
-                    viewModel.setCategoryId(5)
-                    viewModel.categoryId.observe(viewLifecycleOwner){ categoryId ->
-                        viewModel.getQuestionList(viewModel.listOrder.value!!, categoryId!!)
-                    }
                     changeChip(
                         resources.getString(R.string.category_language),
                         binding.chipFragmentQuestionListLanguage
                     )
+                    viewModel.apply {
+                        getQuestionList(listOrder.value!!, categoryId.value!!)
+                    }
                 }
                 is QuestionBoardSideEffects.DesignPatternChipClick -> {
-                    viewModel.setCategoryId(6)
-                    viewModel.categoryId.observe(viewLifecycleOwner){ categoryId ->
-                        viewModel.getQuestionList(viewModel.listOrder.value!!, categoryId!!)
-                    }
                     changeChip(
                         resources.getString(R.string.category_design_pattern),
                         binding.chipFragmentQuestionListDesignPattern
                     )
+                    viewModel.apply {
+                        getQuestionList(listOrder.value!!, categoryId.value!!)
+                    }
                 }
                 is QuestionBoardSideEffects.SortClick -> {
                     showBottomSheet()
@@ -120,8 +114,8 @@ class QuestionBoardFragment: BaseFragment<FragmentQuestionBoardBinding, Question
     }
 
     override fun initAfterBinding() {
-        viewModel.listOrder.observe(viewLifecycleOwner){
-            viewModel.getQuestionList(it!!, viewModel.categoryId.value!!)
+        viewModel.apply {
+            getQuestionList(listOrder.value!!, categoryId.value!!)
         }
 
         binding.rvFragmentQuestionBoard.adapter = questionBoardAdapter
@@ -130,6 +124,7 @@ class QuestionBoardFragment: BaseFragment<FragmentQuestionBoardBinding, Question
     // chip 변경사항
     private fun changeChip(key: String, chip: Chip){
         viewModel.changeChipsState(key)
+        viewModel.categoryIdToString()
         changeChipColor(key, chip)
     }
 
