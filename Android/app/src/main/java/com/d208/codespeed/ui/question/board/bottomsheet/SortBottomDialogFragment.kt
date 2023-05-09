@@ -25,11 +25,11 @@ class SortBottomDialogFragment
         viewModel.bottomSheetSideEffect.observe(viewLifecycleOwner){
             when(it){
                 is SortBottomsheetSideEffects.RecommendSort -> {
-                    sheetItemClickListener.onClicked(1)
+                    sheetItemClickListener.onClicked(0)
                     dismiss()
                 }
                 is SortBottomsheetSideEffects.DateSort -> {
-                    sheetItemClickListener.onClicked(0)
+                    sheetItemClickListener.onClicked(1)
                     dismiss()
                 }
                 is SortBottomsheetSideEffects.CommentSort -> {
