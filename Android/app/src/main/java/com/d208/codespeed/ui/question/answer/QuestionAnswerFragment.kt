@@ -2,6 +2,7 @@ package com.d208.codespeed.ui.question.answer
 
 import androidx.appcompat.widget.Toolbar
 import androidx.fragment.app.viewModels
+import androidx.navigation.fragment.navArgs
 import com.d208.codespeed.R
 import com.d208.codespeed.databinding.FragmentQuestionAnswerBinding
 import com.d208.codespeed.ui.base.BaseFragment
@@ -11,6 +12,9 @@ class QuestionAnswerFragment : BaseFragment<FragmentQuestionAnswerBinding, Quest
         get() = R.layout.fragment_question_answer
 
     override val viewModel: QuestionAnswerViewModel by viewModels()
+
+    private val args:QuestionAnswerFragmentArgs by navArgs()
+
     private lateinit var questionAnsAdapter: QuestionAnsAdapter
 
     override fun initStartView() {
@@ -29,7 +33,10 @@ class QuestionAnswerFragment : BaseFragment<FragmentQuestionAnswerBinding, Quest
                 is QuestionAnswerSideEffects.WriteAnsFabClick -> {
                     navigate(
                         QuestionAnswerFragmentDirections
-                            .actionQuestionAnswerFragmentToQuestionAnswerWriteFragment()
+                            .actionQuestionAnswerFragmentToQuestionAddAnswerFragment(
+                                args.questionId,
+                                args.questionTitle
+                            )
                     )
                 }
             }

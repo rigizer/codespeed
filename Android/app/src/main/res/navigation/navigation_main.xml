@@ -165,19 +165,51 @@
         android:label="QuestionAnswerFragment"
         tools:layout="@layout/fragment_question_answer">
         <action
-            android:id="@+id/action_questionAnswerFragment_to_questionAnswerWriteFragment"
-            app:destination="@+id/questionAnswerWriteFragment"
+            android:id="@+id/action_questionAnswerFragment_to_questionAddAnswerFragment"
+            app:destination="@+id/questionAddAnswerFragment"
             app:enterAnim="@animator/slide_right_enter"
             app:exitAnim="@animator/slide_right_exit"
             app:popEnterAnim="@animator/slide_left_enter"
-            app:popExitAnim="@animator/slide_left_exit"/>
+            app:popExitAnim="@animator/slide_left_exit">
+            <argument
+                android:name="questionId"
+                app:argType="integer"/>
+            <argument
+                android:name="questionTitle"
+                app:argType="string"/>
+        </action>
+        <argument
+            android:name="questionId"
+            app:argType="integer"/>
+        <argument
+            android:name="questionTitle"
+            app:argType="string"/>
     </fragment>
 
     <fragment
-        android:id="@+id/questionAnswerWriteFragment"
+        android:id="@+id/questionAddAnswerFragment"
         android:name="com.d208.codespeed.ui.question.add_answer.QuestionAddAnsFragment"
-        android:label="QuestionAnswerWriteFragment"
-        tools:layout="@layout/fragment_question_add_answer"/>
+        android:label="questionAddAnswerFragment"
+        tools:layout="@layout/fragment_question_add_answer">
+        <action
+            android:id="@+id/action_questionAddAnswerFragment_to_questionAnswerFragment"
+            app:destination="@+id/questionAnswerFragment"
+            app:popUpTo="@id/questionAddAnswerFragment"
+            app:popUpToInclusive="true">
+            <argument
+                android:name="questionId"
+                app:argType="integer"/>
+            <argument
+                android:name="questionTitle"
+                app:argType="string"/>
+        </action>
+        <argument
+            android:name="questionId"
+            app:argType="integer"/>
+        <argument
+            android:name="questionTitle"
+            app:argType="string"/>
+    </fragment>
 
     <fragment
         android:id="@+id/myPageFragment"

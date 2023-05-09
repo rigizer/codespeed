@@ -50,4 +50,9 @@ internal interface QuestionApi {
         @Path("orderBy") orderBy: Int,
         @Path("categoryFilter") categoryFilter: String
     ): BaseResponse<QuestionResponseDto>
+
+    @POST("answer")
+    suspend fun writeAnswer(
+        @Body writeAnswerRequestDto: WriteAnswerRequestDto
+    ): BaseResponse<String>
 }

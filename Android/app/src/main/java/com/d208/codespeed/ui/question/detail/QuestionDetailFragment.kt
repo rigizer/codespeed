@@ -40,7 +40,10 @@ class QuestionDetailFragment: BaseFragment<FragmentQuestionDetailBinding, Questi
                 }
                 is QuestionDetailSideEffects.CommentClick -> {
                     navigate(
-                        QuestionDetailFragmentDirections.actionQuestionDetailFragmentToQuestionAnswerFragment()
+                        QuestionDetailFragmentDirections.actionQuestionDetailFragmentToQuestionAnswerFragment(
+                            viewModel.questionId.value!!,
+                            viewModel.questionContent.value?.title!!
+                        )
                     )
                 }
             }

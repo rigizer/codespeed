@@ -53,7 +53,7 @@
                         android:layout_height="match_parent"
                         android:padding="8dp"
                         android:gravity="top"
-                        android:text="어쩌구"
+                        android:text="@{vm.questionTitle}"
                         android:focusable="false"
                         android:cursorVisible="false"
                         style="@style/TextInputEditTextStyle"/>
