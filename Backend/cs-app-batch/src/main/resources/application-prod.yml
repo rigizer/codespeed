@@ -7,3 +7,9 @@ spring:
 
     batchdb:
       url: jdbc:mariadb://coredb:3306/batchdb
+
+  data:
+    redis:
+      host: redisdb
+      port: 6379
+      password: codespeed208!
