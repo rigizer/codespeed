@@ -9,6 +9,6 @@ import java.util.List;
 
 @Repository
 public interface QuestionQRepository {
-    Page<Question> findAll(Pageable pageable);
+    Page<Question> findAllByAllCategory(Pageable pageable);
     Page<Question> findAllByCategoryIdIn(List<Integer> filter, Pageable pageable);
 }
