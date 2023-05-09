@@ -4,31 +4,34 @@
     android:id="@+id/cv_interview_result"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    app:cardCornerRadius="8dp"
     app:cardElevation="0dp"
-    app:strokeWidth="1dp"
-    app:cardCornerRadius="8dp">
+    app:strokeWidth="1dp">
+
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent">
 
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/cv_custom_interview_result_num"
-            android:layout_width="20dp"
-            android:layout_height="20dp"
-            android:layout_marginStart="20dp"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
             android:layout_marginVertical="10dp"
-            app:cardElevation="0dp"
+            android:layout_marginStart="10dp"
             app:cardCornerRadius="100dp"
+            app:cardElevation="0dp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent">
+            app:layout_constraintTop_toTopOf="parent"
+            app:strokeWidth="4dp">
 
             <TextView
                 android:id="@+id/tv_custom_interview_result_num"
-                style="@style/TextViewBold.Size12"
+                style="@style/TextViewBold.Size14"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"
+                android:padding="4dp"
                 android:textColor="@color/white" />
         </com.google.android.material.card.MaterialCardView>
 
