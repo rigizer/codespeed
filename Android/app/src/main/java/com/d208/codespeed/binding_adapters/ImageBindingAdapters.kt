@@ -142,4 +142,13 @@ object ImageBindingAdapters {
         else Glide.with(this.context).load(R.drawable.ic_bbiyak_cry).into(this)
     }
 
+    @JvmStatic
+    @BindingAdapter("app:interviewHistoryAnswerImage")
+    fun ImageView.bindInterviewHistoryAnswerImage(result: Boolean){
+        if (result) {
+            setImageResource(R.drawable.ic_bbiyak_smile)
+        } else {
+            setImageResource(R.drawable.ic_bbiyak_cry)
+        }
+    }
 }

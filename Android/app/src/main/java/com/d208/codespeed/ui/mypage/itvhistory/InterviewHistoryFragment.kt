@@ -14,19 +14,28 @@ class InterviewHistoryFragment : BaseFragment<FragmentInterviewHistoryBinding, I
     private lateinit var interviewHistoryListAdapter: InterviewHistoryListAdapter
 
     override fun initStartView() {
+        with(binding){
+            vm = viewModel
+            onClickListener = viewModel
+        }
     }
 
     override fun initDataBinding() {
+        viewModel.interviewHistorySideEffects.observe(viewLifecycleOwner){
+            when(it) {
+                is InterviewHistorySideEffects.NavigateInterviewHistoryAnswerFragment -> navigate(InterviewHistoryFragmentDirections.actionInterviewHistoryFragmentToInterviewHistoryAnswerFragment(it.interviewResult))
+            }
+        }
     }
 
     override fun initAfterBinding() {
         initToolbar()
 
-        data.add(InterviewHistoryDto(arrayListOf(31, 24, 30), arrayListOf(InterviewResult(1, false), InterviewResult(1, true), InterviewResult(1, true))))
-        data.add(InterviewHistoryDto(arrayListOf(31, 24, 30), arrayListOf(InterviewResult(1, true), InterviewResult(1, false), InterviewResult(1, false))))
-        data.add(InterviewHistoryDto(arrayListOf(31, 24, 30), arrayListOf(InterviewResult(1, true), InterviewResult(1, false), InterviewResult(1, true))))
+        data.clear()
+        data.add(InterviewHistoryDto(arrayListOf(31, 24, 30), arrayListOf(InterviewResult(1, true), InterviewResult(2, false), InterviewResult(3, true))))
+        data.add(InterviewHistoryDto(arrayListOf(31, 24, 30), arrayListOf(InterviewResult(1, true), InterviewResult(2, false), InterviewResult(3, true))))
+        data.add(InterviewHistoryDto(arrayListOf(31, 24, 30), arrayListOf(InterviewResult(1, true), InterviewResult(2, false), InterviewResult(3, true))))
 
-        interviewHistoryListAdapter = InterviewHistoryListAdapter(requireContext(), data)
         initAdapter()
     }
 
@@ -38,6 +47,7 @@ class InterviewHistoryFragment : BaseFragment<FragmentInterviewHistoryBinding, I
     }
 
     private fun initAdapter() {
+        interviewHistoryListAdapter = InterviewHistoryListAdapter(requireContext(), data, viewModel)
         binding.rvInterviewHistory.adapter = interviewHistoryListAdapter
     }
 }
