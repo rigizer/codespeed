@@ -7,7 +7,6 @@ import com.d208.cs.app.api.dto.auth.*;
 import com.d208.cs.app.api.dto.request.login.LoginRequestDTO;
 import com.d208.cs.app.api.dto.request.logout.LogoutRequestDTO;
 import com.d208.cs.app.api.dto.request.member.ProfileRequestDTO;
-import com.d208.cs.app.api.dto.response.amazon.ImageResponseDTO;
 import com.d208.cs.app.api.service.MemberService;
 import com.d208.cs.app.api.service.aws.AWSService;
 import com.d208.cs.common.entity.member.Member;
@@ -15,10 +14,16 @@ import com.d208.cs.common.repository.member.MemberRepository;
 import com.d208.cs.common.repository.redis.RedisDao;
 import com.d208.cs.common.type.Provider;
 import com.d208.cs.common.type.Role;
+import com.d208.cs.common.util.member.MemberUtils;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.api.client.googleapis.auth.oauth2.GoogleIdToken;
+import com.google.api.client.googleapis.auth.oauth2.GoogleIdTokenVerifier;
+import com.google.api.client.http.javanet.NetHttpTransport;
+import com.google.api.client.json.gson.GsonFactory;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.*;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -31,6 +36,8 @@ import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
+import java.security.GeneralSecurityException;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 
@@ -42,7 +49,8 @@ public class MemberServiceImpl implements MemberService {
     private final JwtService jwtService;
     private final RedisDao redisDao;
     private final AWSService awsService;
-
+    @Value("${login.google.client-id}")
+    private String GOOGLE_CLIENT_ID;
     @Override
     public DataResponseDTO<?> kakaoLogin(LoginRequestDTO loginRequestDTO) throws JsonProcessingException
     {
@@ -51,11 +59,11 @@ public class MemberServiceImpl implements MemberService {
         // 2. 토큰으로 카카오 API 호출
         UserInfoDTO kakaoUserInfo = getKakaoUserInfo(loginRequestDTO);
         // 3. 카카오ID로 회원가입 처리
-        Map<String, Object> resMap = signupKakaoUserIfNeed(kakaoUserInfo, loginRequestDTO);
+        Map<String, Object> resMap = signUpMemberIfNeed(kakaoUserInfo, loginRequestDTO);
         // 4. 강제 로그인 처리
         Authentication authentication = forceLogin((Member)resMap.get("member"));
         // 5. response Header에 JWT 토큰 추가
-        TokenResponseDTO token = KakaoMemberAuthenticationInput(authentication, (Boolean)resMap.get("isExist"));
+        TokenResponseDTO token = memberAuthenticationInput(authentication, (Boolean)resMap.get("isExist"));
         return DataResponseDTO.builder()
                 .data(token)
                 .status(HttpStatus.OK.value())
@@ -65,9 +73,56 @@ public class MemberServiceImpl implements MemberService {
     }
 
     @Override
-    public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException
+    public DataResponseDTO<?> googleLogin(LoginRequestDTO loginRequestDTO) throws IOException, GeneralSecurityException {
+        UserInfoDTO googleUserInfo = getGoogleUserInfo(loginRequestDTO.getAccessToken());
+
+        if (googleUserInfo == null)
+            throw new IOException("구글 계정 정보를 불러올 수 없습니다.");
+
+        Map<String, Object> resMap = signUpMemberIfNeed(googleUserInfo, loginRequestDTO);
+        Authentication authentication = forceLogin((Member)resMap.get("member"));
+        // 5. response Header에 JWT 토큰 추가
+        TokenResponseDTO token = memberAuthenticationInput(authentication, (Boolean)resMap.get("isExist"));
+        return DataResponseDTO.builder()
+                .data(token)
+                .status(HttpStatus.OK.value())
+                .message("구글 로그인이 승인되었습니다.")
+                .statusName(HttpStatus.OK.name())
+                .build();
+    }
+
+    /**
+     * 클라이언트로부터 accessToken(idToken)을 받아서 Google에 User정보를 요청하고 받아온다.
+     * @param accessToken
+     * @return
+     */
+    private UserInfoDTO getGoogleUserInfo(String accessToken) throws GeneralSecurityException, IOException {
+
+        GoogleIdTokenVerifier verifier = new GoogleIdTokenVerifier.Builder(new NetHttpTransport(), new GsonFactory())
+                // Specify the CLIENT_ID of the app that accesses the backend:
+                .setAudience(Collections.singletonList(GOOGLE_CLIENT_ID))
+                .build();
+
+        GoogleIdToken idToken = verifier.verify(accessToken);
+
+        if (idToken != null) {
+            GoogleIdToken.Payload payload = idToken.getPayload();
+            return UserInfoDTO.builder()
+                    .email(payload.getEmail())
+                    .profileImg((String) payload.get("picture"))
+                    .nickname((String) payload.get("family_name") + payload.get("given_name"))
+                    .provider(Provider.GOOGLE)
+                    .build();
+        } else {
+            return null;
+        }
+    }
+
+
+    @Override
+    public UserDetails loadUserByUsername(String email, Provider provider) throws UsernameNotFoundException
     {
-        Member member = memberRepository.findMemberByEmail(email).orElseThrow
+        Member member = memberRepository.findByEmailAndProvider(email, provider).orElseThrow
                 (() -> new UsernameNotFoundException("사용자를 찾을 수 없습니다."));
         return new MemberDetails(member);
     }
@@ -153,15 +208,10 @@ public class MemberServiceImpl implements MemberService {
     }
 
     @Override
-    public DataResponseDTO<?> googleLogin(LoginRequestDTO loginRequestDTO) {
-        return null;
-    }
-
-    @Override
     public DataResponseDTO<?> logout(Member member, LogoutRequestDTO logoutReqDto) {
         // refresh token 삭제
-        if(redisDao.getValues(member.getEmail()) != null) {
-            redisDao.deleteValues(member.getEmail());
+        if(redisDao.getValues(MemberUtils.getRedisKeyForMember(member)) != null) {
+            redisDao.deleteValues(MemberUtils.getRedisKeyForMember(member));
         }
 
         // 해당 Access Token 유효시간 가지고 와서 BlackList 로 저장하기
@@ -203,36 +253,39 @@ public class MemberServiceImpl implements MemberService {
         return UserInfoDTO.builder()
                 .email(email)
                 .nickname(nickname)
-                .profileImg(profileImg).build();
+                .profileImg(profileImg)
+                .provider(Provider.KAKAO)
+                .build();
     }
 
-    /** 3. 카카오 email로 회원가입 처리
-     * @param kakaoMemberInfo : 카카오로부터 받은 user info
+    /** 3. 카카오, google 계정 email 및 Provider로 회원가입 처리
+     * @param memberInfo : 카카오로부터 받은 user info
      * @return Map<String, Object> : member 정보와 기존에 존재하던 사용자인지 아닌지 여부 정보
      */
-    private Map<String, Object> signupKakaoUserIfNeed(UserInfoDTO kakaoMemberInfo, LoginRequestDTO loginRequestDTO)
+    private Map<String, Object> signUpMemberIfNeed(UserInfoDTO memberInfo, LoginRequestDTO loginRequestDTO)
     {
         Map<String, Object> resMap = new HashMap<>();
         boolean isExist = true;
-        Member member = memberRepository.findMemberByEmail(kakaoMemberInfo.getEmail())
+        Member member = memberRepository.findByEmailAndProvider(memberInfo.getEmail(), memberInfo.getProvider())
                 .orElse(null);
 
-        // DB에 중복된 email 있는지 확인
+        // DB에 중복된 User 있는지 확인
         if (Objects.equals(member, null)){
             isExist = false;
-            String nickname = getRandomNickName(kakaoMemberInfo.getNickname());
+            String nickname = getRandomNickName(memberInfo.getNickname());
 
             member = Member.builder()
-                    .email(kakaoMemberInfo.getEmail())
+                    .email(memberInfo.getEmail())
                     .role(Role.ROLE_USER)
                     .fcmToken(loginRequestDTO.getFcmToken())
-                    .profileImg(kakaoMemberInfo.getProfileImg())
+                    .profileImg(memberInfo.getProfileImg())
                     .nickname(nickname)
-                    .provider(Provider.KAKAO)
+                    .provider(memberInfo.getProvider())
                     .build();
-            memberRepository.save(member);
         }
 
+        member.setFcmToken(loginRequestDTO.getFcmToken());
+        memberRepository.save(member);
         resMap.put("member", member);
         resMap.put("isExist", isExist);
         return resMap;
@@ -255,20 +308,20 @@ public class MemberServiceImpl implements MemberService {
      * @param isExist : 기존 사용자 or 신규 사용자 구분 여부
      * @return TokenResDto :
      */
-    private TokenResponseDTO KakaoMemberAuthenticationInput(Authentication authentication, Boolean isExist) throws JsonProcessingException
+    private TokenResponseDTO memberAuthenticationInput(Authentication authentication, Boolean isExist) throws JsonProcessingException
     {
         // response header token 추가
         UserDetailsImpl userDetailsImpl = ((UserDetailsImpl) authentication.getPrincipal());
         String email = userDetailsImpl.getEmail();
-        return jwtService.createTokenByLogin(memberRepository.findMemberByEmail(email).get(), isExist);
+        Provider provider = userDetailsImpl.getProvider();
+        return jwtService.createTokenByLogin(memberRepository.findByEmailAndProvider(email, provider).get(), isExist);
     }
 
-    private String getRandomNickName(String kakaoNickname) {
+    private String getRandomNickName(String nickname) {
         Random random = new Random();
-        String nickname = kakaoNickname;
 
         do {
-            nickname = kakaoNickname + random.nextInt(9999);
+            nickname = nickname + random.nextInt(9999);
         } while(memberRepository.findByNickname(nickname).isPresent());
 
         return nickname;

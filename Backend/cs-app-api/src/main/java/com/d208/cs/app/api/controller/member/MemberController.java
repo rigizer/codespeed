@@ -19,6 +19,9 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
+import java.security.GeneralSecurityException;
+
 @Slf4j
 @Tag(name = "Member", description = "멤버")
 @RestController
@@ -40,23 +43,29 @@ public class MemberController {
         return memberService.kakaoLogin(loginRequestDTO);
     }
 
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "정상적으로 회원가입 됐을 경우"),
-            @ApiResponse(responseCode = "400", description = "파일 타입이 옳지 않거나, 요청 값이 올바르지 않을 경우 응답 메세지"),
-            @ApiResponse(responseCode = "401", description = "유효하지 않은 토큰으로 요청할 경우(responseBody에서 분기 처리되지 않습니다.)"),
-            @ApiResponse(responseCode = "500", description = "이미지 업로드 간 발생한 서버 에러")
-    })
-    @Operation(summary = "회원가입", description = "소셜 공급자로부터 토큰을 요청받으면, 사이트 회원가입을 진행합니다")
-    @PostMapping(value = "/sign-up", consumes = {MediaType.APPLICATION_JSON_VALUE, MediaType.MULTIPART_FORM_DATA_VALUE}, produces = MediaType.APPLICATION_JSON_VALUE)
-    public DataResponseDTO<?> signUp(
-            @AuthenticationPrincipal MemberDetails memberDetails,
-            @RequestPart MultipartFile profileImage,
-            @RequestPart String nickname) throws Exception {
-        ProfileRequestDTO profileRequestDTO = ProfileRequestDTO.builder()
-                .nickname(nickname)
-                .build();
-        return memberService.signup(profileRequestDTO, memberDetails.getMember());
+    @Operation(summary = "구글 소셜 로그인", description = "구글 계정을 이용하여 소셜 로그인을 진행합니다")
+    @PostMapping("/google-login")
+    public DataResponseDTO<?> googleLogin(@RequestBody LoginRequestDTO loginRequestDTO) throws IOException, GeneralSecurityException {
+        return memberService.googleLogin(loginRequestDTO);
     }
+
+//    @ApiResponses({
+//            @ApiResponse(responseCode = "200", description = "정상적으로 회원가입 됐을 경우"),
+//            @ApiResponse(responseCode = "400", description = "파일 타입이 옳지 않거나, 요청 값이 올바르지 않을 경우 응답 메세지"),
+//            @ApiResponse(responseCode = "401", description = "유효하지 않은 토큰으로 요청할 경우(responseBody에서 분기 처리되지 않습니다.)"),
+//            @ApiResponse(responseCode = "500", description = "이미지 업로드 간 발생한 서버 에러")
+//    })
+//    @Operation(summary = "회원가입", description = "소셜 공급자로부터 토큰을 요청받으면, 사이트 회원가입을 진행합니다")
+//    @PostMapping(value = "/sign-up", consumes = {MediaType.APPLICATION_JSON_VALUE, MediaType.MULTIPART_FORM_DATA_VALUE}, produces = MediaType.APPLICATION_JSON_VALUE)
+//    public DataResponseDTO<?> signUp(
+//            @AuthenticationPrincipal MemberDetails memberDetails,
+//            @RequestPart MultipartFile profileImage,
+//            @RequestPart String nickname) throws Exception {
+//        ProfileRequestDTO profileRequestDTO = ProfileRequestDTO.builder()
+//                .nickname(nickname)
+//                .build();
+//        return memberService.signup(profileRequestDTO, memberDetails.getMember());
+//    }
 
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "요청이 정상적으로 처리됐을 경우"),
@@ -72,7 +81,7 @@ public class MemberController {
             @ApiResponse(responseCode = "200", description = "요청이 정상적으로 처리됐을 경우"),
             @ApiResponse(responseCode = "401", description = "유효하지 않은 토큰으로 요청할 경우")
     })
-    @Operation(summary = "프로필 이미지 변경", description = "마이페이지에서 멤버의 프로필 이미지를 변경합니다")
+    @Operation(summary = "프로필 정보 변경", description = "마이페이지에서 멤버의 프로필 정보를 변경합니다")
     @PutMapping(value = "/profile", consumes = {MediaType.MULTIPART_FORM_DATA_VALUE, MediaType.APPLICATION_JSON_VALUE}, produces = MediaType.APPLICATION_JSON_VALUE)
     public DataResponseDTO<?> changeProfile
             (@AuthenticationPrincipal MemberDetails memberDetails,

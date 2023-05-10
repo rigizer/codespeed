@@ -1,5 +1,6 @@
 package com.d208.cs.app.api.dto.auth;
 
+import com.d208.cs.common.type.Provider;
 import lombok.Builder;
 import lombok.Getter;
 
@@ -9,11 +10,12 @@ public class UserInfoDTO {
     private String email;
     private String profileImg;
     private String nickname;
-
+    private Provider provider;
     @Builder
-    public UserInfoDTO(String email, String profileImg, String nickname) {
+    public UserInfoDTO(String email, String profileImg, String nickname, Provider provider) {
         this.email = email;
         this.profileImg = profileImg;
         this.nickname = nickname;
+        this.provider = provider;
     }
 }
