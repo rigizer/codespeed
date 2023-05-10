@@ -31,8 +31,12 @@ public class AnswerService implements BaseBoardService {
     private final QuestionRepository questionRepository;
 
     public Page<AnswerResponseDTO> getList(Member member, int questionId, int page, int rowPerPage) {
+        questionRepository.findById(questionId).orElseThrow(() -> {
+            throw new NullPointerException("존재하지 않는 게시물입니다");
+        });
+
         try {
-            Page<Answer> answers = answerRepository.findAllByQuestionId(
+            Page<Answer> answers = answerRepository.findAllByQuestion_Id(
                 questionId
                 ,BoardUtils.pageRequestInit(
                     page
