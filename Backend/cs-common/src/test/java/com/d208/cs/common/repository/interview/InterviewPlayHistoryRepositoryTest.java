@@ -1,5 +1,6 @@
 package com.d208.cs.common.repository.interview;
 
+import com.d208.cs.common.config.QuerydslConfiguration;
 import com.d208.cs.common.entity.interview.InterviewPlayHistory;
 import com.d208.cs.common.entity.member.Member;
 import com.d208.cs.common.repository.member.MemberRepository;
@@ -10,11 +11,13 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 @DataJpaTest
+@Import(QuerydslConfiguration.class)
 @EnableJpaRepositories(basePackages = "com.d208.cs.common.repository")
 public class InterviewPlayHistoryRepositoryTest {
     private final Logger logger = LoggerFactory.getLogger(this.getClass());
