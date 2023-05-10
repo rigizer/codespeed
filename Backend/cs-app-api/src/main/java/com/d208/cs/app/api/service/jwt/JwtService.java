@@ -45,7 +45,8 @@ public class JwtService {
         String atk = createToken(Subject.atk(member), atkLive);
         String rtk = createToken(Subject.rtk(member), rtkLive);
         // Redis에 refresh token 관리
-        redisDao.setValues(member.getEmail(), rtk, Duration.ofMillis(rtkLive));
+
+        redisDao.setValues(member.getEmail() + " " + member.getProvider(), rtk, Duration.ofMillis(rtkLive));
         return TokenResponseDTO.builder()
                 .accessToken(atk)
                 .refreshToken(rtk)
@@ -76,7 +77,7 @@ public class JwtService {
     }
 
     public DataResponseDTO<?> reissueAtk(Member member) throws JsonProcessingException {
-        String rtkInRedis = redisDao.getValues(member.getEmail());
+        String rtkInRedis = redisDao.getValues(member.getEmail() + " " + member.getProvider());
         TokenResponseDTO tokenResDto;
         if (Objects.isNull(rtkInRedis)){
             tokenResDto = TokenResponseDTO.builder().isExist(false).build();

@@ -72,3 +72,7 @@ cloud:
       credentials:
         client-id: REMOVED
         client-secret: REMOVED
+
+login:
+  google:
+    client-id: 621081073614-aoelt536phk3cbmjg1iko08k7god1fln.apps.googleusercontent.com
