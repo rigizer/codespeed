@@ -12,9 +12,7 @@ import org.springframework.stereotype.Repository;
 import java.util.Optional;
 
 @Repository
-public interface AnswerRepository extends JpaRepository<Answer, Integer> {
-    Page<Answer> findAllByQuestionId(int questionId, Pageable pageable);
-
+public interface AnswerRepository extends JpaRepository<Answer, Integer>, AnswerQRepository {
     @Query(
         value = """
             SELECT

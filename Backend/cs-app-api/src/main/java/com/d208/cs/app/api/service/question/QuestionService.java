@@ -46,11 +46,11 @@ public class QuestionService implements BoardServiceWithFilter {
             Page<Question> questions;
             if (StringUtils.isNullOrEmpty(categoryFilter) == true) {
                 // 특정한 카테고리 지정없이, 전체 카테고리를 대상으로 조회하는 경우
-                questions = questionRepository.findAll(
+                questions = questionRepository.findAllByAllCategory(
                     BoardUtils.pageRequestInit(
                         page
                         ,rowPerPage
-                        ,(orderBy == 1 ? BoardUtils.SORT_BY_LIKE : BoardUtils.SORT_BY_ID)
+                        ,setOrderBy(orderBy)
                         ,BoardUtils.ORDER_BY_DESC
                     )
                 );
@@ -68,7 +68,7 @@ public class QuestionService implements BoardServiceWithFilter {
                     ,BoardUtils.pageRequestInit(
                         page
                         ,rowPerPage
-                        ,(orderBy == 1 ? BoardUtils.SORT_BY_LIKE : BoardUtils.SORT_BY_ID)
+                        ,setOrderBy(orderBy)
                         ,BoardUtils.ORDER_BY_DESC
                     )
                 );
@@ -100,6 +100,20 @@ public class QuestionService implements BoardServiceWithFilter {
             });
         } catch (RuntimeException e) {
             throw new RuntimeException("글 목록 조회이(가) 실패했습니다");
+        }
+    }
+
+    private String setOrderBy(int orderBy) {
+        switch (orderBy) {
+            case 1 -> {
+                return BoardUtils.SORT_BY_LIKE;
+            }
+            case 2 -> {
+                return BoardUtils.SORT_BY_BEST;
+            }
+            default -> {
+                return BoardUtils.SORT_BY_ID;
+            }
         }
     }
 
