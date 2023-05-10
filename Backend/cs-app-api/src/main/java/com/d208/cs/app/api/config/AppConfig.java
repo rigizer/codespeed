@@ -33,6 +33,7 @@ public class AppConfig {
     private static final String[] ALLOWED_ENDPOINT = {
             "/images/**/**",
             "/members/kakao-login",
+            "/members/google-login",
             "/test",
             "/swagger-ui/**",
             "/v3/api-docs/swagger-config",

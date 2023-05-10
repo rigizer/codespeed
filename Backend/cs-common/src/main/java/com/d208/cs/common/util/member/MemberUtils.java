@@ -30,4 +30,8 @@ public class MemberUtils {
         if (member.getLevel() >= MAX_LEVEL)
             member.setExp(0);
     }
+
+    public static String getRedisKeyForMember(Member member) {
+        return member.getEmail() + " " + member.getProvider();
+    }
 }
