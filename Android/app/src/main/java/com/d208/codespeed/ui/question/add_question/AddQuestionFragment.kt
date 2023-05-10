@@ -5,10 +5,12 @@ import android.view.View
 import android.widget.AdapterView
 import androidx.appcompat.widget.Toolbar
 import androidx.fragment.app.viewModels
+import androidx.navigation.fragment.navArgs
 import com.d208.codespeed.R
 import com.d208.codespeed.databinding.FragmentAddQuestionBinding
 import com.d208.codespeed.ui.base.BaseFragment
 import com.d208.codespeed.ui.base.successOrNull
+import com.d208.codespeed.ui.question.ChipClickState
 import dagger.hilt.android.AndroidEntryPoint
 
 private const val TAG = "코스_AddQuestionFragment"
@@ -19,6 +21,8 @@ class AddQuestionFragment: BaseFragment<FragmentAddQuestionBinding, AddQuestionV
         get() = R.layout.fragment_add_question
 
     override val viewModel: AddQuestionViewModel by viewModels()
+
+    private val args: AddQuestionFragmentArgs by navArgs()
 
     override fun initStartView() {
         with(binding){
@@ -42,7 +46,8 @@ class AddQuestionFragment: BaseFragment<FragmentAddQuestionBinding, AddQuestionV
                     is AddQuestionSideEffects.NavigateQuestionDetailFragment -> {
                         navigate(
                             AddQuestionFragmentDirections.actionAddQuestionFragmentToQuestionDetailFragment(
-                                questionId = viewModel.questionId.value!!
+                                questionId = viewModel.questionId.value!!,
+                                chipClickMap = args.chipClickMap
                             )
                         )
                     }

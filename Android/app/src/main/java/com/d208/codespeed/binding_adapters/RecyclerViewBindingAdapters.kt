@@ -4,7 +4,9 @@ import android.annotation.SuppressLint
 import android.util.Log
 import android.view.View
 import androidx.databinding.BindingAdapter
+import androidx.recyclerview.widget.LinearSmoothScroller
 import androidx.recyclerview.widget.RecyclerView
+import androidx.recyclerview.widget.RecyclerView.SmoothScroller
 import com.d208.codespeed.ui.base.UiState
 import com.d208.codespeed.ui.base.successOrNull
 import com.d208.codespeed.ui.home.BestQuestionUiModel
@@ -51,6 +53,14 @@ object RecyclerViewBindingAdapters {
         if(bindAdapter is QuestionBoardAdapter){
             bindAdapter.submitList(data.successOrNull())
         }
+
+        val smoothScroller: SmoothScroller by lazy { object :
+            LinearSmoothScroller(context){
+                override fun getVerticalSnapPreference() = SNAP_TO_START
+            }
+        }
+        smoothScroller.targetPosition = 0
+        layoutManager?.startSmoothScroll(smoothScroller)
     }
 
     @BindingAdapter("questionAnsList")
