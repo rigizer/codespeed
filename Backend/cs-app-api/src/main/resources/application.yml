@@ -72,3 +72,7 @@ cloud:
       credentials:
         client-id: g2qn6s5pja
         client-secret: klqbFd1xE2xmX9MYObqUFtqNKHkV7kEDWMojtMUF
+
+login:
+  google:
+    client-id: 621081073614-aoelt536phk3cbmjg1iko08k7god1fln.apps.googleusercontent.com
