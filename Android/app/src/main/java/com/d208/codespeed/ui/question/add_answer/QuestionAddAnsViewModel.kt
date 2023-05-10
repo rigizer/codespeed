@@ -43,10 +43,10 @@ class QuestionAddAnsViewModel @Inject constructor(
     }
 
     @SuppressLint("LongLogTag")
-    fun writeAnswer(questionId: Int, answer: String){
+    fun writeAnswer(questionId: Int, content: String){
         baseViewModelScope.launch {
             showLoading()
-            writeAnswerApi(questionId, answer)
+            writeAnswerApi(questionId, content)
                 .onSuccess {
                     _addAnsSideEffect.postValue(
                         QuestionAddAnsSideEffects.NavigateAnswerFragment

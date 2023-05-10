@@ -13,8 +13,6 @@ import com.d208.codespeed.ui.question.answer.QuestionAnsAdapter
 import com.d208.codespeed.ui.question.answer.QuestionAnsItem
 import com.d208.codespeed.ui.question.board.ContentUiModel
 import com.d208.codespeed.ui.question.board.QuestionBoardAdapter
-import com.d208.codespeed.ui.question.board.QuestionBoardUiModel
-import com.d208.codespeed.ui.question.board.QuestionItemContent
 import com.facebook.shimmer.ShimmerFrameLayout
 
 // 리사이클러뷰의 데이터 바인딩

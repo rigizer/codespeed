@@ -2,41 +2,6 @@ package com.d208.codespeed.ui.question.board
 
 import com.d208.codespeed.domain.model.question.*
 
-data class QuestionBoardUiModel(
-    val id: Int?,
-    val isWriter: Boolean?,
-    val memberNickname: String?,
-    val profileImg: String?,
-    val categoryId: Int?,
-    val categoryName: String?,
-    val title: String?,
-    var likeCnt: Int?,
-    var isLike: Boolean?,
-    var bookmarkCnt: Int?,
-    var isBookmark: Boolean?,
-)
-
-internal fun QuestionListModel.toUi() = QuestionBoardUiModel(
-    id = this.id,
-    isWriter = this.isWriter,
-    memberNickname = this.memberNickname,
-    profileImg = this.profileImg,
-    categoryId = this.categoryId,
-    categoryName = when(categoryId){
-        1 -> "네트워크"
-        2 -> "운영체제"
-        3 -> "데이터베이스"
-        4 -> "자료구조"
-        5 -> "프로그래밍언어"
-        else -> "디자인패턴"
-    },
-    title = this.title,
-    likeCnt = this.likeCnt,
-    isLike = this.isLike,
-    bookmarkCnt = this.bookmarkCnt,
-    isBookmark = this.isBookmark
-)
-
 data class QuestionUiModel(
     val content: List<ContentUiModel>?,
     val empty: Boolean?,

@@ -51,6 +51,13 @@ internal interface QuestionApi {
         @Path("categoryFilter") categoryFilter: String
     ): BaseResponse<QuestionResponseDto>
 
+//    @GET("answer/{questionId}/list/{page}/{rowPerPage}")
+//    suspend fun getAnswerList(
+//        @Path("questionId") questionId: Int,
+//        @Path("page") page: Int,
+//        @Path("rowPerPage") rowPerPage: Int
+//    ): BaseResponse<>
+
     @POST("answer")
     suspend fun writeAnswer(
         @Body writeAnswerRequestDto: WriteAnswerRequestDto
