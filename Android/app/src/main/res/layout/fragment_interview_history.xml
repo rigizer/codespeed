@@ -4,7 +4,13 @@
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <data>
+        <variable
+            name="vm"
+            type="com.d208.codespeed.ui.mypage.itvhistory.InterviewHistoryViewModel" />
 
+        <variable
+            name="onClickListener"
+            type="com.d208.codespeed.ui.mypage.itvhistory.InterviewHistoryEventHandler" />
     </data>
 
     <androidx.constraintlayout.widget.ConstraintLayout

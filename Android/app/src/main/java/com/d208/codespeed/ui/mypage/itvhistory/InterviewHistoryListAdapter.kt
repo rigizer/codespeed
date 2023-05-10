@@ -3,6 +3,7 @@ package com.d208.codespeed.ui.mypage.itvhistory
 import android.content.Context
 import android.graphics.Typeface
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
@@ -15,10 +16,13 @@ import com.github.mikephil.charting.data.BarEntry
 import com.github.mikephil.charting.formatter.IndexAxisValueFormatter
 import com.github.mikephil.charting.formatter.ValueFormatter
 
-class InterviewHistoryListAdapter(val context: Context, val data: List<InterviewHistoryDto>): RecyclerView.Adapter<InterviewHistoryListAdapter.InterviewHistoryViewHolder>() {
+class InterviewHistoryListAdapter(val context: Context, val data: List<InterviewHistoryDto>, val viewModel: InterviewHistoryViewModel): RecyclerView.Adapter<InterviewHistoryListAdapter.InterviewHistoryViewHolder>() {
     inner class InterviewHistoryViewHolder(val binding: ItemInterviewHistoryListBinding): RecyclerView.ViewHolder(binding.root) {
-        fun bind(interviewHistoryData: InterviewHistoryDto) {
+        fun bind(interviewHistoryData: InterviewHistoryDto, position: Int) {
             binding.apply {
+                onClickListener = viewModel
+                vm = viewModel
+
                 setGraph(binding)
 
                 hbcInterviewHistoryScore.apply {
@@ -39,7 +43,7 @@ class InterviewHistoryListAdapter(val context: Context, val data: List<Interview
 
     override fun onBindViewHolder(holder: InterviewHistoryViewHolder, position: Int) {
         holder.apply {
-            bind(data[position])
+            bind(data[position], position)
         }
     }
 
