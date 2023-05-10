@@ -40,7 +40,7 @@ public class CustomAuthenticationEntryPoint implements AuthenticationEntryPoint 
         response.setCharacterEncoding("UTF-8");
         ErrorResponseDTO errorResponseDTO = ErrorResponseDTO.builder()
                 .status(HttpStatus.UNAUTHORIZED.value())
-                .message("인증되지 않은 사용자입니다.")
+                .message(exceptionMessage)
                 .statusName(HttpStatus.UNAUTHORIZED.name())
                 .build();
 
