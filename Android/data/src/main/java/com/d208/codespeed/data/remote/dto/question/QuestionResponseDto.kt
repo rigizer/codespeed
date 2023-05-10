@@ -1,7 +1,7 @@
 package com.d208.codespeed.data.remote.dto.question
 
 data class QuestionResponseDto(
-    val content: List<ContentResponseDto>?,
+    val content: List<QuestionContentResponseDto>?,
     val empty: Boolean?,
     val first: Boolean?,
     val last: Boolean?,

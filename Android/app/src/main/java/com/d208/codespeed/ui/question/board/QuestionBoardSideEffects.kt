@@ -12,6 +12,6 @@ sealed class QuestionBoardSideEffects {
     object WriteFabClick: QuestionBoardSideEffects()
 
     class ListItemClick(
-        val contentUiModel: ContentUiModel
+        val contentUiModel: QuestionContentUiModel
     ): QuestionBoardSideEffects()
 }

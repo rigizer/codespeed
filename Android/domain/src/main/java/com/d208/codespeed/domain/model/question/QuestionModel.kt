@@ -1,7 +1,7 @@
 package com.d208.codespeed.domain.model.question
 
 data class QuestionModel(
-    val content: List<ContentModel>?,
+    val content: List<QuestionContentModel>?,
     val empty: Boolean?,
     val first: Boolean?,
     val last: Boolean?,

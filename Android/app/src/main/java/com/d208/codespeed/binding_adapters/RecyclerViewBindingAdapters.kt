@@ -9,10 +9,10 @@ import com.d208.codespeed.ui.base.UiState
 import com.d208.codespeed.ui.base.successOrNull
 import com.d208.codespeed.ui.home.BestQuestionUiModel
 import com.d208.codespeed.ui.home.HomeAdapter
+import com.d208.codespeed.ui.question.answer.AnswerContentUiModel
 import com.d208.codespeed.ui.question.answer.QuestionAnsAdapter
-import com.d208.codespeed.ui.question.answer.QuestionAnsItem
-import com.d208.codespeed.ui.question.board.ContentUiModel
 import com.d208.codespeed.ui.question.board.QuestionBoardAdapter
+import com.d208.codespeed.ui.question.board.QuestionContentUiModel
 import com.facebook.shimmer.ShimmerFrameLayout
 
 // 리사이클러뷰의 데이터 바인딩
@@ -46,7 +46,7 @@ object RecyclerViewBindingAdapters {
 
     @BindingAdapter("questionBoardList")
     @JvmStatic
-    fun RecyclerView.bindQuestionBoardList(data: UiState<List<ContentUiModel>>) {
+    fun RecyclerView.bindQuestionBoardList(data: UiState<List<QuestionContentUiModel>>) {
         val bindAdapter = this.adapter
         if(bindAdapter is QuestionBoardAdapter){
             bindAdapter.submitList(data.successOrNull())
@@ -55,7 +55,7 @@ object RecyclerViewBindingAdapters {
 
     @BindingAdapter("questionAnsList")
     @JvmStatic
-    fun RecyclerView.bindQuestionAnsList(data: UiState<List<QuestionAnsItem>>) {
+    fun RecyclerView.bindQuestionAnsList(data: UiState<List<AnswerContentUiModel>>) {
         val bindAdapter = this.adapter
         if(bindAdapter is QuestionAnsAdapter){
             bindAdapter.submitList(data.successOrNull())

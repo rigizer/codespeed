@@ -1,12 +1,17 @@
-package com.d208.codespeed.domain.model.question
+package com.d208.codespeed.data.remote.dto.question
 
-data class ContentModel(
+import com.google.gson.annotations.SerializedName
+
+data class QuestionContentResponseDto(
     val bookmarkCnt: Int?,
     val categoryId: Int?,
     val categoryName: String?,
     val id: Int?,
+    @SerializedName("bookmark")
     val isBookmark: Boolean?,
+    @SerializedName("like")
     val isLike: Boolean?,
+    @SerializedName("writer")
     val isWriter: Boolean?,
     val likeCnt: Int?,
     val memberNickname: String?,

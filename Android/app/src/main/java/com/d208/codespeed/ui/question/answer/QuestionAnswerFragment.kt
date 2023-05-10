@@ -6,7 +6,9 @@ import androidx.navigation.fragment.navArgs
 import com.d208.codespeed.R
 import com.d208.codespeed.databinding.FragmentQuestionAnswerBinding
 import com.d208.codespeed.ui.base.BaseFragment
+import dagger.hilt.android.AndroidEntryPoint
 
+@AndroidEntryPoint
 class QuestionAnswerFragment : BaseFragment<FragmentQuestionAnswerBinding, QuestionAnswerViewModel>() {
     override val layoutResourceId: Int
         get() = R.layout.fragment_question_answer
@@ -23,7 +25,7 @@ class QuestionAnswerFragment : BaseFragment<FragmentQuestionAnswerBinding, Quest
             onClickListener = viewModel
         }
         initToolbar()
-        viewModel.getAnsItemList()
+        viewModel.getAnswerList(args.questionId)
         questionAnsAdapter = QuestionAnsAdapter()
     }
 

@@ -50,7 +50,7 @@ internal fun QuestionResponseDto.toDomain() = QuestionModel(
     totalPages = this.totalPages
 )
 
-internal fun ContentResponseDto.toDomain() = ContentModel(
+internal fun QuestionContentResponseDto.toDomain() = QuestionContentModel(
     bookmarkCnt = this.bookmarkCnt,
     categoryId = this.categoryId,
     categoryName = this.categoryName,
@@ -74,6 +74,20 @@ internal fun PageableResponseDto.toDomain() = PageableModel(
 )
 
 internal fun AnswerResponseDto.toDomain() = AnswerModel(
+    content = this.content!!.map { it.toDomain() },
+    empty = this.empty,
+    first = this.first,
+    last = this.last,
+    number = this.number,
+    numberOfElements = this.numberOfElements,
+    pageable = this.pageable!!.toDomain(),
+    size = this.size,
+    sort = this.sort!!.toDomain(),
+    totalElements = this.totalElements,
+    totalPages = this.totalPages
+)
+
+internal fun AnswerContentResponseDto.toDomain() = AnswerContentModel(
     id = id,
     isWriter = isWriter,
     memberNickname = memberNickname,

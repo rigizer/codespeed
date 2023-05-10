@@ -1,17 +1,15 @@
 package com.d208.codespeed.data.remote.dto.question
 
-import com.google.gson.annotations.SerializedName
-
 data class AnswerResponseDto (
-    val id: Int,
-    @SerializedName("writer")
-    val isWriter: Boolean,
-    val memberNickname: String,
-    val profileImg: String,
-    val questionId: Int,
-    val content: String,
-    val isDeleted: Boolean,
-    val likeCnt: Int,
-    @SerializedName("like")
-    val isLike: Boolean
+    val content: List<AnswerContentResponseDto>?,
+    val empty: Boolean?,
+    val first: Boolean?,
+    val last: Boolean?,
+    val number: Int?,
+    val numberOfElements: Int?,
+    val pageable: PageableResponseDto?,
+    val size: Int?,
+    val sort: SortInfoResponseDto?,
+    val totalElements: Int?,
+    val totalPages: Int?
 )
