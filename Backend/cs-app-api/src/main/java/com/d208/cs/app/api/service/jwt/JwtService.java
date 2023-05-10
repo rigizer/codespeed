@@ -81,7 +81,7 @@ public class JwtService {
         String rtkInRedis = redisDao.getValues(MemberUtils.getRedisKeyForMember(member));
         TokenResponseDTO tokenResDto;
         if (Objects.isNull(rtkInRedis)){
-            tokenResDto = TokenResponseDTO.builder().isExist(false).build();
+            tokenResDto = TokenResponseDTO.builder().isExist(true).build();
             return DataResponseDTO.builder()
                     .data(tokenResDto)
                     .status(HttpStatus.UNAUTHORIZED.value())
