@@ -1,6 +1,7 @@
 buildscript {
     ext {
         springBootVersion = '3.0.5'
+        queryDslVersion = '5.0.0'
     }
     repositories {
         mavenCentral()
@@ -83,6 +84,39 @@ project(':cs-common') {
 
         // redis
         implementation 'org.springframework.boot:spring-boot-starter-data-redis'
+
+        // google 소셜로그인
+        implementation group: 'com.google.api-client', name: 'google-api-client-jackson2', version: '1.30.10'
+        implementation 'com.google.api-client:google-api-client:1.31.2'
+
+        // querydsl
+        implementation "com.querydsl:querydsl-apt:${queryDslVersion}"
+        implementation "com.querydsl:querydsl-jpa:${queryDslVersion}:jakarta"
+
+        annotationProcessor "com.querydsl:querydsl-apt:${queryDslVersion}:jakarta"
+        annotationProcessor 'jakarta.persistence:jakarta.persistence-api'
+        annotationProcessor 'jakarta.annotation:jakarta.annotation-api'
+    }
+
+    def querydslSrcDir = 'src/main/generated'
+    sourceSets {
+        main {
+            java {
+                srcDirs += [ querydslSrcDir ]
+            }
+        }
+    }
+
+    compileJava {
+        options.compilerArgs << '-Aquerydsl.generatedAnnotationClass=javax.annotation.Generated'
+    }
+
+    tasks.withType(JavaCompile) {
+        options.generatedSourceOutputDirectory = file(querydslSrcDir)
+    }
+
+    clean {
+        delete file(querydslSrcDir)
     }
 }
 
@@ -136,6 +170,10 @@ project(':cs-app-api') {
         // h2
         testImplementation 'org.springframework.boot:spring-boot-starter-test'
         testImplementation 'com.h2database:h2'
+
+        // google 소셜로그인
+        implementation group: 'com.google.api-client', name: 'google-api-client-jackson2', version: '1.30.10'
+        implementation 'com.google.api-client:google-api-client:1.31.2'
     }
 }
 

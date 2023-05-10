@@ -12,34 +12,6 @@ import org.springframework.stereotype.Repository;
 import java.util.Optional;
 
 @Repository
-public interface AnswerRepository extends JpaRepository<Answer, Integer> {
-    Page<Answer> findAllByQuestionId(int questionId, Pageable pageable);
-
-    @Query(
-        value = """
-            SELECT
-                a.*
-            FROM answer AS a
-            WHERE a.id = (
-                SELECT
-                    t.id
-                FROM (
-                    SELECT
-                        a.id, a.created_at
-                    FROM answer AS a
-                    LEFT JOIN answer_like AS al
-                        ON a.id = al.answer_id
-                    WHERE a.is_deleted = false
-                        AND a.question_id = :questionId
-                    GROUP BY a.id
-                ) AS t
-                ORDER BY t.created_at DESC, t.id DESC
-                LIMIT 1
-            )
-        """
-        ,nativeQuery = true
-    )
-    Optional<Answer> bestAnswer(int questionId);
-
+public interface AnswerRepository extends JpaRepository<Answer, Integer>, AnswerQRepository {
     int countByQuestion(Question question);
 }
