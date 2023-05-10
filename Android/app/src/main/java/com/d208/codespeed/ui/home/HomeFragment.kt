@@ -2,6 +2,7 @@ package com.d208.codespeed.ui.home
 
 import android.content.Context
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.OnBackPressedCallback
 import androidx.fragment.app.viewModels
 import com.d208.codespeed.R
@@ -101,5 +102,11 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
         binding.rvHome.itemAnimator = null
         binding.rvHome.adapter = homeAdapter
         viewModel.getUserInfoData()
+
+        if (viewModel.getIsFirstAccessData()) {
+            viewModel.setIsFirstAccessData(false)
+
+            // 다이얼로그 보여주기
+        }
     }
 }
