@@ -1,11 +1,13 @@
 package com.d208.cs.common.repository.category;
 
+import com.d208.cs.common.config.QuerydslConfiguration;
 import com.d208.cs.common.entity.category.Category;
 import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 
 import java.util.Optional;
@@ -13,6 +15,7 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 @DataJpaTest
+@Import(QuerydslConfiguration.class)
 @EnableJpaRepositories(basePackages = "com.d208.cs.common.repository")
 public class CategoryRepositoryTest {
     private final Logger logger = LoggerFactory.getLogger(this.getClass());
