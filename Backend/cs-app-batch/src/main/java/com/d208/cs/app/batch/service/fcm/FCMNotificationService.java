@@ -20,8 +20,8 @@ public class FCMNotificationService {
     private final MemberRepository memberRepository;
 
     public String sendNotificationByToken(FCMNotificationRequestDTO requestDTO) {
-        Member member = memberRepository.findById(requestDTO.getTargetUserId()).orElseThrow(() -> {
-            throw new NoSuchElementException("해당 유저가 존재하지 않습니다. targetUserId=" + requestDTO.getTargetUserId());
+        Member member = memberRepository.findById(requestDTO.getMember().getId()).orElseThrow(() -> {
+            throw new NoSuchElementException("해당 유저가 존재하지 않습니다.");
         });
 
         if (StringUtils.isNotNullOrEmpty(member.getFcmToken().trim())) {
@@ -39,13 +39,13 @@ public class FCMNotificationService {
 
             try {
                 firebaseMessaging.send(message);
-                return "알림을 성공적으로 전송했습니다. targetUserId=" + requestDTO.getTargetUserId();
+                return "알림을 성공적으로 전송했습니다. targetUserId=" + requestDTO.getMember().getId();
             } catch (FirebaseMessagingException e) {
                 e.printStackTrace();
-                throw new RuntimeException("알림 보내기를 실패하였습니다. targetUserId=" + requestDTO.getTargetUserId());
+                throw new RuntimeException("알림 보내기를 실패하였습니다. targetUserId=" + requestDTO.getMember().getId());
             }
         } else {
-            throw new NoSuchElementException("서버에 저장된 해당 유저의 FirebaseToken이 존재하지 않습니다. targetUserId=" + requestDTO.getTargetUserId());
+            throw new NoSuchElementException("서버에 저장된 해당 유저의 FirebaseToken이 존재하지 않습니다. targetUserId=" + requestDTO.getMember().getId());
         }
     }
 }
