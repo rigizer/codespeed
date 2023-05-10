@@ -26,7 +26,7 @@ class QuestionAnswerFragment : BaseFragment<FragmentQuestionAnswerBinding, Quest
         }
         initToolbar()
         viewModel.getAnswerList(args.questionId)
-        questionAnsAdapter = QuestionAnsAdapter()
+        questionAnsAdapter = QuestionAnsAdapter(viewModel)
     }
 
     override fun initDataBinding() {
@@ -54,8 +54,8 @@ class QuestionAnswerFragment : BaseFragment<FragmentQuestionAnswerBinding, Quest
         val toolbar : Toolbar = binding.layoutToolbar.tbToolbar
         toolbar.initToolbar(
             resources.getString(R.string.title_question_answer),
-            isBlack = false,
-            isBackAvailable = false
+            isBlack = true,
+            isBackAvailable = true
         ){
             popBackStack()
         }

@@ -9,7 +9,7 @@ import com.d208.codespeed.data.remote.InternalServerErrorException
 import com.d208.codespeed.data.remote.ServerNotFoundException
 import com.d208.codespeed.domain.*
 import com.d208.codespeed.domain.usecase.question.GetQuestionListApi
-import com.d208.codespeed.domain.usecase.question.SetQuestionRecommend
+import com.d208.codespeed.domain.usecase.question.SetQuestionRecommendApi
 import com.d208.codespeed.ui.base.BaseViewModel
 import com.d208.codespeed.ui.base.UiState
 import com.d208.codespeed.ui.base.successOrNull
@@ -23,7 +23,7 @@ private const val TAG = "코스_QuestionBoardViewModel"
 @HiltViewModel
 class QuestionBoardViewModel @Inject constructor(
     private val getQuestionListApi: GetQuestionListApi,
-    private val setQuestionRecommendApi: SetQuestionRecommend
+    private val setQuestionRecommendApi: SetQuestionRecommendApi
 ): BaseViewModel(), QuestionBoardEventHandler {
     private val _questionSideEffect = SingleLiveEvent<QuestionBoardSideEffects>()
     val questionSideEffect: LiveData<QuestionBoardSideEffects> get() = _questionSideEffect

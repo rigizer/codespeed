@@ -35,8 +35,7 @@ class QuestionBoardAdapter(
                 clickRecommend(
                     ivItemFragmentQuestionBoardRecommend,
                     tvItemFragmentQuestionBoardRecommend,
-                    data,
-                    adapterPosition
+                    data
                 )
             }
         }
@@ -58,7 +57,7 @@ class QuestionBoardAdapter(
     }
 
     // 추천해요 클릭시 상태 변경
-    private fun clickRecommend(iv: ImageView, tv: TextView, data: QuestionContentUiModel, position: Int){
+    private fun clickRecommend(iv: ImageView, tv: TextView, data: QuestionContentUiModel){
         iv.setOnClickListener {
             viewModel.setQuestionRecommend(data.id!!)
             data.isLike = !data.isLike!!
@@ -68,14 +67,13 @@ class QuestionBoardAdapter(
             )
             setRecommendCntText(
                 tv,
-                data,
-                position
+                data
             )
         }
     }
 
     // 추천해요 숫자 변경
-    private fun setRecommendCntText(tv: TextView, data: QuestionContentUiModel, position: Int){
+    private fun setRecommendCntText(tv: TextView, data: QuestionContentUiModel){
         if (!data.isLike!!){
             data.likeCnt = data.likeCnt!!-1
         } else{

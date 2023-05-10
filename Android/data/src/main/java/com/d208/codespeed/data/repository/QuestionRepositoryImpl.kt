@@ -76,6 +76,12 @@ internal class QuestionRepositoryImpl @Inject constructor(
         }
     }
 
+    override suspend fun setAnswerRecommend(id: Int): NetworkResult<Boolean> {
+        return handleApi {
+            questionApi.setAnswerRecommend(id).result
+        }
+    }
+
     override suspend fun writeAnswer(questionId: Int, content: String): NetworkResult<String> {
         return handleApi {
             questionApi.writeAnswer(
