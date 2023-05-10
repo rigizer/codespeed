@@ -85,7 +85,7 @@ public class InterviewService {
         return interviewResultResponse;
     }
 
-    private Interview getInterview(int interviewId) {
+    public Interview getInterview(int interviewId) {
         return interviewRepository.findById(interviewId).orElseThrow(() -> {
             throw new NoSuchElementException("해당하는 인터뷰 질문을 찾을 수 없습니다");
         });

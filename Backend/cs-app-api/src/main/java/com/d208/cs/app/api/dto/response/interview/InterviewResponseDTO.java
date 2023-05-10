@@ -8,10 +8,12 @@ import lombok.*;
 public class InterviewResponseDTO {
     private int questionId;
     private String title;
+    private String content;
 
     @Builder
-    public InterviewResponseDTO(int questionId, String title) {
+    public InterviewResponseDTO(int questionId, String title, String content) {
         this.questionId = questionId;
         this.title = title;
+        this.content = content;
     }
 }
