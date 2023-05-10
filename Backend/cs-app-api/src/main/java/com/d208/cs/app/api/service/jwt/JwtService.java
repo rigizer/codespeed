@@ -5,6 +5,7 @@ import com.d208.cs.app.api.dto.auth.Subject;
 import com.d208.cs.app.api.dto.auth.TokenResponseDTO;
 import com.d208.cs.common.entity.member.Member;
 import com.d208.cs.common.repository.redis.RedisDao;
+import com.d208.cs.common.util.member.MemberUtils;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.jsonwebtoken.Claims;
@@ -46,7 +47,7 @@ public class JwtService {
         String rtk = createToken(Subject.rtk(member), rtkLive);
         // Redis에 refresh token 관리
 
-        redisDao.setValues(member.getEmail() + " " + member.getProvider(), rtk, Duration.ofMillis(rtkLive));
+        redisDao.setValues(MemberUtils.getRedisKeyForMember(member), rtk, Duration.ofMillis(rtkLive));
         return TokenResponseDTO.builder()
                 .accessToken(atk)
                 .refreshToken(rtk)
@@ -77,7 +78,7 @@ public class JwtService {
     }
 
     public DataResponseDTO<?> reissueAtk(Member member) throws JsonProcessingException {
-        String rtkInRedis = redisDao.getValues(member.getEmail() + " " + member.getProvider());
+        String rtkInRedis = redisDao.getValues(MemberUtils.getRedisKeyForMember(member));
         TokenResponseDTO tokenResDto;
         if (Objects.isNull(rtkInRedis)){
             tokenResDto = TokenResponseDTO.builder().isExist(false).build();

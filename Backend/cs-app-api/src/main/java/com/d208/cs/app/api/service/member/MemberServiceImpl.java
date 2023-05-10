@@ -14,6 +14,7 @@ import com.d208.cs.common.repository.member.MemberRepository;
 import com.d208.cs.common.repository.redis.RedisDao;
 import com.d208.cs.common.type.Provider;
 import com.d208.cs.common.type.Role;
+import com.d208.cs.common.util.member.MemberUtils;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -209,8 +210,8 @@ public class MemberServiceImpl implements MemberService {
     @Override
     public DataResponseDTO<?> logout(Member member, LogoutRequestDTO logoutReqDto) {
         // refresh token 삭제
-        if(redisDao.getValues(member.getEmail()) != null) {
-            redisDao.deleteValues(member.getEmail());
+        if(redisDao.getValues(MemberUtils.getRedisKeyForMember(member)) != null) {
+            redisDao.deleteValues(MemberUtils.getRedisKeyForMember(member));
         }
 
         // 해당 Access Token 유효시간 가지고 와서 BlackList 로 저장하기
