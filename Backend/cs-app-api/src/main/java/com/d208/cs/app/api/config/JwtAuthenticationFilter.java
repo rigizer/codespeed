@@ -46,7 +46,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 String isLogout = redisDao.getValues(atk);
                 // redis에 토큰이 없는 경우 정상 처리
                 if (ObjectUtils.isEmpty(isLogout)) {
-                    UserDetails userDetails = memberService.loadUserByUsername(subject.getEmail());
+                    UserDetails userDetails = memberService.loadUserByUsername(subject.getEmail(), subject.getProvider());
                     Authentication token = new UsernamePasswordAuthenticationToken(userDetails, "", userDetails.getAuthorities());
                     SecurityContextHolder.getContext().setAuthentication(token);
                 }
