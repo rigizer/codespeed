@@ -36,7 +36,7 @@ public class QuestionController {
     @Parameters({
         @Parameter(name = "page", description = "페이지 번호 (0부터 시작)")
         ,@Parameter(name = "rowPerPage", description = "페이지 당 아이템 수")
-        ,@Parameter(name = "orderBy", description = "정렬 방식 (0: 최신순, 1: 추천순)")
+        ,@Parameter(name = "orderBy", description = "정렬 방식 (0: 최신순, 1: 좋아요순, 2: 답변많은순)")
         ,@Parameter(name = "categoryFilter", description = "특정 카테고리 조회 (예: 1,2,4), 전체 카테고리 조회 (예: 0)")
     })
     public DataResponseDTO<?> getList(
