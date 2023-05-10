@@ -10,6 +10,7 @@ import com.d208.codespeed.data.remote.ServerNotFoundException
 import com.d208.codespeed.domain.onError
 import com.d208.codespeed.domain.onSuccess
 import com.d208.codespeed.domain.usecase.question.GetAnswerListApi
+import com.d208.codespeed.domain.usecase.question.SetAnswerRecommendApi
 import com.d208.codespeed.ui.base.BaseViewModel
 import com.d208.codespeed.ui.base.UiState
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -21,7 +22,8 @@ private const val TAG = "코스_QuestionAnswerViewModel"
 @HiltViewModel
 @SuppressLint("LongLogTag")
 class QuestionAnswerViewModel @Inject constructor(
-    private val getAnswerListApi: GetAnswerListApi
+    private val getAnswerListApi: GetAnswerListApi,
+    private val setAnswerRecommendApi: SetAnswerRecommendApi
 ): BaseViewModel(), QuestionAnswerEventHandler {
     private val _answerEventHandler = SingleLiveEvent<QuestionAnswerSideEffects>()
     val answerEventHandler: LiveData<QuestionAnswerSideEffects> get() = _answerEventHandler
@@ -48,6 +50,13 @@ class QuestionAnswerViewModel @Inject constructor(
                     }
                 }
             dismissLoading()
+        }
+    }
+
+    // 추천해요 클릭 서버 통신
+    fun setAnswerRecommend(id: Int){
+        baseViewModelScope.launch {
+            setAnswerRecommendApi(id)
         }
     }
 

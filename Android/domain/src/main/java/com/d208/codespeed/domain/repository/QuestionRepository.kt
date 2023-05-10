@@ -12,5 +12,6 @@ interface QuestionRepository {
     suspend fun getBestAnswer(questionId: Int): NetworkResult<BestAnswerModel>
     suspend fun getQuestionList(page: Int, rowPerPage: Int, orderBy: Int, categoryFilter: String): NetworkResult<QuestionModel>
     suspend fun getAnswerList(questionId: Int, page: Int, rowPerPage: Int): NetworkResult<AnswerModel>
+    suspend fun setAnswerRecommend(id: Int): NetworkResult<Boolean>
     suspend fun writeAnswer(questionId: Int, content: String): NetworkResult<String>
 }

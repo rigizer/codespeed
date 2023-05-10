@@ -51,12 +51,18 @@ internal interface QuestionApi {
         @Path("categoryFilter") categoryFilter: String
     ): BaseResponse<QuestionResponseDto>
 
+    // 답변 리스트 띄우기
     @GET("answer/{questionId}/list/{page}/{rowPerPage}")
     suspend fun getAnswerList(
         @Path("questionId") questionId: Int,
         @Path("page") page: Int,
         @Path("rowPerPage") rowPerPage: Int
     ): BaseResponse<AnswerResponseDto>
+
+    @GET("answer/like/{id}")
+    suspend fun setAnswerRecommend(
+        @Path("id") id: Int
+    ): BaseResponse<Boolean>
 
     @POST("answer")
     suspend fun writeAnswer(

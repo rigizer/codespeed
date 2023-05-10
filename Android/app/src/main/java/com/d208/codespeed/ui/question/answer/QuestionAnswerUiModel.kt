@@ -41,8 +41,8 @@ data class AnswerContentUiModel(
     val questionId: Int,
     val content: String,
     val isDeleted: Boolean,
-    val likeCnt: Int,
-    val isLike: Boolean
+    var likeCnt: Int,
+    var isLike: Boolean
 )
 
 internal fun AnswerContentModel.toUi() = AnswerContentUiModel(
