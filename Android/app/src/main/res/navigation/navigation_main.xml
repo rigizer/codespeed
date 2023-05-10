@@ -62,7 +62,11 @@
             app:enterAnim="@animator/slide_right_enter"
             app:exitAnim="@animator/slide_right_exit"
             app:popEnterAnim="@animator/slide_left_enter"
-            app:popExitAnim="@animator/slide_left_exit"/>
+            app:popExitAnim="@animator/slide_left_exit">
+            <argument
+                android:name="chipClickMap"
+                app:argType="com.d208.codespeed.ui.question.ChipClickState"/>
+        </action>
         <action
             android:id="@+id/action_homeFragment_to_quizGraph"
             app:destination="@id/quizGraph" />
@@ -128,7 +132,11 @@
             app:enterAnim="@animator/slide_right_enter"
             app:exitAnim="@animator/slide_right_exit"
             app:popEnterAnim="@animator/slide_left_enter"
-            app:popExitAnim="@animator/slide_left_exit"/>
+            app:popExitAnim="@animator/slide_left_exit">
+            <argument
+                android:name="chipClickMap"
+                app:argType="com.d208.codespeed.ui.question.ChipClickState"/>
+        </action>
         <action
             android:id="@+id/action_questionBoardFragment_to_questionDetailFragment"
             app:destination="@id/questionDetailFragment"
@@ -139,7 +147,13 @@
             <argument
                 android:name="questionId"
                 app:argType="integer"/>
+            <argument
+                android:name="chipClickMap"
+                app:argType="com.d208.codespeed.ui.question.ChipClickState"/>
         </action>
+        <argument
+            android:name="chipClickMap"
+            app:argType="com.d208.codespeed.ui.question.ChipClickState"/>
     </fragment>
 
     <fragment
@@ -154,6 +168,9 @@
             app:exitAnim="@animator/slide_right_exit"
             app:popEnterAnim="@animator/slide_left_enter"
             app:popExitAnim="@animator/slide_left_exit"/>
+        <argument
+            android:name="chipClickMap"
+            app:argType="com.d208.codespeed.ui.question.ChipClickState"/>
         <argument
             android:name="questionId"
             app:argType="integer"/>
@@ -435,7 +452,13 @@
             <argument
                 android:name="questionId"
                 app:argType="integer"/>
+            <argument
+                android:name="chipClickMap"
+                app:argType="com.d208.codespeed.ui.question.ChipClickState"/>
         </action>
+        <argument
+            android:name="chipClickMap"
+            app:argType="com.d208.codespeed.ui.question.ChipClickState"/>
     </fragment>
 
 </navigation>

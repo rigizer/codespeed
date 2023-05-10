@@ -6,10 +6,12 @@ import android.util.Log
 import androidx.appcompat.widget.Toolbar
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.viewModels
+import androidx.navigation.fragment.navArgs
 import com.d208.codespeed.R
 import com.d208.codespeed.databinding.FragmentQuestionBoardBinding
 import com.d208.codespeed.ui.base.BaseFragment
 import com.d208.codespeed.ui.base.successOrNull
+import com.d208.codespeed.ui.question.ChipClickState
 import com.d208.codespeed.ui.question.board.bottomsheet.SortBottomDialogFragment
 import com.google.android.material.chip.Chip
 import dagger.hilt.android.AndroidEntryPoint
@@ -22,6 +24,9 @@ class QuestionBoardFragment: BaseFragment<FragmentQuestionBoardBinding, Question
         get() = R.layout.fragment_question_board
 
     override val viewModel: QuestionBoardViewModel by viewModels()
+
+    private val args: QuestionBoardFragmentArgs by navArgs()
+
     private lateinit var questionBoardAdapter: QuestionBoardAdapter
 
     override fun initStartView() {
@@ -29,11 +34,14 @@ class QuestionBoardFragment: BaseFragment<FragmentQuestionBoardBinding, Question
             vm = viewModel
             onClickListener = viewModel
         }
-        initToolbar()
-        viewModel.getChipsClickStateMap()
-        viewModel.setCategoryId("0")
-        viewModel.setListOrder(0)
+
+        viewModel.apply {
+            setChipClickStateMap(args.chipClickMap)
+            setListOrder(0)
+        }
+
         questionBoardAdapter = QuestionBoardAdapter(viewModel)
+        initToolbar()
     }
 
     @SuppressLint("LongLogTag")
@@ -99,13 +107,16 @@ class QuestionBoardFragment: BaseFragment<FragmentQuestionBoardBinding, Question
                 }
                 is QuestionBoardSideEffects.WriteFabClick -> {
                     navigate(
-                        QuestionBoardFragmentDirections.actionQuestionBoardFragmentToAddQuestionFragment()
+                        QuestionBoardFragmentDirections.actionQuestionBoardFragmentToAddQuestionFragment(
+                            chipClickMap = ChipClickState(viewModel.chipsClickState.value?.successOrNull()!!)
+                        )
                     )
                 }
                 is QuestionBoardSideEffects.ListItemClick -> {
                     navigate(
                         QuestionBoardFragmentDirections.actionQuestionBoardFragmentToQuestionDetailFragment(
-                            it.contentUiModel.id!!
+                            questionId = it.contentUiModel.id!!,
+                            chipClickMap = ChipClickState(viewModel.chipsClickState.value?.successOrNull()!!)
                         )
                     )
                 }
@@ -113,10 +124,15 @@ class QuestionBoardFragment: BaseFragment<FragmentQuestionBoardBinding, Question
         }
     }
 
+
     override fun initAfterBinding() {
         viewModel.apply {
-            getQuestionList(listOrder.value!!, categoryId.value!!)
+            chipsClickState.observe(viewLifecycleOwner){
+                viewModel.categoryIdToString()
+                getQuestionList(listOrder.value!!, categoryId.value!!)
+            }
         }
+        initChipColor()
 
         binding.rvFragmentQuestionBoard.adapter = questionBoardAdapter
     }
@@ -138,6 +154,23 @@ class QuestionBoardFragment: BaseFragment<FragmentQuestionBoardBinding, Question
             chip.chipBackgroundColor = ColorStateList.valueOf(
                 ContextCompat.getColor(requireContext(), R.color.emerald_400)
             )
+        }
+    }
+
+    // chip 색깔 초기화
+    private fun initChipColor(){
+        val chipList = listOf(
+            binding.chipFragmentQuestionListNetwork,
+            binding.chipFragmentQuestionListOperatingSystem,
+            binding.chipFragmentQuestionListDatabase,
+            binding.chipFragmentQuestionListDataStructure,
+            binding.chipFragmentQuestionListLanguage,
+            binding.chipFragmentQuestionListDesignPattern
+        )
+
+        var idx = 0
+        viewModel.chipsClickState.value?.successOrNull()?.forEach { data ->
+            changeChipColor(data.key, chipList[idx++])
         }
     }
 

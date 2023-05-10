@@ -10,6 +10,7 @@ import com.d208.codespeed.domain.usecase.question.GetBestQuestionListUseCase
 import com.d208.codespeed.domain.usecase.user.GetUserInfoUseCase
 import com.d208.codespeed.ui.base.BaseViewModel
 import com.d208.codespeed.ui.base.UiState
+import com.d208.codespeed.ui.question.ChipClickState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -77,6 +78,19 @@ class HomeViewModel @Inject constructor(
         }
     }
 
+    // 기술면접 예상질문 chip 상태 초기화
+    fun getChipsClickStateMap(): ChipClickState{
+        return ChipClickState(
+            mutableMapOf(
+                "네트워크" to false,
+                "운영체제" to false,
+                "데이터베이스" to false,
+                "자료구조" to false,
+                "프로그래밍언어" to false,
+                "디자인패턴" to false
+            )
+        )
+    }
 
     // 리사이클러뷰의 아이템 뷰를 클릭했을 때 이벤트
     override fun listClickEvent(questionId: String) {

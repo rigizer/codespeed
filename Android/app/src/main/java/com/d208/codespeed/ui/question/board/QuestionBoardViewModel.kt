@@ -13,6 +13,7 @@ import com.d208.codespeed.domain.usecase.question.SetQuestionRecommendApi
 import com.d208.codespeed.ui.base.BaseViewModel
 import com.d208.codespeed.ui.base.UiState
 import com.d208.codespeed.ui.base.successOrNull
+import com.d208.codespeed.ui.question.ChipClickState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -41,21 +42,12 @@ class QuestionBoardViewModel @Inject constructor(
     val categoryId: LiveData<String> get() = _categoryId
 
     // chip 상태 초기화
-    fun getChipsClickStateMap(){
-        baseViewModelScope.launch {
-            _chipsClickState.postValue(
-                UiState.Success(
-                    mutableMapOf(
-                        "네트워크" to false,
-                        "운영체제" to false,
-                        "데이터베이스" to false,
-                        "자료구조" to false,
-                        "프로그래밍언어" to false,
-                        "디자인패턴" to false
-                    )
-                )
+    fun setChipClickStateMap(chipClickState: ChipClickState){
+        _chipsClickState.postValue(
+            UiState.Success(
+                chipClickState.chipsClickState
             )
-        }
+        )
     }
 
     // 선택된 카테고리ID 구하기
@@ -80,13 +72,14 @@ class QuestionBoardViewModel @Inject constructor(
         setCategoryId(categoryStr)
     }
 
-    fun setCategoryId(id: String){
+    private fun setCategoryId(id: String){
         _categoryId.value = id
     }
 
     // 질문 리스트 가져오기
     fun getQuestionList(order:Int, categoryId: String){
         baseViewModelScope.launch {
+            showLoading()
             getQuestionListApi(0, 99, order, categoryId)
                 .onSuccess {
                     _questionListContent.postValue(
@@ -101,6 +94,7 @@ class QuestionBoardViewModel @Inject constructor(
                         else -> catchError(e)
                     }
                 }
+            dismissLoading()
         }
     }
 
