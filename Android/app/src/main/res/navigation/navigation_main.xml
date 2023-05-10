@@ -194,7 +194,7 @@
         <action
             android:id="@+id/action_questionAddAnswerFragment_to_questionAnswerFragment"
             app:destination="@+id/questionAnswerFragment"
-            app:popUpTo="@id/questionAddAnswerFragment"
+            app:popUpTo="@id/questionAnswerFragment"
             app:popUpToInclusive="true">
             <argument
                 android:name="questionId"

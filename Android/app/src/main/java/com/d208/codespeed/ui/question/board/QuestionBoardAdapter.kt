@@ -16,12 +16,12 @@ private const val TAG = "코스_QuestionBoardAdapter"
 
 class QuestionBoardAdapter(
     private val viewModel: QuestionBoardViewModel
-): ListAdapter<ContentUiModel, QuestionBoardAdapter.QuestionBoardHolder>(QuestionBoardDiffUtil) {
+): ListAdapter<QuestionContentUiModel, QuestionBoardAdapter.QuestionBoardHolder>(QuestionBoardDiffUtil) {
 
     inner class QuestionBoardHolder(
         private val binding: ItemFragmentQuestionBoardBinding
     ): RecyclerView.ViewHolder(binding.root){
-        fun bind(data: ContentUiModel){
+        fun bind(data: QuestionContentUiModel){
             with(binding){
                 onClickListener = viewModel
                 questionItem = data
@@ -58,9 +58,9 @@ class QuestionBoardAdapter(
     }
 
     // 추천해요 클릭시 상태 변경
-    private fun clickRecommend(iv: ImageView, tv: TextView, data: ContentUiModel, position: Int){
+    private fun clickRecommend(iv: ImageView, tv: TextView, data: QuestionContentUiModel, position: Int){
         iv.setOnClickListener {
-            viewModel.setRecommend(data.id!!)
+            viewModel.setQuestionRecommend(data.id!!)
             data.isLike = !data.isLike!!
             changeRecommendImg(
                 iv,
@@ -75,7 +75,7 @@ class QuestionBoardAdapter(
     }
 
     // 추천해요 숫자 변경
-    private fun setRecommendCntText(tv: TextView, data: ContentUiModel, position: Int){
+    private fun setRecommendCntText(tv: TextView, data: QuestionContentUiModel, position: Int){
         if (!data.isLike!!){
             data.likeCnt = data.likeCnt!!-1
         } else{
@@ -93,17 +93,17 @@ class QuestionBoardAdapter(
         }
     }
 
-    object QuestionBoardDiffUtil: DiffUtil.ItemCallback<ContentUiModel>(){
+    object QuestionBoardDiffUtil: DiffUtil.ItemCallback<QuestionContentUiModel>(){
         override fun areItemsTheSame(
-            oldItem: ContentUiModel,
-            newItem: ContentUiModel
+            oldItem: QuestionContentUiModel,
+            newItem: QuestionContentUiModel
         ): Boolean {
             return oldItem.id == newItem.id
         }
 
         override fun areContentsTheSame(
-            oldItem: ContentUiModel,
-            newItem: ContentUiModel
+            oldItem: QuestionContentUiModel,
+            newItem: QuestionContentUiModel
         ): Boolean {
             return oldItem == newItem
         }

@@ -39,9 +39,9 @@ internal class QuestionRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun setRecommend(id: Int): NetworkResult<Boolean> {
+    override suspend fun setQuestionRecommend(id: Int): NetworkResult<Boolean> {
         return handleApi {
-            questionApi.setRecommend(id).result
+            questionApi.setQuestionRecommend(id).result
         }
     }
 
@@ -60,6 +60,18 @@ internal class QuestionRepositoryImpl @Inject constructor(
         return handleApi {
             questionApi.getQuestionList(
                 page, rowPerPage, orderBy, categoryFilter
+            ).result.toDomain()
+        }
+    }
+
+    override suspend fun getAnswerList(
+        questionId: Int,
+        page: Int,
+        rowPerPage: Int
+    ): NetworkResult<AnswerModel> {
+        return handleApi {
+            questionApi.getAnswerList(
+                questionId, page, rowPerPage
             ).result.toDomain()
         }
     }

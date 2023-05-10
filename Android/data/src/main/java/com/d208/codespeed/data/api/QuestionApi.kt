@@ -32,7 +32,7 @@ internal interface QuestionApi {
 
     // 질문 추천해요
     @GET("question/like/{id}")
-    suspend fun setRecommend(
+    suspend fun setQuestionRecommend(
         @Path("id") id: Int
     ): BaseResponse<Boolean>
 
@@ -51,12 +51,12 @@ internal interface QuestionApi {
         @Path("categoryFilter") categoryFilter: String
     ): BaseResponse<QuestionResponseDto>
 
-//    @GET("answer/{questionId}/list/{page}/{rowPerPage}")
-//    suspend fun getAnswerList(
-//        @Path("questionId") questionId: Int,
-//        @Path("page") page: Int,
-//        @Path("rowPerPage") rowPerPage: Int
-//    ): BaseResponse<>
+    @GET("answer/{questionId}/list/{page}/{rowPerPage}")
+    suspend fun getAnswerList(
+        @Path("questionId") questionId: Int,
+        @Path("page") page: Int,
+        @Path("rowPerPage") rowPerPage: Int
+    ): BaseResponse<AnswerResponseDto>
 
     @POST("answer")
     suspend fun writeAnswer(

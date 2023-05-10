@@ -11,7 +11,7 @@
             type="com.d208.codespeed.ui.question.board.QuestionBoardEventHandler" />
         <variable
             name="questionItem"
-            type="com.d208.codespeed.ui.question.board.ContentUiModel" />
+            type="com.d208.codespeed.ui.question.board.QuestionContentUiModel" />
         <variable
             name="position"
             type="Integer" />

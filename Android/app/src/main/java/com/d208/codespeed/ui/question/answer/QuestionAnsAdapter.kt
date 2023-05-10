@@ -10,12 +10,12 @@ import com.d208.codespeed.R
 import com.d208.codespeed.databinding.ItemFragmentQuestionAnswerBinding
 
 class QuestionAnsAdapter
-    : ListAdapter<QuestionAnsItem, QuestionAnsAdapter.QuestionAnsHolder>(QuestionAnsDiffUtil) {
+    : ListAdapter<AnswerContentUiModel, QuestionAnsAdapter.QuestionAnsHolder>(QuestionAnsDiffUtil) {
 
         inner class QuestionAnsHolder(
             private val binding: ItemFragmentQuestionAnswerBinding
         ): RecyclerView.ViewHolder(binding.root){
-            fun bind(data: QuestionAnsItem){
+            fun bind(data: AnswerContentUiModel){
                 with(binding){
                     answerItem = data
                 }
@@ -37,14 +37,17 @@ class QuestionAnsAdapter
         holder.bind(getItem(position))
     }
 
-    object QuestionAnsDiffUtil: DiffUtil.ItemCallback<QuestionAnsItem>(){
-        override fun areItemsTheSame(oldItem: QuestionAnsItem, newItem: QuestionAnsItem): Boolean {
-            return oldItem.nickname == newItem.nickname
+    object QuestionAnsDiffUtil: DiffUtil.ItemCallback<AnswerContentUiModel>(){
+        override fun areItemsTheSame(
+            oldItem: AnswerContentUiModel,
+            newItem: AnswerContentUiModel
+        ): Boolean {
+            return oldItem.id == newItem.id
         }
 
         override fun areContentsTheSame(
-            oldItem: QuestionAnsItem,
-            newItem: QuestionAnsItem
+            oldItem: AnswerContentUiModel,
+            newItem: AnswerContentUiModel
         ): Boolean {
             return oldItem == newItem
         }

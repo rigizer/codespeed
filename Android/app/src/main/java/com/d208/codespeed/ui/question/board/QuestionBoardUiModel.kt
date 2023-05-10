@@ -3,7 +3,7 @@ package com.d208.codespeed.ui.question.board
 import com.d208.codespeed.domain.model.question.*
 
 data class QuestionUiModel(
-    val content: List<ContentUiModel>?,
+    val content: List<QuestionContentUiModel>?,
     val empty: Boolean?,
     val first: Boolean?,
     val last: Boolean?,
@@ -30,7 +30,7 @@ internal fun QuestionModel.toUi() = QuestionUiModel(
     totalPages = this.totalPages
 )
 
-data class ContentUiModel(
+data class QuestionContentUiModel(
     val bookmarkCnt: Int?,
     val categoryId: Int?,
     val categoryName: String?,
@@ -44,7 +44,7 @@ data class ContentUiModel(
     val title: String?
 )
 
-internal fun ContentModel.toUi() = ContentUiModel(
+internal fun QuestionContentModel.toUi() = QuestionContentUiModel(
     bookmarkCnt = this.bookmarkCnt,
     categoryId = this.categoryId,
     categoryName = when(categoryId){

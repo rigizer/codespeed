@@ -12,7 +12,7 @@ import com.d208.codespeed.domain.onSuccess
 import com.d208.codespeed.domain.usecase.question.GetBestAnswerApi
 import com.d208.codespeed.domain.usecase.question.GetQuestionDetailApi
 import com.d208.codespeed.domain.usecase.question.SetBookmarkApi
-import com.d208.codespeed.domain.usecase.question.SetRecommendApi
+import com.d208.codespeed.domain.usecase.question.SetQuestionRecommend
 import com.d208.codespeed.ui.base.BaseViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
@@ -25,7 +25,7 @@ private const val TAG = "코스_QuestionDetailViewModel"
 class QuestionDetailViewModel @Inject constructor(
     private val questionDetailApi: GetQuestionDetailApi,
     private val setBookmarkApi: SetBookmarkApi,
-    private val setRecommendApi: SetRecommendApi,
+    private val setRecommendApi: SetQuestionRecommend,
     private val getBestAnswerApi: GetBestAnswerApi
 ): BaseViewModel(), QuestionDetailHandler {
     private val _questionDetailSideEffect = SingleLiveEvent<QuestionDetailSideEffects>()

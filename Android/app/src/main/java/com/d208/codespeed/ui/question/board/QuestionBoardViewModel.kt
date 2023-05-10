@@ -9,7 +9,7 @@ import com.d208.codespeed.data.remote.InternalServerErrorException
 import com.d208.codespeed.data.remote.ServerNotFoundException
 import com.d208.codespeed.domain.*
 import com.d208.codespeed.domain.usecase.question.GetQuestionListApi
-import com.d208.codespeed.domain.usecase.question.SetRecommendApi
+import com.d208.codespeed.domain.usecase.question.SetQuestionRecommend
 import com.d208.codespeed.ui.base.BaseViewModel
 import com.d208.codespeed.ui.base.UiState
 import com.d208.codespeed.ui.base.successOrNull
@@ -23,7 +23,7 @@ private const val TAG = "코스_QuestionBoardViewModel"
 @HiltViewModel
 class QuestionBoardViewModel @Inject constructor(
     private val getQuestionListApi: GetQuestionListApi,
-    private val setRecommendApi: SetRecommendApi
+    private val setQuestionRecommendApi: SetQuestionRecommend
 ): BaseViewModel(), QuestionBoardEventHandler {
     private val _questionSideEffect = SingleLiveEvent<QuestionBoardSideEffects>()
     val questionSideEffect: LiveData<QuestionBoardSideEffects> get() = _questionSideEffect
@@ -31,8 +31,8 @@ class QuestionBoardViewModel @Inject constructor(
     private val _chipsClickState = SingleLiveEvent<UiState<MutableMap<String, Boolean>>>()
     val chipsClickState: LiveData<UiState<MutableMap<String, Boolean>>> get() = _chipsClickState
 
-    private val _questionListContent = MutableLiveData<UiState<MutableList<ContentUiModel>>>(UiState.Loading)
-    val questionListContent: LiveData<UiState<MutableList<ContentUiModel>>> get() = _questionListContent
+    private val _questionListContent = MutableLiveData<UiState<MutableList<QuestionContentUiModel>>>(UiState.Loading)
+    val questionListContent: LiveData<UiState<MutableList<QuestionContentUiModel>>> get() = _questionListContent
 
     private val _listOrder =  SingleLiveEvent<Int>()
     val listOrder: LiveData<Int> get() = _listOrder
@@ -109,9 +109,9 @@ class QuestionBoardViewModel @Inject constructor(
     }
 
     // 추천해요 클릭 서버 통신
-    fun setRecommend(id: Int){
+    fun setQuestionRecommend(id: Int){
         baseViewModelScope.launch {
-            setRecommendApi(id)
+            setQuestionRecommendApi(id)
         }
     }
 
@@ -171,7 +171,7 @@ class QuestionBoardViewModel @Inject constructor(
         )
     }
 
-    override fun listItemClickEvent(contentUiModel: ContentUiModel) {
+    override fun listItemClickEvent(contentUiModel: QuestionContentUiModel) {
         _questionSideEffect.postValue(
             QuestionBoardSideEffects.ListItemClick(
                 contentUiModel

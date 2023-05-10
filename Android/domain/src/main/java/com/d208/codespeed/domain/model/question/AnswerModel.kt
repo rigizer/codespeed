@@ -1,13 +1,15 @@
 package com.d208.codespeed.domain.model.question
 
-data class AnswerModel(
-    val id: Int,
-    val isWriter: Boolean,
-    val memberNickname: String,
-    val profileImg: String,
-    val questionId: Int,
-    val content: String,
-    val isDeleted: Boolean,
-    val likeCnt: Int,
-    val isLike: Boolean
+data class AnswerModel (
+    val content: List<AnswerContentModel>?,
+    val empty: Boolean?,
+    val first: Boolean?,
+    val last: Boolean?,
+    val number: Int?,
+    val numberOfElements: Int?,
+    val pageable: PageableModel?,
+    val size: Int?,
+    val sort: SortInfoModel?,
+    val totalElements: Int?,
+    val totalPages: Int?
 )

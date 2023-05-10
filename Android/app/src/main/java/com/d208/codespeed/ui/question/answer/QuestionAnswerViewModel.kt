@@ -1,74 +1,52 @@
 package com.d208.codespeed.ui.question.answer
 
+import android.annotation.SuppressLint
+import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.d208.codespeed.common.SingleLiveEvent
+import com.d208.codespeed.data.remote.InternalServerErrorException
+import com.d208.codespeed.data.remote.ServerNotFoundException
+import com.d208.codespeed.domain.onError
+import com.d208.codespeed.domain.onSuccess
+import com.d208.codespeed.domain.usecase.question.GetAnswerListApi
 import com.d208.codespeed.ui.base.BaseViewModel
 import com.d208.codespeed.ui.base.UiState
-import kotlinx.coroutines.delay
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
-class QuestionAnswerViewModel: BaseViewModel(), QuestionAnswerEventHandler {
+private const val TAG = "코스_QuestionAnswerViewModel"
+
+@HiltViewModel
+@SuppressLint("LongLogTag")
+class QuestionAnswerViewModel @Inject constructor(
+    private val getAnswerListApi: GetAnswerListApi
+): BaseViewModel(), QuestionAnswerEventHandler {
     private val _answerEventHandler = SingleLiveEvent<QuestionAnswerSideEffects>()
     val answerEventHandler: LiveData<QuestionAnswerSideEffects> get() = _answerEventHandler
 
-    private val _answerList = MutableLiveData<UiState<MutableList<QuestionAnsItem>>>(UiState.Loading)
-    val answerList:LiveData<UiState<MutableList<QuestionAnsItem>>> get() = _answerList
+    private val _answerList = MutableLiveData<UiState<MutableList<AnswerContentUiModel>>>(UiState.Loading)
+    val answerList:LiveData<UiState<MutableList<AnswerContentUiModel>>> get() = _answerList
 
-    fun getAnsItemList(){
+    fun getAnswerList(questionId: Int){
         baseViewModelScope.launch {
             showLoading()
-            _answerList.postValue(
-                UiState.Success(
-                    mutableListOf(
-                        QuestionAnsItem(
-                            null,
-                            "승우",
-                            true,
-                            100,
-                            "TCP는 연결형 서비스를 지원하는 전송계층 프로토콜이고, UDP는 비연결형 서비스를 지원하는 전송계층 프로토콜이다.\n" +
-                                    "\n" +
-                                    "TCP는 신뢰성 있는 데이터 전달 방식과 흐름제어 및 혼잡제어를 제공하여 신뢰성이 중요한 서비스에서, UDP는 속도가 빨라서 연속성이 중요한 서비스에 사용한다."
-                        ),
-                        QuestionAnsItem(
-                            null,
-                            "승우",
-                            true,
-                            100,
-                            "TCP는 연결형 서비스를 지원하는 전송계층 프로토콜이고, UDP는 비연결형 서비스를 지원하는 전송계층 프로토콜이다.\n" +
-                                    "\n" +
-                                    "TCP는 신뢰성 있는 데이터 전달 방식과 흐름제어 및 혼잡제어를 제공하여 신뢰성이 중요한 서비스에서, UDP는 속도가 빨라서 연속성이 중요한 서비스에 사용한다."
-                        ),
-                        QuestionAnsItem(
-                            null,
-                            "승우",
-                            true,
-                            100,
-                            "TCP는 연결형 서비스를 지원하는 전송계층 프로토콜이고, UDP는 비연결형 서비스를 지원하는 전송계층 프로토콜이다.\n" +
-                                    "\n" +
-                                    "TCP는 신뢰성 있는 데이터 전달 방식과 흐름제어 및 혼잡제어를 제공하여 신뢰성이 중요한 서비스에서, UDP는 속도가 빨라서 연속성이 중요한 서비스에 사용한다."
-                        ),
-                        QuestionAnsItem(
-                            null,
-                            "승우",
-                            true,
-                            100,
-                            "TCP는 연결형 서비스를 지원하는 전송계층 프로토콜이고, UDP는 비연결형 서비스를 지원하는 전송계층 프로토콜이다.\n" +
-                                    "\n" +
-                                    "TCP는 신뢰성 있는 데이터 전달 방식과 흐름제어 및 혼잡제어를 제공하여 신뢰성이 중요한 서비스에서, UDP는 속도가 빨라서 연속성이 중요한 서비스에 사용한다."
-                        ),
-                        QuestionAnsItem(
-                            null,
-                            "승우",
-                            true,
-                            100,
-                            "TCP는 연결형 서비스를 지원하는 전송계층 프로토콜이고, UDP는 비연결형 서비스를 지원하는 전송계층 프로토콜이다.\n" +
-                                    "\n" +
-                                    "TCP는 신뢰성 있는 데이터 전달 방식과 흐름제어 및 혼잡제어를 제공하여 신뢰성이 중요한 서비스에서, UDP는 속도가 빨라서 연속성이 중요한 서비스에 사용한다."
+            getAnswerListApi(questionId, 0, 99)
+                .onSuccess {
+                    _answerList.postValue(
+                        UiState.Success(
+                            it.toUi().content!!.toMutableList()
                         )
                     )
-                )
-            )
+                }
+                .onError { e ->
+                    when (e) {
+                        is ServerNotFoundException -> Log.e(TAG, "checkAppState: 서버 찾지 못함")
+                        is InternalServerErrorException -> Log.e(TAG, "checkAppState: 서버 내부 오류")
+                        else -> catchError(e)
+                    }
+                }
             dismissLoading()
         }
     }
