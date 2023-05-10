@@ -64,10 +64,10 @@ internal class QuestionRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun writeAnswer(questionId: Int, answer: String): NetworkResult<String> {
+    override suspend fun writeAnswer(questionId: Int, content: String): NetworkResult<String> {
         return handleApi {
             questionApi.writeAnswer(
-                WriteAnswerRequestDto(questionId, answer)
+                WriteAnswerRequestDto(questionId, content)
             ).result
         }
     }

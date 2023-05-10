@@ -36,19 +36,6 @@ internal fun BestAnswerResponseDto.toDomain() = BestAnswerModel(
     isLike = this.isLike
 )
 
-internal fun QuestionListResponseDto.toDomain() = QuestionListModel(
-    id = this.id,
-    isWriter = this.isWriter,
-    memberNickname = this.memberNickname,
-    profileImg = this.profileImg,
-    categoryId = this.categoryId,
-    title = this.title,
-    likeCnt = this.likeCnt,
-    isLike = this.isLike,
-    bookmarkCnt = this.bookmarkCnt,
-    isBookmark = this.isBookmark
-)
-
 internal fun QuestionResponseDto.toDomain() = QuestionModel(
     content = this.content!!.map { it.toDomain() },
     empty = this.empty,
@@ -84,6 +71,18 @@ internal fun PageableResponseDto.toDomain() = PageableModel(
     paged = this.paged,
     sort = this.sort!!.toDomain(),
     unpaged = this.unpaged
+)
+
+internal fun AnswerResponseDto.toDomain() = AnswerModel(
+    id = id,
+    isWriter = isWriter,
+    memberNickname = memberNickname,
+    profileImg = profileImg,
+    questionId = questionId,
+    content = content,
+    isDeleted = isDeleted,
+    likeCnt = likeCnt,
+    isLike = isLike
 )
 
 internal fun SortInfoResponseDto.toDomain() = SortInfoModel(
