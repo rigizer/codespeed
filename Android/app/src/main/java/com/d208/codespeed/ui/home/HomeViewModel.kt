@@ -7,6 +7,8 @@ import com.d208.codespeed.common.SingleLiveEvent
 import com.d208.codespeed.domain.onError
 import com.d208.codespeed.domain.onSuccess
 import com.d208.codespeed.domain.usecase.question.GetBestQuestionListUseCase
+import com.d208.codespeed.domain.usecase.shared.GetIsFirstAccessUseCase
+import com.d208.codespeed.domain.usecase.shared.SetIsFirstAccessUseCase
 import com.d208.codespeed.domain.usecase.user.GetUserInfoUseCase
 import com.d208.codespeed.ui.base.BaseViewModel
 import com.d208.codespeed.ui.base.UiState
@@ -27,8 +29,18 @@ private const val TAG = "HomeViewModel_코드스피드"
 @HiltViewModel
 class HomeViewModel @Inject constructor(
     private val getUserInfoUseCase: GetUserInfoUseCase,
-    private val getBestQuestionListUseCase: GetBestQuestionListUseCase
+    private val getBestQuestionListUseCase: GetBestQuestionListUseCase,
+    private val getIsFirstAccessUseCase: GetIsFirstAccessUseCase,
+    private val setIsFirstAccessUseCase: SetIsFirstAccessUseCase
 ) : BaseViewModel(), HomeEventHandler {
+
+    fun getIsFirstAccessData(): Boolean {
+        return getIsFirstAccessUseCase.invoke()
+    }
+
+    fun setIsFirstAccessData(value: Boolean) {
+        setIsFirstAccessUseCase.invoke(value)
+    }
 
     // 초기값은 UiState.Loading
     private val _homeSideEffect = SingleLiveEvent<HomeSideEffects>()
