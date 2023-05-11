@@ -105,8 +105,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
 
         if (viewModel.getIsFirstAccessData()) {
             viewModel.setIsFirstAccessData(false)
-
-            // 다이얼로그 보여주기
+            PermissionDialog(requireContext()).show()
         }
     }
 }
