@@ -3,12 +3,12 @@ package com.d208.codespeed.ui.mypage.itvhistory
 import android.content.Context
 import android.graphics.Typeface
 import android.view.LayoutInflater
-import android.view.View
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import com.d208.codespeed.R
 import com.d208.codespeed.databinding.ItemInterviewHistoryListBinding
+import com.d208.codespeed.util.extension.toDate
 import com.github.mikephil.charting.components.XAxis
 import com.github.mikephil.charting.data.BarData
 import com.github.mikephil.charting.data.BarDataSet
@@ -16,9 +16,9 @@ import com.github.mikephil.charting.data.BarEntry
 import com.github.mikephil.charting.formatter.IndexAxisValueFormatter
 import com.github.mikephil.charting.formatter.ValueFormatter
 
-class InterviewHistoryListAdapter(val context: Context, val data: List<InterviewHistoryDto>, val viewModel: InterviewHistoryViewModel): RecyclerView.Adapter<InterviewHistoryListAdapter.InterviewHistoryViewHolder>() {
+class InterviewHistoryListAdapter(val context: Context, val data: List<InterviewHistoryModel>, val viewModel: InterviewHistoryViewModel): RecyclerView.Adapter<InterviewHistoryListAdapter.InterviewHistoryViewHolder>() {
     inner class InterviewHistoryViewHolder(val binding: ItemInterviewHistoryListBinding): RecyclerView.ViewHolder(binding.root) {
-        fun bind(interviewHistoryData: InterviewHistoryDto, position: Int) {
+        fun bind(interviewHistoryData: InterviewHistoryModel, position: Int) {
             binding.apply {
                 onClickListener = viewModel
                 vm = viewModel
@@ -29,6 +29,8 @@ class InterviewHistoryListAdapter(val context: Context, val data: List<Interview
                     data = createChartData(interviewHistoryData.scoreList.toIntArray().reversedArray())
                     invalidate()
                 }
+
+                tvInterviewHistoryDate.text = (interviewHistoryData.createdAt * 1000).toDate()
 
                 cirInterviewHistory1.setAttrs(interviewHistoryData.resultList[0].result)
                 cirInterviewHistory2.setAttrs(interviewHistoryData.resultList[1].result)

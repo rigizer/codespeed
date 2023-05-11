@@ -254,7 +254,7 @@
             app:popExitAnim="@animator/slide_left_exit">
             <argument
                 android:name="interviewResult"
-                app:argType="com.d208.codespeed.ui.mypage.itvhistory.InterviewResult" />
+                app:argType="com.d208.codespeed.ui.mypage.itvhistory.InterviewResultModel" />
         </action>
     </fragment>
     <fragment
@@ -263,7 +263,7 @@
         android:label="InterviewHistoryAnswerFragment" >
         <argument
             android:name="interviewResult"
-            app:argType="com.d208.codespeed.ui.mypage.itvhistory.InterviewResult" />
+            app:argType="com.d208.codespeed.ui.mypage.itvhistory.InterviewResultModel" />
     </fragment>
     <navigation
         android:id="@+id/appInfoGraph"
