@@ -3,6 +3,7 @@ package com.d208.codespeed.data.di
 import com.d208.codespeed.data.api.AuthApi
 import com.d208.codespeed.data.remote.interceptor.AuthInterceptor
 import com.d208.codespeed.data.preferences.AuthSharedPreference
+import com.d208.codespeed.data.remote.interceptor.AuthRefreshInterceptor
 import com.d208.codespeed.data.remote.interceptor.BearerInterceptor
 import dagger.Module
 import dagger.Provides
@@ -58,6 +59,21 @@ internal object NetworkModule {
 
     @Provides
     @Singleton
+    @Named("RefreshHttpClient")
+    fun provideRefreshHttpClient(
+        refreshInterceptor: AuthRefreshInterceptor
+    ): OkHttpClient {
+        return OkHttpClient.Builder()
+            .readTimeout(5, TimeUnit.SECONDS)
+            .connectTimeout(5, TimeUnit.SECONDS)
+            .writeTimeout(10, TimeUnit.SECONDS)
+            .addInterceptor(refreshInterceptor)
+            .addInterceptor(getLoggingInterceptor())
+            .build()
+    }
+
+    @Provides
+    @Singleton
     fun provideBearerInterceptor(
         authApi: AuthApi,
         authSharedPreference: AuthSharedPreference
@@ -73,6 +89,13 @@ internal object NetworkModule {
         return AuthInterceptor(authSharedPreference)
     }
 
+    @Provides
+    @Singleton
+    fun provideXRefreshTokenInterceptor(
+        authSharedPreference: AuthSharedPreference
+    ): AuthRefreshInterceptor {
+        return AuthRefreshInterceptor(authSharedPreference)
+    }
 
     @Provides
     @Singleton
@@ -93,6 +116,19 @@ internal object NetworkModule {
     @Named("Auth")
     fun provideAuthRetrofit(
         @Named("AuthHttpClient") okHttpClient: OkHttpClient
+    ): Retrofit =
+        Retrofit.Builder()
+            .baseUrl(BASE_URL)
+            .client(okHttpClient)
+            .addConverterFactory(GsonConverterFactory.create())
+            .addConverterFactory(ScalarsConverterFactory.create())
+            .build()
+
+    @Provides
+    @Singleton
+    @Named("Refresh")
+    fun provideRefreshRetrofit(
+        @Named("RefreshHttpClient") okHttpClient: OkHttpClient
     ): Retrofit =
         Retrofit.Builder()
             .baseUrl(BASE_URL)
