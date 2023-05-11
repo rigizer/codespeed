@@ -1,6 +1,5 @@
 package com.d208.codespeed.ui.mypage.itvhistory
 
-import android.util.Log
 import androidx.appcompat.widget.Toolbar
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.viewModels
@@ -8,6 +7,7 @@ import androidx.navigation.fragment.navArgs
 import com.d208.codespeed.R
 import com.d208.codespeed.databinding.FragmentInterviewHistoryAnswerBinding
 import com.d208.codespeed.ui.base.BaseFragment
+import com.d208.codespeed.ui.base.UiState
 import dagger.hilt.android.AndroidEntryPoint
 
 private const val TAG = "HistoryAnswerF_코스"
@@ -21,15 +21,23 @@ class InterviewHistoryAnswerFragment : BaseFragment<FragmentInterviewHistoryAnsw
         with(binding){
             result = args.interviewResult.result
         }
+        viewModel.getInterviewExampleAnswer(args.interviewResult.questionId)
     }
 
     override fun initDataBinding() {
+        viewModel.interviewExampleAnswer.observe(viewLifecycleOwner){
+            when(it) {
+                is UiState.Success -> {
+                    binding.title = it.data.title
+                    binding.content = it.data.content
+                }
+                else -> {}
+            }
+        }
     }
 
     override fun initAfterBinding() {
         initToolbar()
-
-        Log.d(TAG, "initAfterBinding: ${args.interviewResult}")
     }
 
     private fun initToolbar() {

@@ -22,6 +22,7 @@ class InterviewHistoryListAdapter(val context: Context, val data: List<Interview
             binding.apply {
                 onClickListener = viewModel
                 vm = viewModel
+                interviewResultList = interviewHistoryData.resultList
 
                 setGraph(binding)
 
