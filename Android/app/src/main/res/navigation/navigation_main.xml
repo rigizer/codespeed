@@ -77,6 +77,13 @@
             app:exitAnim="@animator/slide_right_exit"
             app:popEnterAnim="@animator/slide_left_enter"
             app:popExitAnim="@animator/slide_left_exit"/>
+        <action
+            android:id="@+id/action_homeFragment_to_questionDetailFragment"
+            app:destination="@+id/questionDetailFragment"
+            app:enterAnim="@animator/slide_right_enter"
+            app:exitAnim="@animator/slide_right_exit"
+            app:popEnterAnim="@animator/slide_left_enter"
+            app:popExitAnim="@animator/slide_left_exit"/>
     </fragment>
     <navigation
         android:id="@+id/interviewGraph"
