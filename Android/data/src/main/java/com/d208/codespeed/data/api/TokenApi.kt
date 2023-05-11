@@ -12,4 +12,10 @@ internal interface TokenApi {
     suspend fun getJwtByKakaoAPI(
         @Body jwtRequestDto: JwtRequestDto
     ): BaseResponse<JwtResponseDto>
+
+    // 구글 로그인 후 jwt token 받아오기
+    @POST("members/google-login")
+    suspend fun getJwtByGoogleAPI(
+        @Body jwtRequestDto: JwtRequestDto
+    ): BaseResponse<JwtResponseDto>
 }
