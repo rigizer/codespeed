@@ -1,5 +1,6 @@
 package com.d208.codespeed.data.remote.interceptor
 
+import android.util.Log
 import com.d208.codespeed.data.api.AuthApi
 import com.d208.codespeed.data.api.handleApi
 import com.d208.codespeed.data.preferences.AuthSharedPreference
@@ -19,6 +20,8 @@ import javax.inject.Inject
    * refreshToken이 유효하다면 정상적으로 accessToken재발급 후 기존 api 동작 완료
    * 사용시 주석 풀고 사용하기
 */
+
+private const val TAG = "코스_ BearerInterceptor"
 
 internal class BearerInterceptor @Inject constructor(
     private val authApi: AuthApi,
@@ -40,15 +43,16 @@ internal class BearerInterceptor @Inject constructor(
             if (errorResponse?.code == 401) {
                 runBlocking {
                     //토큰 갱신 api 호출
-                    handleApi { authApi.tokenRefresh(authSharedPreference.refreshToken ?: "") }
+                    handleApi { authApi.tokenRefresh() }
                         .onSuccess {
                             it.result?.let { response ->
                                 authSharedPreference.accessToken = response.accessToken
-                                authSharedPreference.refreshToken = response.refreshToken
                                 accessToken = response.accessToken ?: ""
                             }
                         }
-                        .onError { authSharedPreference.clearAuthPreference() }
+                        .onError {
+                            authSharedPreference.clearAuthPreference() 
+                        }
                 }
             } else {
                 errorException?.let { throw it }
