@@ -54,15 +54,13 @@ public class MemberServiceImpl implements MemberService {
     @Override
     public DataResponseDTO<?> kakaoLogin(LoginRequestDTO loginRequestDTO) throws JsonProcessingException
     {
-        // 1. "인가 코드"로 "액세스 토큰" 요청 -> 안드로이드에서 엑세스 토큰을 전송해주기 때문에 생략
-//        String accessToken = getAccessToken(code);
-        // 2. 토큰으로 카카오 API 호출
+        // 1. 토큰으로 카카오 API 호출
         UserInfoDTO kakaoUserInfo = getKakaoUserInfo(loginRequestDTO);
-        // 3. 카카오ID로 회원가입 처리
+        // 2. 카카오ID로 회원가입 처리
         Map<String, Object> resMap = signUpMemberIfNeed(kakaoUserInfo, loginRequestDTO);
-        // 4. 강제 로그인 처리
+        // 3. 강제 로그인 처리
         Authentication authentication = forceLogin((Member)resMap.get("member"));
-        // 5. response Header에 JWT 토큰 추가
+        // 4. response Header에 JWT 토큰 추가
         TokenResponseDTO token = memberAuthenticationInput(authentication, (Boolean)resMap.get("isExist"));
         return DataResponseDTO.builder()
                 .data(token)
@@ -204,6 +202,27 @@ public class MemberServiceImpl implements MemberService {
                 .status(HttpStatus.OK.value())
                 .statusName(HttpStatus.OK.name())
                 .message("회원정보가 정상 조회됐습니다.")
+                .build();
+    }
+
+    @Override
+    public DataResponseDTO<?> withdrawal(Member member) {
+        if (member.isLeave()) {
+            return DataResponseDTO.builder()
+                    .data(false)
+                    .message("이미 탈퇴한 회원입니다.")
+                    .statusName(HttpStatus.OK.name())
+                    .status(HttpStatus.OK.value())
+                    .build();
+        }
+
+        memberRepository.delete(member);
+
+        return DataResponseDTO.builder()
+                .data(true)
+                .message("정상적으로 탈퇴되었습니다.")
+                .statusName(HttpStatus.OK.name())
+                .status(HttpStatus.OK.value())
                 .build();
     }
 
