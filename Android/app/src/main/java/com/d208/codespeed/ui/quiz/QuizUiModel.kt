@@ -23,5 +23,9 @@ data class SolveUiModel(
 
 data class QuizResultUiModel(
     val correctCount: Int,
-    val increaseScore: Int
+    val increaseScore: Int,
+    var level: Int,
+    val currentExp: Int,
+    val expList: List<Int>,
+    val grade: String,
 )

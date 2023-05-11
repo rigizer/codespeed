@@ -111,6 +111,9 @@ dependencies {
     // oss licenses
     implementation libs.oss.licenses
 
+    // progressbar
+    implementation libs.round.corner.progressbar
+
     // junit
     testImplementation libs.junit
     androidTestImplementation libs.android.test.junit

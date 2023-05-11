@@ -1,5 +1,6 @@
 package com.d208.codespeed.ui.quiz
 
+import android.util.Log
 import androidx.appcompat.widget.Toolbar
 import androidx.core.content.ContextCompat
 import androidx.navigation.navGraphViewModels
@@ -9,6 +10,7 @@ import com.d208.codespeed.ui.base.BaseFragment
 import com.d208.codespeed.ui.quiz.sideeffects.QuizFinishSideEffects
 import dagger.hilt.android.AndroidEntryPoint
 
+private const val TAG = "QuizFinishFragment_코드스피드"
 @AndroidEntryPoint
 class QuizFinishFragment : BaseFragment<FragmentQuizFinishBinding, QuizViewModel>() {
     override val layoutResourceId: Int = R.layout.fragment_quiz_finish
@@ -34,6 +36,7 @@ class QuizFinishFragment : BaseFragment<FragmentQuizFinishBinding, QuizViewModel
     override fun initAfterBinding() {
         initToolbar()
         viewModel.getQuizResultData()
+        updateProgress()
     }
 
     private fun initToolbar() {
@@ -45,6 +48,11 @@ class QuizFinishFragment : BaseFragment<FragmentQuizFinishBinding, QuizViewModel
             isBackAvailable = true
         ) {
             popBackStack()
+        }
+    }
+    
+    private fun updateProgress(){
+        with(binding){
         }
     }
 }

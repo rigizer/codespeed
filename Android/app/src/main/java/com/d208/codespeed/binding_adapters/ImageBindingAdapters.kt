@@ -11,6 +11,7 @@ import java.io.File
 import com.d208.codespeed.ui.home.HomeUserInfoUiModel
 import com.d208.codespeed.ui.interview.InterviewDetailUiModel
 import com.d208.codespeed.ui.mypage.MyPageUiModel
+import com.d208.codespeed.ui.quiz.QuizResultUiModel
 
 
 // 이미지 관련 데이터 바인딩
@@ -140,6 +141,23 @@ object ImageBindingAdapters {
     fun ImageView.bindInterviewDetailImage(result: InterviewDetailUiModel){
         if(result.answer) Glide.with(this.context).load(R.drawable.ic_bbiyak_smile).into(this)
         else Glide.with(this.context).load(R.drawable.ic_bbiyak_cry).into(this)
+    }
+
+    @JvmStatic
+    @BindingAdapter("app:quizLevelImage")
+    fun ImageView.bindQuizLevelImage(result: UiState<QuizResultUiModel>) {
+        when (result) {
+            is UiState.Success ->
+                when(result.data.level){
+                    1 ->  Glide.with(this.context).load(R.drawable.ic_bbiyak_level_1).into(this)
+                    2 ->  Glide.with(this.context).load(R.drawable.ic_bbiyak_level_2).into(this)
+                    3 ->  Glide.with(this.context).load(R.drawable.ic_bbiyak_level_3).into(this)
+                    4 ->  Glide.with(this.context).load(R.drawable.ic_bbiyak_level_4).into(this)
+                    5 ->  Glide.with(this.context).load(R.drawable.ic_bbiyak_level_5).into(this)
+                }
+            is UiState.Loading -> {}
+            else -> Glide.with(this.context).load(R.drawable.ic_bbiyak_level_1).into(this)
+        }
     }
 
 }
