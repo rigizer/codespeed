@@ -5,12 +5,15 @@ import androidx.fragment.app.viewModels
 import com.d208.codespeed.R
 import com.d208.codespeed.databinding.FragmentInterviewHistoryBinding
 import com.d208.codespeed.ui.base.BaseFragment
+import com.d208.codespeed.ui.base.UiState
+import dagger.hilt.android.AndroidEntryPoint
 
+@AndroidEntryPoint
 class InterviewHistoryFragment : BaseFragment<FragmentInterviewHistoryBinding, InterviewHistoryViewModel>() {
     override val layoutResourceId = R.layout.fragment_interview_history
     override val viewModel: InterviewHistoryViewModel by viewModels()
 
-    private var data = arrayListOf<InterviewHistoryDto>()
+    private lateinit var data: List<InterviewHistoryModel>
     private lateinit var interviewHistoryListAdapter: InterviewHistoryListAdapter
 
     override fun initStartView() {
@@ -18,25 +21,28 @@ class InterviewHistoryFragment : BaseFragment<FragmentInterviewHistoryBinding, I
             vm = viewModel
             onClickListener = viewModel
         }
+        viewModel.getInterviewHistory(0, 99)
     }
 
     override fun initDataBinding() {
+        viewModel.interviewHistoryModels.observe(viewLifecycleOwner){
+            when(it) {
+                is UiState.Success -> {
+                    data = it.data
+                    initAdapter()
+                }
+                else -> {}
+            }
+        }
         viewModel.interviewHistorySideEffects.observe(viewLifecycleOwner){
             when(it) {
-                is InterviewHistorySideEffects.NavigateInterviewHistoryAnswerFragment -> navigate(InterviewHistoryFragmentDirections.actionInterviewHistoryFragmentToInterviewHistoryAnswerFragment(it.interviewResult))
+                is InterviewHistorySideEffects.NavigateInterviewHistoryAnswerFragment -> navigate(InterviewHistoryFragmentDirections.actionInterviewHistoryFragmentToInterviewHistoryAnswerFragment(it.interviewResultModel))
             }
         }
     }
 
     override fun initAfterBinding() {
         initToolbar()
-
-        data.clear()
-        data.add(InterviewHistoryDto(arrayListOf(31, 24, 30), arrayListOf(InterviewResult(1, true), InterviewResult(2, false), InterviewResult(3, true))))
-        data.add(InterviewHistoryDto(arrayListOf(31, 24, 30), arrayListOf(InterviewResult(1, true), InterviewResult(2, false), InterviewResult(3, true))))
-        data.add(InterviewHistoryDto(arrayListOf(31, 24, 30), arrayListOf(InterviewResult(1, true), InterviewResult(2, false), InterviewResult(3, true))))
-
-        initAdapter()
     }
 
     private fun initToolbar() {

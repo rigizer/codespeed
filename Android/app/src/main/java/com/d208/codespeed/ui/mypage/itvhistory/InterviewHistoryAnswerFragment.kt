@@ -1,5 +1,6 @@
 package com.d208.codespeed.ui.mypage.itvhistory
 
+import android.util.Log
 import androidx.appcompat.widget.Toolbar
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.viewModels
@@ -7,7 +8,10 @@ import androidx.navigation.fragment.navArgs
 import com.d208.codespeed.R
 import com.d208.codespeed.databinding.FragmentInterviewHistoryAnswerBinding
 import com.d208.codespeed.ui.base.BaseFragment
+import dagger.hilt.android.AndroidEntryPoint
 
+private const val TAG = "HistoryAnswerF_코스"
+@AndroidEntryPoint
 class InterviewHistoryAnswerFragment : BaseFragment<FragmentInterviewHistoryAnswerBinding, InterviewHistoryAnswerViewModel>() {
     override val layoutResourceId = R.layout.fragment_interview_history_answer
     override val viewModel: InterviewHistoryAnswerViewModel by viewModels()
@@ -24,6 +28,8 @@ class InterviewHistoryAnswerFragment : BaseFragment<FragmentInterviewHistoryAnsw
 
     override fun initAfterBinding() {
         initToolbar()
+
+        Log.d(TAG, "initAfterBinding: ${args.interviewResult}")
     }
 
     private fun initToolbar() {
