@@ -50,46 +50,46 @@
                 app:layout_constraintTop_toBottomOf="@+id/tv_fragment_login_text"
                 app:layout_constraintBottom_toBottomOf="parent">
 
-<!--                <ImageView-->
-<!--                    android:id="@+id/iv_fragment_login_kakao"-->
-<!--                    android:layout_width="match_parent"-->
-<!--                    android:layout_height="wrap_content"-->
-<!--                    android:src="@drawable/ic_login_kakao"-->
-<!--                    app:layout_constraintTop_toTopOf="parent"-->
-<!--                    app:onSingleClick="@{() -> onClickListener.kakaoBtnClickEvent()}" />-->
-
-                <androidx.constraintlayout.widget.ConstraintLayout
+                <ImageView
+                    android:id="@+id/iv_fragment_login_kakao"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:background="@drawable/bg_rectangle_radius8_emerald400"
-                    android:backgroundTint="@color/white"
+                    android:src="@drawable/ic_login_kakao"
                     app:layout_constraintTop_toTopOf="parent"
-                    app:onSingleClick="@{() -> onClickListener.googleBtnClickEvent()}">
+                    app:onSingleClick="@{() -> onClickListener.kakaoBtnClickEvent()}" />
 
-                    <ImageView
-                        android:id="@+id/iv_fragment_login_google_icon"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:src="@drawable/ic_google_format"
-                        app:layout_constraintTop_toTopOf="parent"
-                        app:layout_constraintLeft_toLeftOf="parent"
-                        app:layout_constraintBottom_toBottomOf="parent"/>
+<!--                <androidx.constraintlayout.widget.ConstraintLayout-->
+<!--                    android:layout_width="match_parent"-->
+<!--                    android:layout_height="wrap_content"-->
+<!--                    android:background="@drawable/bg_rectangle_radius8_emerald400"-->
+<!--                    android:backgroundTint="@color/white"-->
+<!--                    app:layout_constraintTop_toTopOf="parent"-->
+<!--                    app:onSingleClick="@{() -> onClickListener.googleBtnClickEvent()}">-->
 
-                    <TextView
-                        android:id="@+id/tv_fragment_login_google"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="24dp"
-                        android:text="@string/title_login_google"
-                        android:textSize="18sp"
-                        android:textColor="@color/grey_600"
-                        android:fontFamily="@font/kakao_otf_regular"
-                        app:layout_constraintTop_toTopOf="parent"
-                        app:layout_constraintLeft_toLeftOf="@+id/iv_fragment_login_google_icon"
-                        app:layout_constraintRight_toRightOf="parent"
-                        app:layout_constraintBottom_toBottomOf="parent"/>
+<!--                    <ImageView-->
+<!--                        android:id="@+id/iv_fragment_login_google_icon"-->
+<!--                        android:layout_width="wrap_content"-->
+<!--                        android:layout_height="wrap_content"-->
+<!--                        android:src="@drawable/ic_google_format"-->
+<!--                        app:layout_constraintTop_toTopOf="parent"-->
+<!--                        app:layout_constraintLeft_toLeftOf="parent"-->
+<!--                        app:layout_constraintBottom_toBottomOf="parent"/>-->
 
-                </androidx.constraintlayout.widget.ConstraintLayout>
+<!--                    <TextView-->
+<!--                        android:id="@+id/tv_fragment_login_google"-->
+<!--                        android:layout_width="wrap_content"-->
+<!--                        android:layout_height="wrap_content"-->
+<!--                        android:layout_marginStart="24dp"-->
+<!--                        android:text="@string/title_login_google"-->
+<!--                        android:textSize="18sp"-->
+<!--                        android:textColor="@color/grey_600"-->
+<!--                        android:fontFamily="@font/kakao_otf_regular"-->
+<!--                        app:layout_constraintTop_toTopOf="parent"-->
+<!--                        app:layout_constraintLeft_toLeftOf="@+id/iv_fragment_login_google_icon"-->
+<!--                        app:layout_constraintRight_toRightOf="parent"-->
+<!--                        app:layout_constraintBottom_toBottomOf="parent"/>-->
+
+<!--                </androidx.constraintlayout.widget.ConstraintLayout>-->
 
             </androidx.constraintlayout.widget.ConstraintLayout>
 
