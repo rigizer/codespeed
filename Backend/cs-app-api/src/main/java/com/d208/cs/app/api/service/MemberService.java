@@ -24,4 +24,5 @@ public interface MemberService {
     DataResponseDTO<?> checkNicknameDuplicate(String nickname);
     DataResponseDTO<?> changeProfile(Member member, MultipartFile profileImg, ProfileRequestDTO profileRequestDTO);
     DataResponseDTO<?> getMemberInfo(Member member);
+    DataResponseDTO<?> withdrawal(Member member);
 }

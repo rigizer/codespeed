@@ -31,7 +31,6 @@ public class AppConfig {
 
     // security 설정 활성화
     private static final String[] ALLOWED_ENDPOINT = {
-            "/images/**/**",
             "/members/kakao-login",
             "/members/google-login",
             "/test",

@@ -31,6 +31,7 @@ import java.security.GeneralSecurityException;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/members")
+@ControllerAdvice
 public class MemberController {
 
     private final MemberService memberService;
@@ -158,5 +159,11 @@ public class MemberController {
     @GetMapping("/info")
     public DataResponseDTO<?> getMemberInfo(@AuthenticationPrincipal MemberDetails memberDetails) {
         return memberService.getMemberInfo(memberDetails.getMember());
+    }
+
+    @Operation(description = "회원 탈퇴")
+    @DeleteMapping("/withdrawal")
+    public DataResponseDTO<?> withdrawal(@AuthenticationPrincipal MemberDetails memberDetails) {
+        return memberService.withdrawal(memberDetails.getMember());
     }
 }
