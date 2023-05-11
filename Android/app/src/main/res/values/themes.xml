@@ -27,6 +27,11 @@
         <item name="android:textSize">12sp</item>
     </style>
 
+    <style name="ButtonStyle.LargeStyle.Emerald400Style" parent="ButtonStyle.LargeStyle">
+        <item name="android:background">@color/emerald_400</item>
+        <item name="android:textColor">@color/grey_100</item>
+    </style>
+
     <style name="ButtonStyle.LargeStyle.Emerald4008Style" parent="ButtonStyle.LargeStyle">
         <item name="android:background">@drawable/bg_rectangle_radius8_emerald400</item>
         <item name="android:textColor">@color/grey_100</item>
