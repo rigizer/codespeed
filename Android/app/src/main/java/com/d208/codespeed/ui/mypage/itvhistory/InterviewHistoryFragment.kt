@@ -1,5 +1,6 @@
 package com.d208.codespeed.ui.mypage.itvhistory
 
+import android.view.View
 import androidx.appcompat.widget.Toolbar
 import androidx.fragment.app.viewModels
 import com.d208.codespeed.R
@@ -28,8 +29,18 @@ class InterviewHistoryFragment : BaseFragment<FragmentInterviewHistoryBinding, I
         viewModel.interviewHistoryModels.observe(viewLifecycleOwner){
             when(it) {
                 is UiState.Success -> {
-                    data = it.data
-                    initAdapter()
+                    binding.apply {
+                        if (it.data.isEmpty()) {
+                            clInterviewHistoryNoContent.visibility = View.VISIBLE
+                            rvInterviewHistory.visibility = View.GONE
+                        } else {
+                            clInterviewHistoryNoContent.visibility = View.GONE
+                            rvInterviewHistory.visibility = View.VISIBLE
+
+                            data = it.data
+                            initAdapter()
+                        }
+                    }
                 }
                 else -> {}
             }

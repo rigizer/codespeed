@@ -117,6 +117,7 @@
     <!-- Interview History-->
     <string name="title_interview_history_list_date">면접 일자 :</string>
     <string name="title_interview_history_detail">클릭시 문제를 확인할 수 있습니다</string>
+    <string name="title_interview_history_no_content">모의 면접 내역이 존재하지 않습니다.</string>
 
     <!-- dialog_fragment_logout -->
     <string name="content_logout">로그아웃 하시겠습니까?</string>
