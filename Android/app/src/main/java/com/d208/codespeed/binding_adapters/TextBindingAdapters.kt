@@ -196,4 +196,29 @@ object TextBindingAdapters{
             else -> ""
         }
     }
+
+    @JvmStatic
+    @BindingAdapter("app:quizLevelInfo", "app:levelUp")
+    fun TextView.bindQuizLevelInfo(result:UiState<QuizResultUiModel>, isLevelUp: Boolean){
+        if (isLevelUp){
+            text = when(result){
+                is UiState.Success ->
+                    TextUtills.setSpannableText(
+                        result.data.grade,
+                        "축하합니다!\n${result.data.grade}로\n레벨업 하셨어요.",
+                        Color.parseColor("#50C878"))
+                else -> {""}
+            }
+        }else{
+            text = when(result){
+                is UiState.Success ->
+                    TextUtills.setSpannableText(
+                        result.data.grade,
+                        "현재 레벨은\n${result.data.grade}에요.",
+                        Color.parseColor("#50C878"))
+                else -> {""}
+            }
+        }
+
+    }
 }
