@@ -35,4 +35,10 @@ internal class InterViewRepositoryImpl @Inject constructor(
             interviewApi.getInterviewHistory(page, rowPerPage).result.content.map { it -> it.toDomain() }
         }
     }
+
+    override suspend fun getInterviewExampleAnswer(interviewId: Int): NetworkResult<InterviewExampleAnswerDomainModel> {
+        return handleApi {
+            interviewApi.getInterviewExampleAnswer(interviewId).result.toDomain()
+        }
+    }
 }

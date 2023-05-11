@@ -3,6 +3,8 @@
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <data>
+        <import type="java.util.List" />
+
         <variable
             name="vm"
             type="com.d208.codespeed.ui.mypage.itvhistory.InterviewHistoryViewModel" />
@@ -10,6 +12,10 @@
         <variable
             name="onClickListener"
             type="com.d208.codespeed.ui.mypage.itvhistory.InterviewHistoryEventHandler" />
+
+        <variable
+            name="interviewResultList"
+            type="List&lt;com.d208.codespeed.ui.mypage.itvhistory.InterviewResultModel&gt;" />
     </data>
 
     <androidx.constraintlayout.widget.ConstraintLayout
@@ -87,7 +93,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
                     android:layout_marginHorizontal="30dp"
-                    onSingleClick="@{() -> onClickListener.navigateInterviewHistoryAnswerFragment(vm.interviewResultModels[0])}"
+                    onSingleClick="@{() -> onClickListener.navigateInterviewHistoryAnswerFragment(interviewResultList[0])}"
                     app:num="1"
                     app:layout_constraintTop_toBottomOf="@id/tv_interview_history_detail"
                     app:layout_constraintStart_toStartOf="parent"
@@ -99,7 +105,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
                     android:layout_marginHorizontal="30dp"
-                    onSingleClick="@{() -> onClickListener.navigateInterviewHistoryAnswerFragment(vm.interviewResultModels[1])}"
+                    onSingleClick="@{() -> onClickListener.navigateInterviewHistoryAnswerFragment(interviewResultList[1])}"
                     app:num="2"
                     app:layout_constraintTop_toBottomOf="@id/cir_interview_history_1"
                     app:layout_constraintStart_toStartOf="parent"
@@ -112,7 +118,7 @@
                     android:layout_marginHorizontal="30dp"
                     android:layout_marginTop="10dp"
                     android:layout_marginBottom="12dp"
-                    onSingleClick="@{() -> onClickListener.navigateInterviewHistoryAnswerFragment(vm.interviewResultModels[2])}"
+                    onSingleClick="@{() -> onClickListener.navigateInterviewHistoryAnswerFragment(interviewResultList[2])}"
                     app:num="3"
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintEnd_toEndOf="parent"

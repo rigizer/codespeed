@@ -46,3 +46,8 @@ fun getScoreList(solve: List<Solve>): ArrayList<Int> {
     }
     return res
 }
+
+internal fun InterviewExampleAnswerResponseDto.toDomain() = InterviewExampleAnswerDomainModel(
+    title = this.title,
+    content = this.content
+)

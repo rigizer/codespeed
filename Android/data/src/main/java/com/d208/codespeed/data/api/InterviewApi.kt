@@ -20,4 +20,7 @@ internal interface InterviewApi {
 
     @GET("interview/history/{page}/{rowPerPage}")
     suspend fun getInterviewHistory(@Path("page") page: Int, @Path("rowPerPage") rowPerPage: Int): BaseResponse<InterviewResultHistoryResponse>
+
+    @GET("interview/{interviewId}")
+    suspend fun getInterviewExampleAnswer(@Path("interviewId") interviewId: Int): BaseResponse<InterviewExampleAnswerResponseDto>
 }

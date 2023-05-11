@@ -8,4 +8,5 @@ interface InterviewRepository {
     suspend fun getInterviewResult(interviewData: MutableList<InterviewModel>): NetworkResult<List<InterViewResultModel>>
     suspend fun getInterviewQuestion(): NetworkResult<List<InterviewQuestionDomainModel>>
     suspend fun getInterviewHistory(page: Int, rowPerPage: Int): NetworkResult<List<InterviewHistoryDomainModel>>
+    suspend fun getInterviewExampleAnswer(interviewId: Int): NetworkResult<InterviewExampleAnswerDomainModel>
 }
