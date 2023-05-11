@@ -13,6 +13,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -48,6 +49,9 @@ public class QuizService {
     }
 
     public QuizResultResponseDTO quizResult(Member member, List<QuizRequestDTO> quizData) {
+        int currentLevel = member.getLevel();
+        int currentExp = member.getExp();
+
         AtomicInteger correctCnt = new AtomicInteger();
         AtomicInteger expIncrease = new AtomicInteger();
 
@@ -71,6 +75,18 @@ public class QuizService {
         return QuizResultResponseDTO.builder()
                 .correctCnt(correctCnt.get())
                 .expIncrease(expIncrease.get())
+                .expMax(getExpMax())
+                .currentLevel(currentLevel)
+                .currentExp(currentExp)
                 .build();
+    }
+
+    private List<Integer> getExpMax() {
+        List<Integer> expMax = new ArrayList<>();
+        for (int i = 1; i <= 4; i++) {
+            expMax.add(i * MemberUtils.MULTIPLIER);
+        }
+        expMax.add(0);
+        return expMax;
     }
 }
