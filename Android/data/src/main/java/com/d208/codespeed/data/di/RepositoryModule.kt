@@ -50,4 +50,10 @@ internal abstract class RepositoryModule {
     abstract fun bindQuizRepository(
         quizRepository: QuizRepositoryImpl
     ): QuizRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindAppInfoRepository(
+        appInfoRepository: AppInfoRepositoryImpl
+    ): AppInfoRepository
 }

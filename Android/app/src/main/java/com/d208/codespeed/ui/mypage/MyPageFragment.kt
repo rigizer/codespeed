@@ -1,7 +1,14 @@
 package com.d208.codespeed.ui.mypage
 
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
+import android.util.Log
 import androidx.appcompat.widget.Toolbar
+import androidx.core.app.NotificationManagerCompat
 import androidx.fragment.app.viewModels
+import com.d208.codespeed.BuildConfig
 import com.d208.codespeed.R
 import com.d208.codespeed.databinding.FragmentMyPageBinding
 import com.d208.codespeed.ui.base.BaseFragment
@@ -11,8 +18,6 @@ import com.d208.codespeed.ui.base.successOrNull
 import com.d208.codespeed.ui.mypage.logout.BtnClickListener
 import com.d208.codespeed.ui.mypage.logout.LogoutDialogFragment
 import dagger.hilt.android.AndroidEntryPoint
-
-private const val TAG = "MyPageFragment_코드스피드"
 
 @AndroidEntryPoint
 class MyPageFragment : BaseFragment<FragmentMyPageBinding, MyPageViewModel>() {
@@ -77,6 +82,32 @@ class MyPageFragment : BaseFragment<FragmentMyPageBinding, MyPageViewModel>() {
     override fun initAfterBinding() {
         initToolbar()
         viewModel.getMyPageUserInfoData()
+
+        binding.smMyPageAlarm.setOnClickListener {
+            goToNotificationSettings()
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        binding.smMyPageAlarm.isChecked = NotificationManagerCompat.from(requireContext()).areNotificationsEnabled()
+    }
+
+    private fun goToNotificationSettings() {
+        val intent = Intent()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            intent.action = Settings.ACTION_APP_NOTIFICATION_SETTINGS
+            intent.putExtra(Settings.EXTRA_APP_PACKAGE, BuildConfig.APPLICATION_ID)
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            intent.action = "android.settings.APP_NOTIFICATION_SETTINGS"
+            intent.putExtra("app_package", BuildConfig.APPLICATION_ID)
+            intent.putExtra("app_uid", requireContext().applicationInfo.uid)
+        } else {
+            intent.action = Settings.ACTION_APPLICATION_DETAILS_SETTINGS
+            intent.addCategory(Intent.CATEGORY_DEFAULT)
+            intent.data = Uri.parse("package:" + BuildConfig.APPLICATION_ID)
+        }
+        startActivity(intent)
     }
 
     // 로그아웃 dialog 생성
