@@ -93,8 +93,8 @@ class HomeViewModel @Inject constructor(
     }
 
     // 리사이클러뷰의 아이템 뷰를 클릭했을 때 이벤트
-    override fun listClickEvent(questionId: String) {
-        _homeSideEffect.postValue(HomeSideEffects.ShowToast(questionId))
+    override fun listClickEvent(questionId: Int) {
+        _homeSideEffect.postValue(HomeSideEffects.NavigateQuestionDetailFragment(questionId))
     }
 
     // AI 면접 화면으로 이동
