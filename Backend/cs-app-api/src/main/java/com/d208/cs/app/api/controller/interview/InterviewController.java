@@ -4,6 +4,7 @@ import com.d208.cs.app.api.dto.DataResponseDTO;
 import com.d208.cs.app.api.dto.auth.MemberDetails;
 import com.d208.cs.app.api.dto.request.interview.InterviewResultRequestDTO;
 import com.d208.cs.app.api.dto.response.csstudy.CSStudyResponseDTO;
+import com.d208.cs.app.api.dto.response.interview.InterviewPlayResponseDTO;
 import com.d208.cs.app.api.dto.response.interview.InterviewResponseDTO;
 import com.d208.cs.app.api.dto.response.interview.InterviewResultResponseDTO;
 import com.d208.cs.app.api.service.csstudy.CSStudyService;
@@ -51,6 +52,27 @@ public class InterviewController {
                 .message("인터뷰 질문/답변을 정상적으로 조회했습니다")
                 .data(responseDTO)
                 .build();
+    }
+
+    @GetMapping("/history/{page}/{rowPerPage}")
+    @Operation(summary = "모의 인터뷰 이용내역", description = "모의 인터뷰 이용내역")
+    @Parameters({
+            @Parameter(name = "page", description = "페이지 번호 (0부터 시작)")
+            ,@Parameter(name = "rowPerPage", description = "페이지 당 아이템 수")
+    })
+    public DataResponseDTO<?> getInterviewHistory(
+            @AuthenticationPrincipal MemberDetails memberDetails
+            ,@PathVariable(name = "page") int page
+            ,@PathVariable(name = "rowPerPage") int rowPerPage
+    ) {
+        Page<InterviewPlayResponseDTO> interviewHistory = interviewService.getInterviewHistory(memberDetails.getMember(), page, rowPerPage);
+
+        return DataResponseDTO.builder()
+            .status(HttpStatus.OK.value())
+            .statusName(HttpStatus.OK.name())
+            .message("모의 인터뷰 이용내역을 정상적으로 조회했습니다")
+            .data(interviewHistory)
+            .build();
     }
 
     @GetMapping("/random")
