@@ -18,6 +18,15 @@ android {
     namespace 'com.d208.codespeed'
     compileSdk 33
 
+    signingConfigs {
+        release {
+            storeFile file('codespeed.keystore') // 기준은 App 폴더 기준이다.
+            storePassword "REMOVED"
+            keyAlias "REMOVED"
+            keyPassword "REMOVED"
+        }
+    }
+
     defaultConfig {
         applicationId "com.d208.codespeed"
         minSdk 21
@@ -39,6 +48,7 @@ android {
 
     buildTypes {
         release {
+            signingConfig signingConfigs.release
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }

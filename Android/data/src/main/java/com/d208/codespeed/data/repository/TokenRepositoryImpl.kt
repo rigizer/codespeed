@@ -1,5 +1,6 @@
 package com.d208.codespeed.data.repository
 
+import android.util.Log
 import com.d208.codespeed.data.api.TokenApi
 import com.d208.codespeed.data.api.handleApi
 import com.d208.codespeed.data.mapper.toDomain
@@ -16,6 +17,7 @@ internal class TokenRepositoryImpl @Inject constructor(
     private val authSharedPreference: AuthSharedPreference
 ) : TokenRepository{
     override suspend fun getJwtByKakaoAPI(accessToken: String, fcmToken: String): NetworkResult<JwtResponseModel> {
+        Log.d("TAG", "getJwtByKakaoAPI: ${accessToken}")
         return handleApi {
             tokenApi.getJwtByKakaoAPI(
                 jwtRequestDto = JwtRequestDto(accessToken, fcmToken)
