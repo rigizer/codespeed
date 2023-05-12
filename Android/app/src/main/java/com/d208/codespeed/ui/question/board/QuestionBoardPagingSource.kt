@@ -1,0 +1,24 @@
+package com.d208.codespeed.ui.question.board
+
+import androidx.paging.*
+
+class QuestionBoardPagingSource(
+    private val list: List<QuestionContentUiModel>
+): PagingSource<Int, QuestionContentUiModel>() {
+    override suspend fun load(params: LoadParams<Int>): LoadResult<Int, QuestionContentUiModel> {
+        val page = params.key ?: 0
+
+        return LoadResult.Page(
+            data = list,
+            prevKey = if (page == 0) null else page-1,
+            nextKey = if (list.count() == 20) page+1 else null
+        )
+    }
+
+    override fun getRefreshKey(state: PagingState<Int, QuestionContentUiModel>): Int? {
+        return state.anchorPosition?.let { anchorPosition ->
+            state.closestPageToPosition(anchorPosition)?.prevKey?.plus(1)
+                ?: state.closestPageToPosition(anchorPosition)?.nextKey?.minus(1)
+        }
+    }
+}

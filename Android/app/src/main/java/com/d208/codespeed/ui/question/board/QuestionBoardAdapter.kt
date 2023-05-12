@@ -6,8 +6,8 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.databinding.DataBindingUtil
+import androidx.paging.PagingDataAdapter
 import androidx.recyclerview.widget.DiffUtil
-import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.d208.codespeed.R
 import com.d208.codespeed.databinding.ItemFragmentQuestionBoardBinding
@@ -16,7 +16,7 @@ private const val TAG = "코스_QuestionBoardAdapter"
 
 class QuestionBoardAdapter(
     private val viewModel: QuestionBoardViewModel
-): ListAdapter<QuestionContentUiModel, QuestionBoardAdapter.QuestionBoardHolder>(QuestionBoardDiffUtil) {
+): PagingDataAdapter<QuestionContentUiModel, QuestionBoardAdapter.QuestionBoardHolder>(QuestionBoardDiffUtil) {
 
     inner class QuestionBoardHolder(
         private val binding: ItemFragmentQuestionBoardBinding
@@ -25,7 +25,7 @@ class QuestionBoardAdapter(
             with(binding){
                 onClickListener = viewModel
                 questionItem = data
-                position = adapterPosition
+                position = bindingAdapterPosition
 
                 changeRecommendImg(
                     ivItemFragmentQuestionBoardRecommend,
@@ -53,7 +53,10 @@ class QuestionBoardAdapter(
     }
 
     override fun onBindViewHolder(holder: QuestionBoardHolder, position: Int) {
-        holder.bind(getItem(position))
+        val currentItem = getItem(position)
+        if (currentItem != null){
+            holder.bind(currentItem)
+        }
     }
 
     // 추천해요 클릭시 상태 변경

@@ -75,6 +75,9 @@ shimmer_version = "0.5.0"
 # oss licenses
 oss_licenses_version = "17.0.1"
 
+# paging
+paging_version = "3.1.1"
+
 ## 사용 라이브러리 (module = 사용 라이브러리, version.ref = 사용버전(위에서 작성한 버전))
 [libraries]
 
@@ -178,6 +181,9 @@ oss_licenses = { module = "com.google.android.gms:play-services-oss-licenses", v
 
 # shimmer (recyclerview 로딩 효과)
 shimmer = { module = "com.facebook.shimmer:shimmer", version.ref = "shimmer_version"}
+
+# paging
+paging = { module = "androidx.paging:paging-runtime", version.ref = "paging_version" }
 
 ## bundles는 여러 라이브러리를 한가지로 묶기 위함
 [bundles]
