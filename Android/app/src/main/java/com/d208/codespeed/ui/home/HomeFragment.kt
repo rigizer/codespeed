@@ -43,20 +43,6 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
         callback.remove()
     }
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-
-        PermissionUtil.getNotificationPermission(object : PermissionListener {
-            override fun onPermissionGranted() {
-                toastMessage("알림 권한이 설정되었습니다.")
-            }
-
-            override fun onPermissionDenied(deniedPermissions: MutableList<String>?) {
-                toastMessage("알림 권한이 거부되었습니다.")
-            }
-        })
-    }
-
     override fun initStartView() {
         with(binding) {
             vm = viewModel
@@ -106,6 +92,16 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
         if (viewModel.getIsFirstAccessData()) {
             viewModel.setIsFirstAccessData(false)
             PermissionDialog(requireContext()).show()
+
+            PermissionUtil.getNotificationPermission(object : PermissionListener {
+                override fun onPermissionGranted() {
+                    toastMessage("알림 권한이 설정되었습니다.")
+                }
+
+                override fun onPermissionDenied(deniedPermissions: MutableList<String>?) {
+                    toastMessage("알림 권한이 거부되었습니다.")
+                }
+            })
         }
     }
 }
