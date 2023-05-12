@@ -1,6 +1,5 @@
 package com.d208.codespeed.ui.quiz
 
-import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.d208.codespeed.common.SingleLiveEvent
@@ -69,8 +68,8 @@ class QuizViewModel @Inject constructor(
     val explanation: LiveData<String> get() = _explanation
 
     // 남은 시간
-    private val _timerCount = MutableLiveData(60)
-    val timerCount: LiveData<Int> get() = _timerCount
+    private val _timerCount = MutableLiveData<Long>()
+    val timerCount: LiveData<Long> get() = _timerCount
 
     // 퀴즈 결과
     private val _quizResult = MutableLiveData<UiState<QuizResultUiModel>>(UiState.Loading)
@@ -107,7 +106,7 @@ class QuizViewModel @Inject constructor(
 
     // 타이머 시간 갱신
     fun setTimerCount(time: Long) {
-        _timerCount.value = time.toInt()
+        _timerCount.value = time
     }
 
     // 퀴즈 O,X 버튼 클릭
@@ -125,6 +124,8 @@ class QuizViewModel @Inject constructor(
         _quizStatus.postValue("question") // 화면 해설 화면으로 전환
         _quizIndex.value = _quizIndex.value?.plus(1) // 다음 문제로 인덱스 세팅
         _quizProgress.postValue("${_quizIndex.value?.plus(1)}/10") // 다음 진행도로 인덱스 세팅
+        _timerEvent.value = true
+        _timerCount.value = 60
     }
 
     // 퀴즈 결과 받기

@@ -2,6 +2,7 @@ package com.d208.codespeed.ui.quiz
 
 import android.content.Context
 import android.os.CountDownTimer
+import android.util.Log
 import androidx.appcompat.widget.Toolbar
 import androidx.core.content.ContextCompat
 import androidx.navigation.navGraphViewModels
@@ -16,6 +17,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.*
 
 private const val TAG = "QuizFragment_코드스피드"
+
 @AndroidEntryPoint
 class QuizFragment : BaseFragment<FragmentQuizBinding, QuizViewModel>() {
     override val layoutResourceId: Int = R.layout.fragment_quiz
@@ -58,20 +60,27 @@ class QuizFragment : BaseFragment<FragmentQuizBinding, QuizViewModel>() {
                 }
                 is QuizSideEffects.ClickNextButton -> {
                     viewModel.nextQuiz()
-                    initTimer()
                 }
             }
         }
 
-        viewModel.errorFunction.observe(viewLifecycleOwner){
-            when(it){
-                1 -> showErrorDialog(dialog = ErrorDialog(mainActivity) { viewModel.getQuizListData()}, viewLifecycleOwner)
+        viewModel.errorFunction.observe(viewLifecycleOwner) {
+            when (it) {
+                1 -> showErrorDialog(
+                    dialog = ErrorDialog(mainActivity) { viewModel.getQuizListData() },
+                    viewLifecycleOwner
+                )
             }
         }
 
-        viewModel.timerEvent.observe(viewLifecycleOwner){
-            if (it)initTimer()
-            else timer?.cancel()
+        viewModel.timerEvent.observe(viewLifecycleOwner) {
+            if (it) {
+                CoroutineScope(Dispatchers.Main).launch {
+                    delay(1)
+                    initTimer()
+                }
+            }
+            else timer?.onFinish()
         }
     }
 
@@ -96,8 +105,8 @@ class QuizFragment : BaseFragment<FragmentQuizBinding, QuizViewModel>() {
     private fun startCountDown() {
         binding.apply {
             CoroutineScope(Dispatchers.Main).launch {
-                withContext(Dispatchers.Main){
-                    ProgressLoadingIGB.startLoadingIGB(requireContext()){
+                withContext(Dispatchers.Main) {
+                    ProgressLoadingIGB.startLoadingIGB(requireContext()) {
                         srcLottieJson = R.raw.lottie_countdown // Your Source JSON Lottie
                         timer = 4000               // Time of live for progress.
                         hight = 800 // Optional
@@ -106,7 +115,7 @@ class QuizFragment : BaseFragment<FragmentQuizBinding, QuizViewModel>() {
                     }
                 }
 
-                withContext(Dispatchers.IO){ // 퀴즈 정보 받기
+                withContext(Dispatchers.IO) { // 퀴즈 정보 받기
                     delay(4000)
                     viewModel.getQuizListData()
                 }
@@ -117,14 +126,17 @@ class QuizFragment : BaseFragment<FragmentQuizBinding, QuizViewModel>() {
     // 퀴즈 타이머 초기화
     private fun initTimer() {
         binding.apply {
-            timer = object : CountDownTimer(60000, 1000) {
+            timer = object : CountDownTimer(60000L, 1000L) {
                 override fun onTick(millisUntilFinished: Long) {
-                    val secondsUntilFinished = millisUntilFinished / 1000
+                    val secondsUntilFinished = millisUntilFinished / 1000L
+                    Log.d(TAG, "onTick: $millisUntilFinished")
+
                     viewModel.setTimerCount(secondsUntilFinished)
                 }
 
                 override fun onFinish() { // 시간이 다 끝나면 정답을 선택하지 않고 해설로 이동
                     viewModel.choiceAnswer(2)
+                    timer?.cancel()
                 }
             }.start()
         }

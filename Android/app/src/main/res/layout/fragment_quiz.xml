@@ -111,7 +111,7 @@
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"
                 android:max="60"
-                android:progress="@{vm.timerCount}"
+                android:progress="60"
                 app:quizTimer="@{vm.timerCount}"
                 app:indicatorDirectionCircular="counterclockwise"
                 app:indicatorColor="@color/emerald_400"

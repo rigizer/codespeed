@@ -17,7 +17,7 @@ import kotlin.math.max
 object ProgressBindingAdapters {
     @JvmStatic
     @BindingAdapter("app:quizTimer")
-    fun CircularProgressIndicator.bindQuizTimer(time: Int) {
+    fun CircularProgressIndicator.bindQuizTimer(time: Long) {
         if (time <= 10) {
             setIndicatorColor(ContextCompat.getColor(this.context, R.color.sunset))
         } else setIndicatorColor(ContextCompat.getColor(this.context, R.color.emerald_400))

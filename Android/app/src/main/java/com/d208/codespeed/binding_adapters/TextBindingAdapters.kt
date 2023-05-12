@@ -109,7 +109,7 @@ object TextBindingAdapters{
 
     @JvmStatic
     @BindingAdapter("app:quizTimeText")
-    fun TextView.bindQuizTimeText(time: Int) {
+    fun TextView.bindQuizTimeText(time: Long) {
         text = time.toString()
         if (time <= 10) setTextColor(
             ColorStateList.valueOf(
