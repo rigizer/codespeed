@@ -29,6 +29,8 @@ class MyPageFragment : BaseFragment<FragmentMyPageBinding, MyPageViewModel>() {
             vm = viewModel
             onClickListener = viewModel
         }
+
+        viewModel.getMyPageUserInfoData()
     }
 
     override fun initDataBinding() {
@@ -81,7 +83,6 @@ class MyPageFragment : BaseFragment<FragmentMyPageBinding, MyPageViewModel>() {
 
     override fun initAfterBinding() {
         initToolbar()
-        viewModel.getMyPageUserInfoData()
 
         binding.smMyPageAlarm.setOnClickListener {
             goToNotificationSettings()
