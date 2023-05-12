@@ -1,12 +1,15 @@
 package com.d208.codespeed.ui.quiz
 
+import android.content.Context
 import android.util.Log
 import androidx.appcompat.widget.Toolbar
 import androidx.core.content.ContextCompat
 import androidx.navigation.navGraphViewModels
 import com.d208.codespeed.R
 import com.d208.codespeed.databinding.FragmentQuizFinishBinding
+import com.d208.codespeed.ui.activities.MainActivity
 import com.d208.codespeed.ui.base.BaseFragment
+import com.d208.codespeed.ui.base.ErrorDialog
 import com.d208.codespeed.ui.quiz.sideeffects.QuizFinishSideEffects
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -16,6 +19,13 @@ class QuizFinishFragment : BaseFragment<FragmentQuizFinishBinding, QuizViewModel
     override val layoutResourceId: Int = R.layout.fragment_quiz_finish
     override val viewModel: QuizViewModel by navGraphViewModels(R.id.quizGraph) {
         defaultViewModelProviderFactory
+    }
+
+    private lateinit var mainActivity: MainActivity
+
+    override fun onAttach(context: Context) {
+        super.onAttach(context)
+        mainActivity = context as MainActivity
     }
 
     override fun initStartView() {
@@ -31,12 +41,17 @@ class QuizFinishFragment : BaseFragment<FragmentQuizFinishBinding, QuizViewModel
                 is QuizFinishSideEffects.NavigateHomeFragment -> navigate(QuizFinishFragmentDirections.actionQuizFinishFragmentToHomeFragment())
             }
         }
+
+        viewModel.errorFunction.observe(viewLifecycleOwner){
+            when(it){
+                2 -> showErrorDialog(dialog = ErrorDialog(mainActivity) { viewModel.getQuizResultData()}, viewLifecycleOwner)
+            }
+        }
     }
 
     override fun initAfterBinding() {
         initToolbar()
         viewModel.getQuizResultData()
-        updateProgress()
     }
 
     private fun initToolbar() {
@@ -48,11 +63,6 @@ class QuizFinishFragment : BaseFragment<FragmentQuizFinishBinding, QuizViewModel
             isBackAvailable = true
         ) {
             popBackStack()
-        }
-    }
-    
-    private fun updateProgress(){
-        with(binding){
         }
     }
 }
