@@ -1,6 +1,5 @@
 package com.d208.codespeed.ui.home
 
-import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.d208.codespeed.common.SingleLiveEvent
@@ -10,12 +9,10 @@ import com.d208.codespeed.domain.usecase.question.GetBestQuestionListUseCase
 import com.d208.codespeed.domain.usecase.user.GetUserInfoUseCase
 import com.d208.codespeed.ui.base.BaseViewModel
 import com.d208.codespeed.ui.base.UiState
-import com.d208.codespeed.ui.question.ChipClickState
+import com.d208.codespeed.ui.question.BoardData
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 /**
@@ -79,8 +76,8 @@ class HomeViewModel @Inject constructor(
     }
 
     // 기술면접 예상질문 chip 상태 초기화
-    fun getChipsClickStateMap(): ChipClickState{
-        return ChipClickState(
+    fun getBoardData(): BoardData{
+        return BoardData(
             mutableMapOf(
                 "네트워크" to false,
                 "운영체제" to false,
@@ -88,7 +85,8 @@ class HomeViewModel @Inject constructor(
                 "자료구조" to false,
                 "프로그래밍언어" to false,
                 "디자인패턴" to false
-            )
+            ),
+            0
         )
     }
 

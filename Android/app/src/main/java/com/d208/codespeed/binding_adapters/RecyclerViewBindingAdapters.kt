@@ -45,13 +45,4 @@ object RecyclerViewBindingAdapters {
             }
         }
     }
-
-    @BindingAdapter("questionAnsList")
-    @JvmStatic
-    fun RecyclerView.bindQuestionAnsList(data: UiState<List<AnswerContentUiModel>>) {
-        val bindAdapter = this.adapter
-        if(bindAdapter is QuestionAnsAdapter){
-            bindAdapter.submitList(data.successOrNull())
-        }
-    }
 }

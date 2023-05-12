@@ -7,6 +7,9 @@ import com.d208.codespeed.R
 import com.d208.codespeed.databinding.FragmentQuestionAnswerBinding
 import com.d208.codespeed.ui.base.BaseFragment
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
 class QuestionAnswerFragment : BaseFragment<FragmentQuestionAnswerBinding, QuestionAnswerViewModel>() {
@@ -46,7 +49,21 @@ class QuestionAnswerFragment : BaseFragment<FragmentQuestionAnswerBinding, Quest
     }
 
     override fun initAfterBinding() {
+        pagingAdapterSubmitList()
         binding.rvFragmentQuestionAnswer.adapter = questionAnsAdapter
+    }
+
+    // 페이징 어댑터에 데이터 보내기
+    private fun pagingAdapterSubmitList(){
+        viewModel.apply {
+            answerList.observe(viewLifecycleOwner){
+                getAnswerContent()?.observe(viewLifecycleOwner){
+                    CoroutineScope(Dispatchers.IO).launch {
+                        questionAnsAdapter.submitData(it)
+                    }
+                }
+            }
+        }
     }
 
     // toolbar 초기화

@@ -1,6 +1,5 @@
 package com.d208.codespeed.ui.question.add_question
 
-import android.util.Log
 import android.view.View
 import android.widget.AdapterView
 import androidx.appcompat.widget.Toolbar
@@ -10,7 +9,6 @@ import com.d208.codespeed.R
 import com.d208.codespeed.databinding.FragmentAddQuestionBinding
 import com.d208.codespeed.ui.base.BaseFragment
 import com.d208.codespeed.ui.base.successOrNull
-import com.d208.codespeed.ui.question.ChipClickState
 import dagger.hilt.android.AndroidEntryPoint
 
 private const val TAG = "코스_AddQuestionFragment"
@@ -47,7 +45,7 @@ class AddQuestionFragment: BaseFragment<FragmentAddQuestionBinding, AddQuestionV
                         navigate(
                             AddQuestionFragmentDirections.actionAddQuestionFragmentToQuestionDetailFragment(
                                 questionId = viewModel.questionId.value!!,
-                                chipClickMap = args.chipClickMap
+                                boardData = args.boardData
                             )
                         )
                     }
