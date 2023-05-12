@@ -165,25 +165,26 @@ public class AnswerService implements BaseBoardService {
             throw new NullPointerException("존재하지 않는 게시물입니다");
         });
 
-        Answer answer = answerRepository.bestAnswer(questionId).orElseThrow(() -> {
-            throw new RuntimeException("베스트 답변 조회 중 오류가 발생했습니다");
-        });
+        Optional<Answer> answer = answerRepository.bestAnswer(questionId);
+        if (answer.isPresent() == false) {
+            return null;
+        }
 
-        if (answer.isDeleted()) {
+        if (answer.get().isDeleted()) {
             throw new RuntimeException("삭제된 게시물입니다");
         }
 
-        int likeCnt = Long.valueOf(answerLikeRepository.countByAnswer(answer)).intValue();
-        Optional<AnswerLike> answerLike = answerLikeRepository.findByAnswerAndMember(answer, member);
+        int likeCnt = Long.valueOf(answerLikeRepository.countByAnswer(answer.get())).intValue();
+        Optional<AnswerLike> answerLike = answerLikeRepository.findByAnswerAndMember(answer.get(), member);
 
         return AnswerResponseDTO.builder()
-                .id(answer.getId())
-                .isWriter(answer.getMember().getId() == member.getId())
-                .memberNickname(answer.getMember().getNickname())
-                .profileImg(answer.getMember().getProfileImg())
-                .questionId(answer.getQuestion().getId())
-                .content(answer.getContent())
-                .isDeleted(answer.isDeleted())
+                .id(answer.get().getId())
+                .isWriter(answer.get().getMember().getId() == member.getId())
+                .memberNickname(answer.get().getMember().getNickname())
+                .profileImg(answer.get().getMember().getProfileImg())
+                .questionId(answer.get().getQuestion().getId())
+                .content(answer.get().getContent())
+                .isDeleted(answer.get().isDeleted())
                 .likeCnt(likeCnt)
                 .isLike(answerLike.isPresent())
                 .build();
