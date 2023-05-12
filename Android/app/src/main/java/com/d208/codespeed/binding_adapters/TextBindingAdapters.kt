@@ -163,7 +163,7 @@ object TextBindingAdapters{
 
     @JvmStatic
     @BindingAdapter("app:myPageNickname")
-    fun TextView.bindMyPageNickname(result: UiState<MyPageUiModel>){
+    fun TextView.bindMyPageNickname(result: UiState<MyPageUiModel>?){
         text = when(result) {
             is UiState.Success -> result.data.nickname
             else -> ""
@@ -172,7 +172,7 @@ object TextBindingAdapters{
 
     @JvmStatic
     @BindingAdapter("app:myPageLevel")
-    fun TextView.bindMyPageLevel(result: UiState<MyPageUiModel>){
+    fun TextView.bindMyPageLevel(result: UiState<MyPageUiModel>?){
         text = when(result) {
             is UiState.Success -> result.data.level
             else -> ""
@@ -181,7 +181,7 @@ object TextBindingAdapters{
 
     @JvmStatic
     @BindingAdapter("app:myPageNextLevel")
-    fun TextView.bindMyPageNextLevel(result: UiState<MyPageUiModel>){
+    fun TextView.bindMyPageNextLevel(result: UiState<MyPageUiModel>?){
         text = when(result) {
             is UiState.Success -> "${result.data.nextLevel}까지"
             else -> ""
@@ -190,7 +190,7 @@ object TextBindingAdapters{
 
     @JvmStatic
     @BindingAdapter("app:myPageRemainingExp")
-    fun TextView.bindMyPageRemainingExp(result: UiState<MyPageUiModel>){
+    fun TextView.bindMyPageRemainingExp(result: UiState<MyPageUiModel>?){
         text = when(result) {
             is UiState.Success -> "-${result.data.expRemainingNextLevel}"
             else -> ""
