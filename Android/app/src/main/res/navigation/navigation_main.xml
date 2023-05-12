@@ -367,7 +367,7 @@
             <action
                 android:id="@+id/action_csArchiveFinishFragment_to_csArchiveStartFragment"
                 app:destination="@id/csArchiveStartFragment"
-                app:popUpTo="@id/csArchiveFragment"
+                app:popUpTo="@id/csArchiveStartFragment"
                 app:popUpToInclusive="true"
                 app:enterAnim="@animator/slide_right_enter"
                 app:exitAnim="@animator/slide_right_exit"
