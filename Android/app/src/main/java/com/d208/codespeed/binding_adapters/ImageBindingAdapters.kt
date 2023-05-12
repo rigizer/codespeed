@@ -98,7 +98,7 @@ object ImageBindingAdapters {
 
     @JvmStatic
     @BindingAdapter("app:myPageProfileImage")
-    fun ImageView.bindMyPageProfileImage(result: UiState<MyPageUiModel>){
+    fun ImageView.bindMyPageProfileImage(result: UiState<MyPageUiModel>?){
         when(result){
             is UiState.Success -> Glide.with(this.context).load(result.data.profileImage).circleCrop().into(this)
             is UiState.Error -> Glide.with(this.context).load(R.drawable.ic_profile_default).into(this)
@@ -179,4 +179,13 @@ object ImageBindingAdapters {
         }
     }
 
+    @JvmStatic
+    @BindingAdapter("app:interviewHistoryAnswerImage")
+    fun ImageView.bindInterviewHistoryAnswerImage(result: Boolean){
+        if (result) {
+            setImageResource(R.drawable.ic_bbiyak_smile)
+        } else {
+            setImageResource(R.drawable.ic_bbiyak_cry)
+        }
+    }
 }

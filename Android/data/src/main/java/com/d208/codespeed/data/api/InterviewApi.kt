@@ -1,10 +1,7 @@
 package com.d208.codespeed.data.api
 
 import com.d208.codespeed.data.remote.dto.BaseResponse
-import com.d208.codespeed.data.remote.dto.interview.GetInterviewResultRequestDto
-import com.d208.codespeed.data.remote.dto.interview.GetInterviewResultResponseDto
-import com.d208.codespeed.data.remote.dto.interview.GetVoiceResponseDto
-import com.d208.codespeed.data.remote.dto.interview.InterviewQuestionResponseDto
+import com.d208.codespeed.data.remote.dto.interview.*
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.POST
@@ -20,4 +17,10 @@ internal interface InterviewApi {
 
     @GET("interview/random")
     suspend fun getInterviewQuestion(): BaseResponse<List<InterviewQuestionResponseDto>>
+
+    @GET("interview/history/{page}/{rowPerPage}")
+    suspend fun getInterviewHistory(@Path("page") page: Int, @Path("rowPerPage") rowPerPage: Int): BaseResponse<InterviewResultHistoryResponse>
+
+    @GET("interview/{interviewId}")
+    suspend fun getInterviewExampleAnswer(@Path("interviewId") interviewId: Int): BaseResponse<InterviewExampleAnswerResponseDto>
 }
