@@ -107,6 +107,9 @@ dependencies {
     // shimmer
     implementation libs.shimmer
 
+    // progressbar
+    implementation libs.round.corner.progressbar
+
     // junit
     testImplementation libs.junit
     androidTestImplementation libs.android.test.junit

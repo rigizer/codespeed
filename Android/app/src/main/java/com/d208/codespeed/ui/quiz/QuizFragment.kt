@@ -53,7 +53,7 @@ class QuizFragment : BaseFragment<FragmentQuizBinding, QuizViewModel>() {
                     timer?.cancel()
                 }
                 is QuizSideEffects.ClickNoButton -> {
-                    viewModel.choiceAnswer(2)
+                    viewModel.choiceAnswer(0)
                     timer?.cancel()
                 }
                 is QuizSideEffects.ClickNextButton -> {
@@ -124,7 +124,7 @@ class QuizFragment : BaseFragment<FragmentQuizBinding, QuizViewModel>() {
                 }
 
                 override fun onFinish() { // 시간이 다 끝나면 정답을 선택하지 않고 해설로 이동
-                    viewModel.choiceAnswer(0)
+                    viewModel.choiceAnswer(2)
                 }
             }.start()
         }
