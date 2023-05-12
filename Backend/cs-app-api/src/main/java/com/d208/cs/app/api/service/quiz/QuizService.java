@@ -5,8 +5,12 @@ import com.d208.cs.app.api.dto.response.quiz.QuizResponseDTO;
 import com.d208.cs.app.api.dto.response.quiz.QuizResultResponseDTO;
 import com.d208.cs.common.entity.member.Member;
 import com.d208.cs.common.entity.quiz.Quiz;
+import com.d208.cs.common.entity.quiz.QuizPlayHistory;
+import com.d208.cs.common.entity.quiz.QuizSolveHistory;
 import com.d208.cs.common.repository.member.MemberRepository;
+import com.d208.cs.common.repository.quiz.QuizPlayHistoryRepository;
 import com.d208.cs.common.repository.quiz.QuizRepository;
+import com.d208.cs.common.repository.quiz.QuizSolveHistoryRepository;
 import com.d208.cs.common.util.member.MemberUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -17,6 +21,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 
 import static com.d208.cs.common.util.member.MemberUtils.QUIZ_EXP;
@@ -27,6 +32,8 @@ import static com.d208.cs.common.util.member.MemberUtils.QUIZ_EXP;
 @RequiredArgsConstructor
 public class QuizService {
     private final QuizRepository quizRepository;
+    private final QuizPlayHistoryRepository quizPlayHistoryRepository;
+    private final QuizSolveHistoryRepository quizSolveHistoryRepository;
     private final MemberRepository memberRepository;
 
     public List<QuizResponseDTO> getRandomQuiz() {
@@ -52,29 +59,39 @@ public class QuizService {
         int currentLevel = member.getLevel();
         int currentExp = member.getExp();
 
-        AtomicInteger correctCnt = new AtomicInteger();
-        AtomicInteger expIncrease = new AtomicInteger();
+        int correctCnt = 0;
 
-        quizData.forEach(i -> {
-            int memberAnswer = i.getMemberAnswer();
-            if (memberAnswer != 2) {
-                Quiz quiz = quizRepository.findById(i.getQuizId()).orElseThrow(() -> {
-                    throw new NoSuchElementException("퀴즈 ID에 해당하는 데이터를 찾을 수 없습니다");
-                });
+        // quiz play history 저장
+        QuizPlayHistory quizPlayHistory = new QuizPlayHistory();
+        quizPlayHistory.setMember(member);
+        quizPlayHistory = quizPlayHistoryRepository.save(quizPlayHistory);
 
-                if (quiz.isAnswer() == (memberAnswer == 1 ? true : false)) {
-                    correctCnt.getAndIncrement();
-                    expIncrease.getAndIncrement();
-                }
+        for (QuizRequestDTO q: quizData) {
+            int memberAnswer = q.getMemberAnswer();
+
+            Quiz quiz = quizRepository.findById(q.getQuizId()).orElseThrow(() -> {
+                throw new NoSuchElementException("퀴즈 ID에 해당하는 데이터를 찾을 수 없습니다");
+            });
+
+            boolean isCorrect = quiz.isAnswer() == (memberAnswer == 1 ? true : false);
+            if (isCorrect) {
+                correctCnt++;
             }
-        });
 
-        MemberUtils.setIncreasedExp(member, QUIZ_EXP * correctCnt.get());
+            // quiz solve history 저장
+            QuizSolveHistory quizSolveHistory = new QuizSolveHistory();
+            quizSolveHistory.setQuiz(quiz);
+            quizSolveHistory.setCorrect(isCorrect);
+            quizSolveHistory.setQuizPlayHistory(quizPlayHistory);
+            quizSolveHistoryRepository.save(quizSolveHistory);
+        }
+
+        MemberUtils.setIncreasedExp(member, correctCnt * QUIZ_EXP);
         memberRepository.save(member);
 
         return QuizResultResponseDTO.builder()
-                .correctCnt(correctCnt.get())
-                .expIncrease(expIncrease.get())
+                .correctCnt(correctCnt)
+                .expIncrease(correctCnt * QUIZ_EXP)
                 .expMax(getExpMax())
                 .currentLevel(currentLevel)
                 .currentExp(currentExp)

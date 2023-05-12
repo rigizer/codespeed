@@ -188,7 +188,7 @@ CREATE TABLE IF NOT EXISTS "quiz_solve_history"
 (
     "id"                INTEGER NOT NULL AUTO_INCREMENT,
     "is_correct"        BOOLEAN  NOT NULL,
-    "quiz"              INTEGER NOT NULL,
+    "quiz_id"           INTEGER NOT NULL,
     "quiz_play_history" INTEGER NOT NULL
 );
 -- 테이블 coredb.term 구조 내보내기

@@ -25,7 +25,7 @@ public class QuizSolveHistory {
 
     @NotNull
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "QUIZ")
+    @JoinColumn(name = "QUIZ_ID")
     private Quiz quiz;
 
     @NotNull
