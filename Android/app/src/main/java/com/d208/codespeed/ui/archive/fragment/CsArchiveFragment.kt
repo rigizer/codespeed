@@ -73,7 +73,7 @@ class CsArchiveFragment : BaseFragment<FragmentCsArchiveBinding, CsArchiveViewMo
     private fun showSwipeDialog() {
         CoroutineScope(Main).launch {
             if (!mSwipeDialog.isAdded) mSwipeDialog.show(childFragmentManager, mSwipeDialog.tag)
-            delay(2000)
+            delay(1500)
             if (mSwipeDialog.isAdded) mSwipeDialog.dismiss()
         }
     }
