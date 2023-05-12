@@ -1,7 +1,6 @@
 package com.d208.codespeed.util
 
 import android.Manifest
-import android.os.Build
 import android.os.Build.VERSION
 import android.os.Build.VERSION_CODES
 import com.d208.codespeed.R
