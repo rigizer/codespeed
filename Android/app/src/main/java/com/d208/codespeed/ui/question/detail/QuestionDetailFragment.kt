@@ -41,8 +41,8 @@ class QuestionDetailFragment: BaseFragment<FragmentQuestionDetailBinding, Questi
                 is QuestionDetailSideEffects.CommentClick -> {
                     navigate(
                         QuestionDetailFragmentDirections.actionQuestionDetailFragmentToQuestionAnswerFragment(
-                            viewModel.questionId.value!!,
-                            viewModel.questionContent.value?.title!!
+                            questionId = viewModel.questionId.value!!,
+                            questionTitle = viewModel.questionContent.value?.title!!
                         )
                     )
                 }

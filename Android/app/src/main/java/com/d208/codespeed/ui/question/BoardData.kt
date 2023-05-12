@@ -4,6 +4,7 @@ import android.os.Parcelable
 import kotlinx.parcelize.Parcelize
 
 @Parcelize
-data class ChipClickState(
-    val chipsClickState: MutableMap<String, Boolean>
+data class BoardData(
+    val chipsClickState: MutableMap<String, Boolean>,
+    val listOrderNum : Int
 ): Parcelable

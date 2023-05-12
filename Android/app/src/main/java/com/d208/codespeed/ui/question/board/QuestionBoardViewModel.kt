@@ -15,7 +15,7 @@ import com.d208.codespeed.domain.usecase.question.SetQuestionRecommendApi
 import com.d208.codespeed.ui.base.BaseViewModel
 import com.d208.codespeed.ui.base.UiState
 import com.d208.codespeed.ui.base.successOrNull
-import com.d208.codespeed.ui.question.ChipClickState
+import com.d208.codespeed.ui.question.BoardData
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -45,10 +45,10 @@ class QuestionBoardViewModel @Inject constructor(
     val categoryId: LiveData<String> get() = _categoryId
 
     // chip 상태 초기화
-    fun setChipClickStateMap(chipClickState: ChipClickState){
+    fun setChipClickStateMap(chipClickState: MutableMap<String, Boolean>){
         _chipsClickState.postValue(
             UiState.Success(
-                chipClickState.chipsClickState
+                chipClickState
             )
         )
     }
@@ -106,11 +106,11 @@ class QuestionBoardViewModel @Inject constructor(
     }
 
     // 페이징 데이터 요청 및 캐시
-    fun getContent(): LiveData<PagingData<QuestionContentUiModel>>?{
+    fun getQuestionContent(): LiveData<PagingData<QuestionContentUiModel>>?{
         val contentValue = questionListContent.value?.successOrNull()
         if (contentValue != null){
             return pagingRepository
-                .getContentItemsByPaging(contentValue)
+                .getQuestionItemsByPaging(contentValue)
                 .cachedIn(baseViewModelScope)
         }
         return null

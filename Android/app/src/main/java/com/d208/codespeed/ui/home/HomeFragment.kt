@@ -8,7 +8,6 @@ import com.d208.codespeed.databinding.FragmentHomeBinding
 import com.d208.codespeed.ui.activities.MainActivity
 import com.d208.codespeed.ui.base.BaseFragment
 import com.d208.codespeed.ui.base.ErrorDialog
-import com.d208.codespeed.ui.question.ChipClickState
 import dagger.hilt.android.AndroidEntryPoint
 
 private const val TAG = "HomeFragment_코드스피드"
@@ -55,7 +54,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
                 is HomeSideEffects.NavigateQuestionDetailFragment -> {
                     navigate(
                         HomeFragmentDirections.actionHomeFragmentToQuestionDetailFragment(
-                            chipClickMap = viewModel.getChipsClickStateMap(),
+                            boardData = viewModel.getBoardData(),
                             questionId = it.questionId
                         )
                     )
@@ -69,7 +68,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
                 is HomeSideEffects.NavigateQuestionBoardFragment -> {
                     navigate(
                         HomeFragmentDirections.actionHomeFragmentToQuestionBoardFragment(
-                            chipClickMap = viewModel.getChipsClickStateMap()
+                            boardData = viewModel.getBoardData()
                         )
                     )
                 }

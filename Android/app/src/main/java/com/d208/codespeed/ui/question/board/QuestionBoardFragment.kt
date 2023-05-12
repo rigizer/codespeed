@@ -13,7 +13,7 @@ import com.d208.codespeed.R
 import com.d208.codespeed.databinding.FragmentQuestionBoardBinding
 import com.d208.codespeed.ui.base.BaseFragment
 import com.d208.codespeed.ui.base.successOrNull
-import com.d208.codespeed.ui.question.ChipClickState
+import com.d208.codespeed.ui.question.BoardData
 import com.d208.codespeed.ui.question.board.bottomsheet.SortBottomDialogFragment
 import com.google.android.material.chip.Chip
 import dagger.hilt.android.AndroidEntryPoint
@@ -42,8 +42,11 @@ class QuestionBoardFragment: BaseFragment<FragmentQuestionBoardBinding, Question
         }
 
         viewModel.apply {
-            setChipClickStateMap(args.chipClickMap)
-            setListOrder(0)
+            setChipClickStateMap(args.boardData.chipsClickState)
+
+            if(viewModel.listOrder.value == null){
+                setListOrder(args.boardData.listOrderNum)
+            }
         }
 
         questionBoardAdapter = QuestionBoardAdapter(viewModel)
@@ -114,7 +117,10 @@ class QuestionBoardFragment: BaseFragment<FragmentQuestionBoardBinding, Question
                 is QuestionBoardSideEffects.WriteFabClick -> {
                     navigate(
                         QuestionBoardFragmentDirections.actionQuestionBoardFragmentToAddQuestionFragment(
-                            chipClickMap = ChipClickState(viewModel.chipsClickState.value?.successOrNull()!!)
+                            boardData = BoardData(
+                                viewModel.chipsClickState.value?.successOrNull()!!,
+                                viewModel.listOrder.value!!
+                            )
                         )
                     )
                 }
@@ -122,7 +128,10 @@ class QuestionBoardFragment: BaseFragment<FragmentQuestionBoardBinding, Question
                     navigate(
                         QuestionBoardFragmentDirections.actionQuestionBoardFragmentToQuestionDetailFragment(
                             questionId = it.contentUiModel.id!!,
-                            chipClickMap = ChipClickState(viewModel.chipsClickState.value?.successOrNull()!!)
+                            boardData = BoardData(
+                                viewModel.chipsClickState.value?.successOrNull()!!,
+                                viewModel.listOrder.value!!
+                            )
                         )
                     )
                 }
@@ -147,7 +156,7 @@ class QuestionBoardFragment: BaseFragment<FragmentQuestionBoardBinding, Question
     private fun pagingAdapterSubmitList(){
         viewModel.apply {
             questionListContent.observe(viewLifecycleOwner){
-                getContent()?.observe(viewLifecycleOwner){
+                getQuestionContent()?.observe(viewLifecycleOwner){
                     CoroutineScope(Dispatchers.IO).launch {
                         questionBoardAdapter.submitData(it)
                     }

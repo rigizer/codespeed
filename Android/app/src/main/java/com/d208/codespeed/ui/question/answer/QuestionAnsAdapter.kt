@@ -5,15 +5,15 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.databinding.DataBindingUtil
+import androidx.paging.PagingDataAdapter
 import androidx.recyclerview.widget.DiffUtil
-import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.d208.codespeed.R
 import com.d208.codespeed.databinding.ItemFragmentQuestionAnswerBinding
 
 class QuestionAnsAdapter(
     private val viewModel: QuestionAnswerViewModel
-) : ListAdapter<AnswerContentUiModel, QuestionAnsAdapter.QuestionAnsHolder>(QuestionAnsDiffUtil) {
+) : PagingDataAdapter<AnswerContentUiModel, QuestionAnsAdapter.QuestionAnsHolder>(QuestionAnsDiffUtil) {
 
     inner class QuestionAnsHolder(
         private val binding: ItemFragmentQuestionAnswerBinding
@@ -48,7 +48,10 @@ class QuestionAnsAdapter(
     }
 
     override fun onBindViewHolder(holder: QuestionAnsHolder, position: Int) {
-        holder.bind(getItem(position))
+        val currentItem = getItem(position)
+        if (currentItem != null){
+            holder.bind(currentItem)
+        }
     }
 
     // 추천해요 클릭시 상태 변경
