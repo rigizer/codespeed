@@ -117,7 +117,6 @@
             android:id="@+id/rv_fragment_question_board"
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            app:questionBoardList="@{vm.questionListContent}"
             app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
             app:layout_constraintTop_toBottomOf="@+id/cl_fragment_question_list"
             app:layout_constraintBottom_toBottomOf="parent"/>

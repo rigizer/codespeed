@@ -4,6 +4,8 @@ import android.annotation.SuppressLint
 import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
+import androidx.paging.PagingData
+import androidx.paging.cachedIn
 import com.d208.codespeed.common.SingleLiveEvent
 import com.d208.codespeed.data.remote.InternalServerErrorException
 import com.d208.codespeed.data.remote.ServerNotFoundException
@@ -24,7 +26,8 @@ private const val TAG = "코스_QuestionBoardViewModel"
 @HiltViewModel
 class QuestionBoardViewModel @Inject constructor(
     private val getQuestionListApi: GetQuestionListApi,
-    private val setQuestionRecommendApi: SetQuestionRecommendApi
+    private val setQuestionRecommendApi: SetQuestionRecommendApi,
+    private val pagingRepository: QuestionBoardPagingRepository
 ): BaseViewModel(), QuestionBoardEventHandler {
     private val _questionSideEffect = SingleLiveEvent<QuestionBoardSideEffects>()
     val questionSideEffect: LiveData<QuestionBoardSideEffects> get() = _questionSideEffect
@@ -100,6 +103,17 @@ class QuestionBoardViewModel @Inject constructor(
 
     fun setListOrder(order: Int){
         _listOrder.value = order
+    }
+
+    // 페이징 데이터 요청 및 캐시
+    fun getContent(): LiveData<PagingData<QuestionContentUiModel>>?{
+        val contentValue = questionListContent.value?.successOrNull()
+        if (contentValue != null){
+            return pagingRepository
+                .getContentItemsByPaging(contentValue)
+                .cachedIn(baseViewModelScope)
+        }
+        return null
     }
 
     // 추천해요 클릭 서버 통신

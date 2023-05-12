@@ -46,23 +46,6 @@ object RecyclerViewBindingAdapters {
         }
     }
 
-    @BindingAdapter("questionBoardList")
-    @JvmStatic
-    fun RecyclerView.bindQuestionBoardList(data: UiState<List<QuestionContentUiModel>>) {
-        val bindAdapter = this.adapter
-        if(bindAdapter is QuestionBoardAdapter){
-            bindAdapter.submitList(data.successOrNull())
-        }
-
-        val smoothScroller: SmoothScroller by lazy { object :
-            LinearSmoothScroller(context){
-                override fun getVerticalSnapPreference() = SNAP_TO_START
-            }
-        }
-        smoothScroller.targetPosition = 0
-        layoutManager?.startSmoothScroll(smoothScroller)
-    }
-
     @BindingAdapter("questionAnsList")
     @JvmStatic
     fun RecyclerView.bindQuestionAnsList(data: UiState<List<AnswerContentUiModel>>) {

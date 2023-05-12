@@ -7,6 +7,8 @@ import androidx.appcompat.widget.Toolbar
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.navArgs
+import androidx.recyclerview.widget.LinearSmoothScroller
+import androidx.recyclerview.widget.RecyclerView
 import com.d208.codespeed.R
 import com.d208.codespeed.databinding.FragmentQuestionBoardBinding
 import com.d208.codespeed.ui.base.BaseFragment
@@ -15,6 +17,10 @@ import com.d208.codespeed.ui.question.ChipClickState
 import com.d208.codespeed.ui.question.board.bottomsheet.SortBottomDialogFragment
 import com.google.android.material.chip.Chip
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 private const val TAG = "코스_QuestionBoardFragment"
 
@@ -124,7 +130,6 @@ class QuestionBoardFragment: BaseFragment<FragmentQuestionBoardBinding, Question
         }
     }
 
-
     override fun initAfterBinding() {
         viewModel.apply {
             chipsClickState.observe(viewLifecycleOwner){
@@ -133,8 +138,38 @@ class QuestionBoardFragment: BaseFragment<FragmentQuestionBoardBinding, Question
             }
         }
         initChipColor()
+        pagingAdapterSubmitList()
 
         binding.rvFragmentQuestionBoard.adapter = questionBoardAdapter
+    }
+
+    // 페이징 어댑터에 데이터 보내기
+    private fun pagingAdapterSubmitList(){
+        viewModel.apply {
+            questionListContent.observe(viewLifecycleOwner){
+                getContent()?.observe(viewLifecycleOwner){
+                    CoroutineScope(Dispatchers.IO).launch {
+                        questionBoardAdapter.submitData(it)
+                    }
+                }
+
+                CoroutineScope(Dispatchers.Main).launch{
+                    delay(100)
+                    moveRvPosition()
+                }
+            }
+        }
+    }
+
+    // 리사이클러뷰 최상단 이동
+    private fun moveRvPosition(){
+        val smoothScroller: RecyclerView.SmoothScroller by lazy { object :
+            LinearSmoothScroller(requireContext()){
+                override fun getVerticalSnapPreference() = SNAP_TO_START
+            }
+        }
+        smoothScroller.targetPosition = 0
+        binding.rvFragmentQuestionBoard.layoutManager?.startSmoothScroll(smoothScroller)
     }
 
     // chip 변경사항
@@ -174,6 +209,7 @@ class QuestionBoardFragment: BaseFragment<FragmentQuestionBoardBinding, Question
         }
     }
 
+    // 정렬 바텀시트 설정
     private fun showBottomSheet(){
         val dialog = SortBottomDialogFragment()
         dialog.show(childFragmentManager, null)

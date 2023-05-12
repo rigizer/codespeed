@@ -111,6 +111,9 @@ dependencies {
     // oss licenses
     implementation libs.oss.licenses
 
+    // paging
+    implementation libs.paging
+
     // junit
     testImplementation libs.junit
     androidTestImplementation libs.android.test.junit

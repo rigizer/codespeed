@@ -45,9 +45,9 @@ internal class QuestionRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun getBestAnswer(questionId: Int): NetworkResult<BestAnswerModel> {
+    override suspend fun getBestAnswer(questionId: Int): NetworkResult<BestAnswerModel?> {
         return handleApi {
-            questionApi.getBestAnswer(questionId).result.toDomain()
+            questionApi.getBestAnswer(questionId).result?.toDomain()
         }
     }
 

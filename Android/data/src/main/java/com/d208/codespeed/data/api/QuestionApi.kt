@@ -40,7 +40,7 @@ internal interface QuestionApi {
     @GET("answer/best-answer/{questionId}")
     suspend fun getBestAnswer(
         @Path("questionId") questionId: Int
-    ): BaseResponse<BestAnswerResponseDto>
+    ): BaseResponse<BestAnswerResponseDto?>
 
     // 질문 리스트 띄우기
     @GET("question/list/{page}/{rowPerPage}/{orderBy}/{categoryFilter}")
@@ -59,11 +59,13 @@ internal interface QuestionApi {
         @Path("rowPerPage") rowPerPage: Int
     ): BaseResponse<AnswerResponseDto>
 
+    // 답변 좋아요
     @GET("answer/like/{id}")
     suspend fun setAnswerRecommend(
         @Path("id") id: Int
     ): BaseResponse<Boolean>
 
+    // 답변 작성
     @POST("answer")
     suspend fun writeAnswer(
         @Body writeAnswerRequestDto: WriteAnswerRequestDto
