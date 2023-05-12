@@ -49,11 +49,11 @@ class QuizFragment : BaseFragment<FragmentQuizBinding, QuizViewModel>() {
             when (it) {
                 is QuizSideEffects.NavigateQuizFinishFragment -> navigate(QuizFragmentDirections.actionQuizFragmentToQuizFinishFragment())
                 is QuizSideEffects.ClickYesButton -> {
-                    viewModel.choiceAnswer(0)
+                    viewModel.choiceAnswer(1)
                     timer?.cancel()
                 }
                 is QuizSideEffects.ClickNoButton -> {
-                    viewModel.choiceAnswer(1)
+                    viewModel.choiceAnswer(0)
                     timer?.cancel()
                 }
                 is QuizSideEffects.ClickNextButton -> {

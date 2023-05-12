@@ -1,11 +1,13 @@
 package com.d208.codespeed.ui.quiz
 
+import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.d208.codespeed.common.SingleLiveEvent
 import com.d208.codespeed.domain.onError
 import com.d208.codespeed.domain.onSuccess
 import com.d208.codespeed.domain.usecase.quiz.GetQuizListUseCase
+import com.d208.codespeed.domain.usecase.quiz.GetQuizResultUseCase
 import com.d208.codespeed.ui.base.BaseViewModel
 import com.d208.codespeed.ui.base.UiState
 import com.d208.codespeed.ui.base.successOrNull
@@ -13,14 +15,16 @@ import com.d208.codespeed.ui.quiz.sideeffects.QuizFinishSideEffects
 import com.d208.codespeed.ui.quiz.sideeffects.QuizSideEffects
 import com.d208.codespeed.ui.quiz.sideeffects.QuizStartSideEffects
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.*
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 private const val TAG = "QuizViewModel_코드스피드"
 
 @HiltViewModel
 class QuizViewModel @Inject constructor(
-    private val getQuizListUseCase: GetQuizListUseCase
+    private val getQuizListUseCase: GetQuizListUseCase,
+    private val getQuizResultUseCase: GetQuizResultUseCase
 ) : BaseViewModel(), QuizEventHandler {
 
     private val _quizStartSideEffect = SingleLiveEvent<QuizStartSideEffects>()
@@ -73,12 +77,16 @@ class QuizViewModel @Inject constructor(
     val quizResult: LiveData<UiState<QuizResultUiModel>> get() = _quizResult
 
     // 레벨업 여부
-    private val _levelUp = MutableLiveData(false)
-    val levelUp: LiveData<Boolean> get() = _levelUp
+    private val _levelUp = MutableLiveData<UiState<Boolean>>(UiState.Loading)
+    val levelUp: LiveData<UiState<Boolean>> get() = _levelUp
 
     // 타이머 시작
     private val _timerEvent = SingleLiveEvent<Boolean>()
     val timerEvent: LiveData<Boolean> get() = _timerEvent
+
+    // 경험치 증가량, 맞힌 갯수 결과
+    private val _scoreInfo = MutableLiveData<UiState<ScoreUiModel>>(UiState.Loading)
+    val scoreInfo: LiveData<UiState<ScoreUiModel>> get() = _scoreInfo
 
     // 퀴즈 문제 받기
     fun getQuizListData() = baseViewModelScope.launch {
@@ -110,7 +118,6 @@ class QuizViewModel @Inject constructor(
         _quizStatus.postValue("answer") // 화면 해설 화면으로 전환
         _quizAnswer.postValue(data.answer) // 현재 문제 정답 갱신
         _explanation.postValue(data.explanation) // 현재 문제 해설 갱신
-        _levelUp.postValue(false) // 레벨업 여부 갱신
     }
 
     // 다음 퀴즈 문제
@@ -123,74 +130,93 @@ class QuizViewModel @Inject constructor(
     // 퀴즈 결과 받기
     fun getQuizResultData() = baseViewModelScope.launch {
         _quizResult.postValue(UiState.Loading)
+        _levelUp.postValue(UiState.Loading)
+        showLoading()
 
-        CoroutineScope(Dispatchers.Main).launch {
+        getQuizResultUseCase(_solveList.map { it.toDomain() }.toMutableList())
+            .onSuccess {
+                dismissLoading()
+                _scoreInfo.postValue(UiState.Success(it.toScoreUi()))
+                val quizResult = it.toUi()
+                var currentLevel = quizResult.level // 경험치 증가 후 레벨
+                var exp = quizResult.increaseScore // 경험치 증가량
+                var currentExp = quizResult.currentExp // 현재 경험치
 
-            withContext(Dispatchers.Main){
+                // 현재 경험치 프로그래스바에 표시
                 _quizResult.postValue(
                     UiState.Success(
                         QuizResultUiModel(
-                            7,
-                            80,
-                            1,
+                            currentExp,
+                            currentLevel,
                             0,
-                            listOf(100, 200, 300, 400, 500),
-                            "응애 삐약이"
+                            quizResult.expList,
+                            false
                         )
                     )
                 )
+                _levelUp.postValue(UiState.Success(false))
+
                 delay(1000)
-            }
 
-            withContext(Dispatchers.Main){
-                _quizResult.postValue(
-                    UiState.Success(
-                        QuizResultUiModel(
-                            7,
-                            20,
-                            2,
-                            80,
-                            listOf(100, 200, 300, 400, 500),
-                            "응아 삐약이"
+                // 경험치 증가에 따른 프로그레스바 표시
+                while (true) {
+                    val maxExp = quizResult.expList[currentLevel - 1]
+                    if (currentExp + exp < maxExp) { // 증가한 경험치가 최대 경험치보다 작으면 break
+                        if(exp > 0){
+                            _quizResult.postValue(
+                                UiState.Success(
+                                    QuizResultUiModel(
+                                        currentExp + exp,
+                                        currentLevel,
+                                        currentExp,
+                                        quizResult.expList,
+                                        true
+                                    )
+                                )
+                            )
+                        }
+                        _levelUp.postValue(UiState.Success(false))
+                        break
+                    } else {
+                        _levelUp.postValue(UiState.Success(true))
+                        _quizResult.postValue(
+                            UiState.Success(
+                                QuizResultUiModel(
+                                    maxExp,
+                                    currentLevel,
+                                    currentExp,
+                                    quizResult.expList,
+                                    true
+                                )
+                            )
                         )
-                    )
-                )
-                delay(1000)
-            }
-
-            withContext(Dispatchers.Main){
-                _quizResult.postValue(
-                    UiState.Success(
-                        QuizResultUiModel(
-                            7,
-                            200,
-                            5,
-                            20,
-                            listOf(100, 200, 300, 400, 500),
-                            "헬로 삐약이"
+                        exp = (currentExp + exp) - maxExp
+                        currentExp = 0
+                        currentLevel++
+                        delay(2500)
+                        _quizResult.postValue(
+                            UiState.Success(
+                                QuizResultUiModel(
+                                    0,
+                                    currentLevel,
+                                    currentExp,
+                                    quizResult.expList,
+                                    true
+                                )
+                            )
                         )
-                    )
-                )
+                    }
+                }
             }
-
-        }
-
-//        _quizResult.postValue(
-//            UiState.Success(
-//                QuizResultUiModel(
-//                    7,
-//                    80,
-//                    2,
-//                    10,
-//                    listOf(100, 200, 300, 400, 500),
-//                    "삐약 삐약이"
-//                )
-//            )
-//        )
+            .onError {
+                dismissLoading()
+                setError(2)
+            }
     }
 
     // 퀴즈 정보 및 사용자 답변 초기화
     fun initInfo() {
+        setError(-1)
         _quizStatus.postValue("question")
         _quizIndex.postValue(0)
         _quizAnswer.postValue(0)
@@ -199,6 +225,7 @@ class QuizViewModel @Inject constructor(
         _correct.postValue(false)
         _explanation.postValue("")
         _quizList.postValue(UiState.Loading)
+        _quizResult.postValue(UiState.Loading)
         _timerCount.postValue(60)
     }
 
@@ -214,8 +241,8 @@ class QuizViewModel @Inject constructor(
     override fun navigateHomeFragment() =
         _quizFinishSideEffect.postValue(QuizFinishSideEffects.NavigateHomeFragment)
 
-    override fun clickYes() = _quizSideEffect.postValue(QuizSideEffects.NavigateQuizFinishFragment)
-//        _quizSideEffect.postValue(QuizSideEffects.ClickYesButton)
+    override fun clickYes() =
+        _quizSideEffect.postValue(QuizSideEffects.ClickYesButton)
 
     override fun clickNo() = _quizSideEffect.postValue(QuizSideEffects.ClickNoButton)
 
