@@ -25,6 +25,7 @@
 
  -keep class com.kakao.sdk.**.model.* { <fields>; }
  -keep class * extends com.google.gson.TypeAdapter
+ -keep class com.d208.codespeed.data.remote.dto.** { *; }
 
  # https://github.com/square/okhttp/pull/6792
  -dontwarn org.bouncycastle.jsse.**
