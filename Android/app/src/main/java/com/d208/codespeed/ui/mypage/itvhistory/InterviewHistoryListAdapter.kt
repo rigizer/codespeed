@@ -8,6 +8,7 @@ import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import com.d208.codespeed.R
 import com.d208.codespeed.databinding.ItemInterviewHistoryListBinding
+import com.d208.codespeed.util.extension.toDate
 import com.github.mikephil.charting.components.XAxis
 import com.github.mikephil.charting.data.BarData
 import com.github.mikephil.charting.data.BarDataSet
@@ -15,16 +16,22 @@ import com.github.mikephil.charting.data.BarEntry
 import com.github.mikephil.charting.formatter.IndexAxisValueFormatter
 import com.github.mikephil.charting.formatter.ValueFormatter
 
-class InterviewHistoryListAdapter(val context: Context, val data: List<InterviewHistoryDto>): RecyclerView.Adapter<InterviewHistoryListAdapter.InterviewHistoryViewHolder>() {
+class InterviewHistoryListAdapter(val context: Context, val data: List<InterviewHistoryModel>, val viewModel: InterviewHistoryViewModel): RecyclerView.Adapter<InterviewHistoryListAdapter.InterviewHistoryViewHolder>() {
     inner class InterviewHistoryViewHolder(val binding: ItemInterviewHistoryListBinding): RecyclerView.ViewHolder(binding.root) {
-        fun bind(interviewHistoryData: InterviewHistoryDto) {
+        fun bind(interviewHistoryData: InterviewHistoryModel, position: Int) {
             binding.apply {
+                onClickListener = viewModel
+                vm = viewModel
+                interviewResultList = interviewHistoryData.resultList
+
                 setGraph(binding)
 
                 hbcInterviewHistoryScore.apply {
                     data = createChartData(interviewHistoryData.scoreList.toIntArray().reversedArray())
                     invalidate()
                 }
+
+                tvInterviewHistoryDate.text = (interviewHistoryData.createdAt * 1000).toDate()
 
                 cirInterviewHistory1.setAttrs(interviewHistoryData.resultList[0].result)
                 cirInterviewHistory2.setAttrs(interviewHistoryData.resultList[1].result)
@@ -39,7 +46,7 @@ class InterviewHistoryListAdapter(val context: Context, val data: List<Interview
 
     override fun onBindViewHolder(holder: InterviewHistoryViewHolder, position: Int) {
         holder.apply {
-            bind(data[position])
+            bind(data[position], position)
         }
     }
 
