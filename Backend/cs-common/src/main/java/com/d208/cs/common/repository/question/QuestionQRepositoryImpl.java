@@ -1,5 +1,6 @@
 package com.d208.cs.common.repository.question;
 
+import com.d208.cs.common.entity.member.Member;
 import com.d208.cs.common.entity.question.Question;
 import com.querydsl.core.QueryResults;
 import com.querydsl.core.types.Order;
@@ -18,6 +19,7 @@ import java.util.List;
 import static com.d208.cs.common.entity.question.QAnswer.answer;
 import static com.d208.cs.common.entity.question.QQuestion.question;
 import static com.d208.cs.common.entity.category.QCategory.category;
+import static com.d208.cs.common.entity.question.QQuestionBookmark.questionBookmark;
 import static com.d208.cs.common.entity.question.QQuestionLike.questionLike;
 
 @Repository
@@ -51,6 +53,26 @@ public class QuestionQRepositoryImpl implements QuestionQRepository {
                 .leftJoin(answer)
                 .on(question.id.eq(answer.question.id))
                 .where(category.id.in(filter))
+                .groupBy(question.id)
+                .offset(pageable.getOffset())
+                .limit(pageable.getPageSize())
+                .orderBy(setOrderBy(pageable))
+                .fetchResults();
+
+        return new PageImpl<>(result.getResults(), pageable, result.getTotal());
+    }
+
+    @Override
+    public Page<Question> findAllByBookmark(Member member, Pageable pageable) {
+        QueryResults<Question> result = queryFactory
+                .selectFrom(question)
+                .leftJoin(questionLike)
+                .on(question.id.eq(questionLike.question.id))
+                .leftJoin(answer)
+                .on(question.id.eq(answer.question.id))
+                .leftJoin(questionBookmark)
+                .on(question.id.eq(questionBookmark.question.id))
+                .where(questionBookmark.member.eq(member))
                 .groupBy(question.id)
                 .offset(pageable.getOffset())
                 .limit(pageable.getPageSize())
