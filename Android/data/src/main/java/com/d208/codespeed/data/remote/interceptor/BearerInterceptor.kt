@@ -8,6 +8,9 @@ import com.d208.codespeed.data.remote.createErrorException
 import com.d208.codespeed.data.remote.createErrorResponse
 import com.d208.codespeed.domain.onError
 import com.d208.codespeed.domain.onSuccess
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import okhttp3.Interceptor
 import okhttp3.Response
@@ -51,7 +54,7 @@ internal class BearerInterceptor @Inject constructor(
                             }
                         }
                         .onError {
-                            authSharedPreference.clearAuthPreference() 
+                            authSharedPreference.clearAuthPreference()
                         }
                 }
             } else {
