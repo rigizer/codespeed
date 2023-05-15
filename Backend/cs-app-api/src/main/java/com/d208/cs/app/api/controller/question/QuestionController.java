@@ -78,6 +78,27 @@ public class QuestionController {
                 .build();
     }
 
+    @GetMapping("/bookmark/{page}/{rowPerPage}")
+    @Operation(summary = "질문 북마크 내역", description = "질문 북마크 내역")
+    @Parameters({
+            @Parameter(name = "page", description = "페이지 번호 (0부터 시작)")
+            ,@Parameter(name = "rowPerPage", description = "페이지 당 아이템 수")
+    })
+    public DataResponseDTO<?> getBookmarkHistory(
+            @AuthenticationPrincipal MemberDetails memberDetails
+            ,@PathVariable(name = "page") int page
+            ,@PathVariable(name = "rowPerPage") int rowPerPage
+    ) {
+        Page<QuestionResponseDTO> bookmarkHistory = questionService.getBookmarkHistory(memberDetails.getMember(), page, rowPerPage);
+
+        return DataResponseDTO.builder()
+                .status(HttpStatus.OK.value())
+                .statusName(HttpStatus.OK.name())
+                .message("질문 북마크 내역을 정상적으로 조회했습니다")
+                .data(bookmarkHistory)
+                .build();
+    }
+
     @PostMapping()
     @Operation(summary = "질문 등록", description = "신규 질문을 등록합니다")
     public DataResponseDTO<?> insert(
