@@ -10,6 +10,7 @@ import com.d208.cs.common.entity.question.Question;
 import com.d208.cs.common.entity.question.QuestionBookmark;
 import com.d208.cs.common.entity.question.QuestionLike;
 import com.d208.cs.common.repository.category.CategoryRepository;
+import com.d208.cs.common.repository.member.MemberRepository;
 import com.d208.cs.common.repository.question.AnswerRepository;
 import com.d208.cs.common.repository.question.QuestionBookmarkRepository;
 import com.d208.cs.common.repository.question.QuestionLikeRepository;
@@ -26,6 +27,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -39,6 +41,7 @@ public class QuestionService implements BoardServiceWithFilter {
     private final QuestionBookmarkRepository questionBookmarkRepository;
     private final CategoryRepository categoryRepository;
     private final AnswerRepository answerRepository;
+    private final MemberRepository memberRepository;
 
     @Override
     public Page<QuestionResponseDTO> getList(Member member, int page, int rowPerPage, int orderBy, String categoryFilter) {
@@ -101,6 +104,45 @@ public class QuestionService implements BoardServiceWithFilter {
         } catch (RuntimeException e) {
             throw new RuntimeException("글 목록 조회이(가) 실패했습니다");
         }
+    }
+
+    public Page<QuestionResponseDTO> getBookmarkHistory(Member member, int page, int rowPerPage) {
+        memberRepository.findById(member.getId()).orElseThrow(() -> {
+            throw new NoSuchElementException("해당하는 사용자를 찾을 수 없습니다");
+        });
+
+        return questionRepository.findAllByBookmark(
+            member
+            ,BoardUtils.pageRequestInit(
+                page
+                ,rowPerPage
+                ,BoardUtils.SORT_BY_ID
+                ,BoardUtils.ORDER_BY_DESC
+            )
+        ).map(question -> {
+            int likeCnt = Long.valueOf(questionLikeRepository.countByQuestion(question)).intValue();
+            Optional<QuestionLike> questionLike = questionLikeRepository.findByQuestionAndMember(question, member);
+
+            int bookmarkCnt = Long.valueOf(questionBookmarkRepository.countByQuestion(question)).intValue();
+            Optional<QuestionBookmark> questionBookmark = questionBookmarkRepository.findByQuestionAndMember(question, member);
+
+            int answerCnt = answerRepository.countByQuestion(question);
+
+            return QuestionResponseDTO.builder()
+                    .id(question.getId())
+                    .isWriter(question.getMember().getId() == member.getId())
+                    .memberNickname(question.getMember().getNickname())
+                    .profileImg(question.getMember().getProfileImg())
+                    .categoryId(question.getCategory().getId())
+                    .title(question.getTitle())
+                    .isDeleted(question.isDeleted())
+                    .likeCnt(likeCnt)
+                    .isLike(questionLike.isPresent())
+                    .bookmarkCnt(bookmarkCnt)
+                    .isBookmark(questionBookmark.isPresent())
+                    .answerCnt(answerCnt)
+                    .build();
+        });
     }
 
     private String setOrderBy(int orderBy) {
