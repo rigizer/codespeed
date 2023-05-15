@@ -1,6 +1,8 @@
 package com.d208.codespeed.ui.home
 
 import android.content.Context
+import android.os.Bundle
+import android.util.Log
 import androidx.activity.OnBackPressedCallback
 import androidx.fragment.app.viewModels
 import com.d208.codespeed.R
@@ -8,6 +10,8 @@ import com.d208.codespeed.databinding.FragmentHomeBinding
 import com.d208.codespeed.ui.activities.MainActivity
 import com.d208.codespeed.ui.base.BaseFragment
 import com.d208.codespeed.ui.base.ErrorDialog
+import com.d208.codespeed.util.PermissionUtil
+import com.gun0912.tedpermission.PermissionListener
 import dagger.hilt.android.AndroidEntryPoint
 
 private const val TAG = "HomeFragment_코드스피드"
@@ -84,5 +88,20 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
         binding.rvHome.itemAnimator = null
         binding.rvHome.adapter = homeAdapter
         viewModel.getUserInfoData()
+
+        if (viewModel.getIsFirstAccessData()) {
+            viewModel.setIsFirstAccessData(false)
+            PermissionDialog(requireContext()).show()
+
+            PermissionUtil.getNotificationPermission(object : PermissionListener {
+                override fun onPermissionGranted() {
+                    toastMessage("알림 권한이 설정되었습니다.")
+                }
+
+                override fun onPermissionDenied(deniedPermissions: MutableList<String>?) {
+                    toastMessage("알림 권한이 거부되었습니다.")
+                }
+            })
+        }
     }
 }
