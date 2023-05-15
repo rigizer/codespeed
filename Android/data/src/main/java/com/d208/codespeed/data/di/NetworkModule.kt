@@ -51,8 +51,8 @@ internal object NetworkModule {
             .readTimeout(5, TimeUnit.SECONDS)
             .connectTimeout(5, TimeUnit.SECONDS)
             .writeTimeout(10, TimeUnit.SECONDS)
-            .addInterceptor(authInterceptor)
-            .addNetworkInterceptor(bearerInterceptor)
+            .addNetworkInterceptor(authInterceptor)
+            .addInterceptor(bearerInterceptor)
             .addInterceptor(HttpLoggingInterceptor().setLevel(HttpLoggingInterceptor.Level.BODY))
             .build()
     }
@@ -67,7 +67,7 @@ internal object NetworkModule {
             .readTimeout(5, TimeUnit.SECONDS)
             .connectTimeout(5, TimeUnit.SECONDS)
             .writeTimeout(10, TimeUnit.SECONDS)
-            .addInterceptor(refreshInterceptor)
+            .addNetworkInterceptor(refreshInterceptor)
             .addInterceptor(getLoggingInterceptor())
             .build()
     }
