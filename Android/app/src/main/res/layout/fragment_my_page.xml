@@ -186,6 +186,7 @@
             android:paddingHorizontal="20dp"
             android:text="@string/title_my_page_interview_history"
             android:textColor="@color/black"
+            android:visibility="gone"
             onSingleClick="@{() -> onClickListener.navigateInterviewHistoryFragment()}"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
