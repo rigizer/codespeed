@@ -20,7 +20,7 @@ class DeleteAccountDialogFragment
 
     override fun initStartView() {
         with(binding){
-            vm = viewModel
+            onClickListener = viewModel
         }
     }
 
