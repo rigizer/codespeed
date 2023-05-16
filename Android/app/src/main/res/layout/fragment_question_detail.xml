@@ -1,0 +1,365 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <data>
+        <variable
+            name="vm"
+            type="com.d208.codespeed.ui.question.detail.QuestionDetailViewModel" />
+        <variable
+            name="onClickListener"
+            type="com.d208.codespeed.ui.question.detail.QuestionDetailHandler" />
+    </data>
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <include
+            android:id="@+id/layout_toolbar"
+            layout="@layout/common_toolbar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/cl_fragment_question_detail_top"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:layout_constraintTop_toBottomOf="@+id/layout_toolbar">
+
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:id="@+id/cl_fragment_question_detail_question"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:layout_marginStart="20dp"
+                android:layout_marginEnd="20dp"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintBottom_toTopOf="@+id/cl_fragment_question_detail_bar">
+
+                <androidx.constraintlayout.widget.ConstraintLayout
+                    android:id="@+id/cl_fragment_question_detail_profile"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintLeft_toLeftOf="parent">
+
+                    <ImageView
+                        android:id="@+id/iv_fragment_question_detail_profile"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        app:profileImgOnlyUrl="@{vm.questionContent.profileImg}"
+                        app:layout_constraintTop_toTopOf="parent"
+                        app:layout_constraintLeft_toLeftOf="parent"/>
+
+                    <TextView
+                        android:id="@+id/tv_fragment_question_detail_nickname"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:layout_marginBottom="2dp"
+                        android:text="@{vm.questionContent.memberNickname}"
+                        android:textColor="@color/black"
+                        style="@style/TextViewBold.Size14"
+                        app:layout_constraintTop_toTopOf="parent"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintLeft_toRightOf="@+id/iv_fragment_question_detail_profile"/>
+
+                </androidx.constraintlayout.widget.ConstraintLayout>
+
+                <ImageView
+                    android:id="@+id/iv_fragment_question_detail_bookmark"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:layout_marginEnd="8dp"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintRight_toRightOf="parent"
+                    app:bookmarkImage="@{vm.bookmarkState}"
+                    app:onSingleClick="@{() -> onClickListener.bookMarkClickEvent()}"/>
+
+                <androidx.constraintlayout.widget.ConstraintLayout
+                    android:id="@+id/cl_fragment_question_detail_content"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="18dp"
+                    android:layout_marginStart="4dp"
+                    app:layout_constraintTop_toBottomOf="@+id/cl_fragment_question_detail_profile">
+
+                    <TextView
+                        android:id="@+id/tv_fragment_question_detail_category"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@{vm.questionContent.categoryName}"
+                        android:textColor="@color/emerald_500"
+                        style="@style/TextViewBold.Size14"
+                        app:layout_constraintTop_toTopOf="parent"
+                        app:layout_constraintLeft_toLeftOf="parent"/>
+
+                    <TextView
+                        android:id="@+id/tv_fragment_question_detail_content"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:text="@{vm.questionContent.title}"
+                        android:textColor="@color/black"
+                        style="@style/TextViewRegular.Size16"
+                        app:layout_constraintTop_toBottomOf="@+id/tv_fragment_question_detail_category"
+                        app:layout_constraintLeft_toLeftOf="parent"/>
+
+                </androidx.constraintlayout.widget.ConstraintLayout>
+
+            </androidx.constraintlayout.widget.ConstraintLayout>
+
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:id="@+id/cl_fragment_question_detail_bar"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="34dp"
+                app:layout_constraintTop_toBottomOf="@+id/cl_fragment_question_detail_question">
+
+                <androidx.constraintlayout.widget.ConstraintLayout
+                    android:id="@+id/cl_fragment_question_detail_recommend"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:padding="12dp"
+                    android:background="@color/emerald_100"
+                    app:layout_constraintHorizontal_bias="1"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintLeft_toLeftOf="parent"
+                    app:layout_constraintRight_toLeftOf="@+id/cl_fragment_question_detail_comment"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:onSingleClick="@{() -> onClickListener.recommendClickEvent()}">
+
+                    <ImageView
+                        android:id="@+id/iv_fragment_question_detail_recommend"
+                        android:layout_width="14dp"
+                        android:layout_height="14dp"
+                        app:layout_constraintHorizontal_chainStyle="packed"
+                        app:layout_constraintTop_toTopOf="parent"
+                        app:layout_constraintLeft_toLeftOf="parent"
+                        app:layout_constraintRight_toLeftOf="@+id/tv_fragment_question_detail_recommend"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:recommendImage="@{vm.recommendState}"/>
+
+                    <TextView
+                        android:id="@+id/tv_fragment_question_detail_recommend"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:layout_marginEnd="4dp"
+                        android:text="@string/title_recommend"
+                        android:textColor="@color/black"
+                        app:layout_constraintTop_toTopOf="parent"
+                        app:layout_constraintLeft_toRightOf="@+id/iv_fragment_question_detail_recommend"
+                        app:layout_constraintRight_toLeftOf="@+id/tv_fragment_question_detail_recommend_cnt"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        style="@style/TextViewBold.Size12"/>
+
+                    <TextView
+                        android:id="@+id/tv_fragment_question_detail_recommend_cnt"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@{vm.recommendCnt.toString()}"
+                        android:textColor="@color/emerald_500"
+                        app:layout_constraintTop_toTopOf="parent"
+                        app:layout_constraintLeft_toRightOf="@+id/tv_fragment_question_detail_recommend"
+                        app:layout_constraintRight_toRightOf="parent"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        style="@style/TextViewBold.Size12"/>
+
+                </androidx.constraintlayout.widget.ConstraintLayout>
+
+                <androidx.constraintlayout.widget.ConstraintLayout
+                    android:id="@+id/cl_fragment_question_detail_comment"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:padding="12dp"
+                    android:background="@color/emerald_200"
+                    app:layout_constraintHorizontal_bias="1"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintLeft_toRightOf="@+id/cl_fragment_question_detail_recommend"
+                    app:layout_constraintRight_toRightOf="parent"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:onSingleClick="@{() -> onClickListener.commentClickEvent()}">
+
+                    <TextView
+                        android:id="@+id/tv_fragment_question_detail_comment"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:layout_marginEnd="4dp"
+                        android:text="@string/title_comment"
+                        android:textColor="@color/black"
+                        app:layout_constraintHorizontal_chainStyle="packed"
+                        app:layout_constraintTop_toTopOf="parent"
+                        app:layout_constraintLeft_toLeftOf="parent"
+                        app:layout_constraintRight_toLeftOf="@+id/tv_fragment_question_detail_comment_cnt"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        style="@style/TextViewBold.Size12"/>
+
+                    <TextView
+                        android:id="@+id/tv_fragment_question_detail_comment_cnt"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@{vm.questionContent.answerCnt.toString()}"
+                        android:textColor="@color/emerald_500"
+                        app:layout_constraintTop_toTopOf="parent"
+                        app:layout_constraintLeft_toRightOf="@+id/tv_fragment_question_detail_comment"
+                        app:layout_constraintRight_toRightOf="parent"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        style="@style/TextViewBold.Size12"/>
+
+                </androidx.constraintlayout.widget.ConstraintLayout>
+
+            </androidx.constraintlayout.widget.ConstraintLayout>
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
+        <androidx.cardview.widget.CardView
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_margin="20dp"
+            app:cardCornerRadius="12dp"
+            app:layout_constraintTop_toBottomOf="@+id/cl_fragment_question_detail_top"
+            app:layout_constraintBottom_toBottomOf="parent">
+
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:id="@+id/cl_fragment_question_detail_best_anaswer"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_margin="20dp"
+                app:answerVisibility="@{vm.bestAnswerState}">
+
+                <TextView
+                    android:id="@+id/tv_fragment_question_detail_best_anaswer_title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/title_best_answer"
+                    android:textColor="@color/black"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintLeft_toLeftOf="parent"
+                    style="@style/TextViewBold.Size14"/>
+
+                <TextView
+                    android:id="@+id/tv_fragment_question_detail_best_anaswer_content"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="20dp"
+                    android:text="@{vm.bestAnswer.content}"
+                    android:textColor="@color/black"
+                    app:layout_constraintTop_toBottomOf="@+id/tv_fragment_question_detail_best_anaswer_title"
+                    style="@style/TextViewRegular.Size14"/>
+
+                <androidx.constraintlayout.widget.ConstraintLayout
+                    android:id="@+id/cl_fragment_question_detail_writer"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    app:layout_constraintRight_toRightOf="parent"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:answerVisibility="@{vm.bestAnswerState}">
+
+                    <TextView
+                        android:id="@+id/tv_fragment_question_detail_writer_writtenby"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/content_writer"
+                        android:textColor="@color/black"
+                        app:layout_constraintTop_toTopOf="parent"
+                        app:layout_constraintRight_toLeftOf="@+id/cl_fragment_question_detail_writer_profile"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        style="@style/TextViewBold.Size12"/>
+
+                    <androidx.constraintlayout.widget.ConstraintLayout
+                        android:id="@+id/cl_fragment_question_detail_writer_profile"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        app:layout_constraintTop_toTopOf="parent"
+                        app:layout_constraintLeft_toRightOf="@+id/tv_fragment_question_detail_writer_writtenby">
+
+                        <ImageView
+                            android:id="@+id/iv_fragment_question_detail_writer_profile"
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            app:profileImgOnlyUrl="@{vm.bestAnswer.profileImg}"
+                            app:layout_constraintTop_toTopOf="parent"
+                            app:layout_constraintLeft_toLeftOf="parent"/>
+
+                        <TextView
+                            android:id="@+id/tv_fragment_question_detail_writer_nickname"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="4dp"
+                            android:layout_marginBottom="2dp"
+                            android:text="@{vm.bestAnswer.memberNickname}"
+                            android:textColor="@color/black"
+                            style="@style/TextViewBold.Size12"
+                            app:layout_constraintTop_toTopOf="parent"
+                            app:layout_constraintBottom_toBottomOf="parent"
+                            app:layout_constraintLeft_toRightOf="@+id/iv_fragment_question_detail_writer_profile"/>
+
+                    </androidx.constraintlayout.widget.ConstraintLayout>
+
+                </androidx.constraintlayout.widget.ConstraintLayout>
+
+            </androidx.constraintlayout.widget.ConstraintLayout>
+
+
+
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:id="@+id/cl_fragment_question_detail_noanaswer"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_margin="20dp"
+                app:noAnswerVisibility="@{vm.bestAnswerState}">
+
+                <ImageView
+                    android:id="@+id/iv_fragment_question_detail_noanaswer"
+                    android:layout_width="80dp"
+                    android:layout_height="80dp"
+                    android:src="@drawable/ic_bbiyak_cry"
+                    app:layout_constraintVertical_chainStyle="packed"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintLeft_toLeftOf="parent"
+                    app:layout_constraintRight_toRightOf="parent"
+                    app:layout_constraintBottom_toTopOf="@+id/tv_fragment_question_detail_noanaswer"/>
+
+                <TextView
+                    android:id="@+id/tv_fragment_question_detail_noanaswer"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="20dp"
+                    android:gravity="center"
+                    android:text="@string/content_noanswer"
+                    android:textColor="@color/black"
+                    app:layout_constraintTop_toBottomOf="@+id/iv_fragment_question_detail_noanaswer"
+                    app:layout_constraintLeft_toLeftOf="parent"
+                    app:layout_constraintRight_toRightOf="parent"
+                    app:layout_constraintBottom_toTopOf="@id/tv_fragment_question_detail_noanaswer_content"
+                    style="@style/TextViewRegular.Size16"/>
+
+                <TextView
+                    android:id="@+id/tv_fragment_question_detail_noanaswer_content"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:gravity="center"
+                    android:text="@string/contet_noanswer_hero"
+                    android:textColor="@color/black"
+                    app:layout_constraintTop_toBottomOf="@+id/tv_fragment_question_detail_noanaswer"
+                    app:layout_constraintLeft_toLeftOf="parent"
+                    app:layout_constraintRight_toRightOf="parent"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    style="@style/TextViewRegular.Size14"/>
+
+            </androidx.constraintlayout.widget.ConstraintLayout>
+
+        </androidx.cardview.widget.CardView>
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+</layout>

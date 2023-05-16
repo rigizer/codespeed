@@ -21,12 +21,19 @@ android {
         applicationId "com.d208.codespeed"
         minSdk 21
         targetSdk 33
-        versionCode 1
+        versionCode 2
         versionName "1.0"
 
         resValue "string", "KAKAO_NATIVE_KEY", properties['kakao.native.key']
         resValue "string", "KAKAO_MANIFEST_KEY", properties['kakao.manifest.key']
+        resValue "string", "NAVER_CLIENT_ID", properties['naver.client.id']
+        resValue "string", "NAVER_CLIENT_SECRET", properties['naver.client.secret']
+        resValue "string", "GOOGLE_CLIENT_ID" , properties['google.client.id']
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+
+        ndk {
+            abiFilters 'arm64-v8a', 'armeabi-v7a'
+        }
     }
 
     buildTypes {
@@ -81,8 +88,12 @@ dependencies {
     implementation libs.glide
     kapt libs.glide.compiler
 
+    // naver clova
+    implementation libs.clova.csr
+
     // lottie
     implementation libs.lottie
+    implementation libs.lottie.dialog
 
     // Camera X
     implementation libs.bundles.camerax
@@ -92,6 +103,12 @@ dependencies {
 
     // Ted Permission
     implementation libs.tedpermission
+
+    // shimmer
+    implementation libs.shimmer
+
+    // progressbar
+    implementation libs.round.corner.progressbar
 
     // junit
     testImplementation libs.junit

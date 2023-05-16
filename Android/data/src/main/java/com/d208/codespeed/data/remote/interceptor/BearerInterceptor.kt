@@ -1,5 +1,6 @@
 package com.d208.codespeed.data.remote.interceptor
 
+import android.util.Log
 import com.d208.codespeed.data.api.AuthApi
 import com.d208.codespeed.data.api.handleApi
 import com.d208.codespeed.data.preferences.AuthSharedPreference
@@ -7,6 +8,9 @@ import com.d208.codespeed.data.remote.createErrorException
 import com.d208.codespeed.data.remote.createErrorResponse
 import com.d208.codespeed.domain.onError
 import com.d208.codespeed.domain.onSuccess
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import okhttp3.Interceptor
 import okhttp3.Response
@@ -20,6 +24,8 @@ import javax.inject.Inject
    * 사용시 주석 풀고 사용하기
 */
 
+private const val TAG = "코스_ BearerInterceptor"
+
 internal class BearerInterceptor @Inject constructor(
     private val authApi: AuthApi,
     private val authSharedPreference: AuthSharedPreference
@@ -30,31 +36,33 @@ internal class BearerInterceptor @Inject constructor(
         var accessToken = ""
         val request = chain.request()
         val response = chain.proceed(request)
-        if (response.code == 400 || response.code == 403) {
+
+        if (response.code == 400 || response.code == 401 || response.code == 403 || response.code == 500) {
 
             val requestUrl = request.url.toString()
             val errorResponse = response.body?.string()?.let { createErrorResponse(it) }
             val errorException = createErrorException(requestUrl, response.code, errorResponse)
 
-            if (errorResponse?.code == 102) {
+            if (errorResponse?.code == 401) {
                 runBlocking {
                     //토큰 갱신 api 호출
-                    handleApi { authApi.tokenRefresh(authSharedPreference.refreshToken ?: "") }
+                    handleApi { authApi.tokenRefresh() }
                         .onSuccess {
                             it.result?.let { response ->
                                 authSharedPreference.accessToken = response.accessToken
-                                authSharedPreference.refreshToken = response.refreshToken
                                 accessToken = response.accessToken ?: ""
                             }
                         }
-                        .onError { authSharedPreference.clearAuthPreference() }
+                        .onError {
+                            authSharedPreference.clearAuthPreference()
+                        }
                 }
             } else {
                 errorException?.let { throw it }
                 return response
             }
             val newRequest =
-                chain.request().newBuilder().addHeader("Authorization", accessToken).build()
+                chain.request().newBuilder().addHeader("Authorization", "Bearer $accessToken").build()
             return chain.proceed(newRequest)
         } else {
             return response

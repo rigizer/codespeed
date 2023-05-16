@@ -1,6 +1,6 @@
 package com.d208.codespeed.ui.mypage.delete_account
 
 interface DeleteAccountEventHandler {
-    fun deleteAccount()
-    fun cancel()
+    fun deleteAccountClickEvent()
+    fun cancelClickEvent()
 }

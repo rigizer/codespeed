@@ -3,6 +3,7 @@ package com.d208.codespeed.data.di
 import com.d208.codespeed.data.api.AuthApi
 import com.d208.codespeed.data.remote.interceptor.AuthInterceptor
 import com.d208.codespeed.data.preferences.AuthSharedPreference
+import com.d208.codespeed.data.remote.interceptor.AuthRefreshInterceptor
 import com.d208.codespeed.data.remote.interceptor.BearerInterceptor
 import dagger.Module
 import dagger.Provides
@@ -17,14 +18,15 @@ import java.util.concurrent.TimeUnit
 import javax.inject.Named
 import javax.inject.Singleton
 
-
 @Module
 @InstallIn(SingletonComponent::class)
 internal object NetworkModule {
 
     // 로컬 서버, 싸피 서버 URL
-    private const val BASE_URL = "http://j8d204.p.ssafy.io/rumeet/"
-    private const val BASE_URL_3 = "http://192.168.137.166:8080/rumeet/"
+    //private const val BASE_URL = "https://code-speed.com/api/v1/"
+    private const val BASE_URL = "https://develop.code-speed.com/api/v1/"  // 배포서버
+    //private const val BASE_URL = "http://192.168.100.163:8081/api/v1/"  // 용준서버
+    //private const val BASE_URL = "http://192.168.100.80:8081/api/v1/"  // 재용서버
 
     @Provides
     @Singleton
@@ -49,9 +51,24 @@ internal object NetworkModule {
             .readTimeout(5, TimeUnit.SECONDS)
             .connectTimeout(5, TimeUnit.SECONDS)
             .writeTimeout(10, TimeUnit.SECONDS)
-            .addInterceptor(authInterceptor)
-            .addNetworkInterceptor(bearerInterceptor)
+            .addNetworkInterceptor(authInterceptor)
+            .addInterceptor(bearerInterceptor)
             .addInterceptor(HttpLoggingInterceptor().setLevel(HttpLoggingInterceptor.Level.BODY))
+            .build()
+    }
+
+    @Provides
+    @Singleton
+    @Named("RefreshHttpClient")
+    fun provideRefreshHttpClient(
+        refreshInterceptor: AuthRefreshInterceptor
+    ): OkHttpClient {
+        return OkHttpClient.Builder()
+            .readTimeout(5, TimeUnit.SECONDS)
+            .connectTimeout(5, TimeUnit.SECONDS)
+            .writeTimeout(10, TimeUnit.SECONDS)
+            .addNetworkInterceptor(refreshInterceptor)
+            .addInterceptor(getLoggingInterceptor())
             .build()
     }
 
@@ -72,6 +89,13 @@ internal object NetworkModule {
         return AuthInterceptor(authSharedPreference)
     }
 
+    @Provides
+    @Singleton
+    fun provideXRefreshTokenInterceptor(
+        authSharedPreference: AuthSharedPreference
+    ): AuthRefreshInterceptor {
+        return AuthRefreshInterceptor(authSharedPreference)
+    }
 
     @Provides
     @Singleton
@@ -92,6 +116,19 @@ internal object NetworkModule {
     @Named("Auth")
     fun provideAuthRetrofit(
         @Named("AuthHttpClient") okHttpClient: OkHttpClient
+    ): Retrofit =
+        Retrofit.Builder()
+            .baseUrl(BASE_URL)
+            .client(okHttpClient)
+            .addConverterFactory(GsonConverterFactory.create())
+            .addConverterFactory(ScalarsConverterFactory.create())
+            .build()
+
+    @Provides
+    @Singleton
+    @Named("Refresh")
+    fun provideRefreshRetrofit(
+        @Named("RefreshHttpClient") okHttpClient: OkHttpClient
     ): Retrofit =
         Retrofit.Builder()
             .baseUrl(BASE_URL)

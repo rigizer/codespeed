@@ -1,20 +1,27 @@
 package com.d208.codespeed.ui.interview
 
+import android.content.Context
 import android.graphics.Typeface
+import androidx.appcompat.widget.Toolbar
 import androidx.core.content.ContextCompat
 import androidx.navigation.fragment.navArgs
 import androidx.navigation.navGraphViewModels
 import com.d208.codespeed.R
 import com.d208.codespeed.databinding.FragmentInterviewFinishBinding
+import com.d208.codespeed.ui.activities.MainActivity
 import com.d208.codespeed.ui.base.BaseFragment
+import com.d208.codespeed.ui.base.ErrorDialog
 import com.github.mikephil.charting.components.XAxis.XAxisPosition
 import com.github.mikephil.charting.data.BarData
 import com.github.mikephil.charting.data.BarDataSet
 import com.github.mikephil.charting.data.BarEntry
 import com.github.mikephil.charting.formatter.IndexAxisValueFormatter
 import com.github.mikephil.charting.formatter.ValueFormatter
+import dagger.hilt.android.AndroidEntryPoint
 
 private const val TAG = "InterviewFinish_코드스피드"
+
+@AndroidEntryPoint
 class InterviewFinishFragment : BaseFragment<FragmentInterviewFinishBinding, InterviewViewModel>() {
     override val layoutResourceId: Int = R.layout.fragment_interview_finish
     override val viewModel: InterviewViewModel by navGraphViewModels(R.id.interviewGraph) {
@@ -22,18 +29,51 @@ class InterviewFinishFragment : BaseFragment<FragmentInterviewFinishBinding, Int
     }
     val args: InterviewFinishFragmentArgs by navArgs()
 
+    private lateinit var mainActivity: MainActivity
+
+    override fun onAttach(context: Context) {
+        super.onAttach(context)
+        mainActivity = context as MainActivity
+    }
+
     override fun initStartView() {
+        with(binding){
+            vm = viewModel
+            onClickListener = viewModel
+        }
     }
 
     override fun initDataBinding() {
+        viewModel.interviewSideEffects.observe(viewLifecycleOwner){
+            when(it){
+                is InterviewSideEffects.NavigateFirstDetailFragment -> navigate(InterviewFinishFragmentDirections.actionInterviewFinishFragmentToInterviewDetailFragment())
+                is InterviewSideEffects.NavigateSecondDetailFragment -> navigate(InterviewFinishFragmentDirections.actionInterviewFinishFragmentToInterviewDetailFragment())
+                is InterviewSideEffects.NavigateThirdDetailFragment -> navigate(InterviewFinishFragmentDirections.actionInterviewFinishFragmentToInterviewDetailFragment())
+                is InterviewSideEffects.NavigateHomerFragment -> navigate(InterviewFinishFragmentDirections.actionInterviewFinishFragmentToHomeFragment())
+            }
+        }
+
+        viewModel.errorFunction.observe(viewLifecycleOwner){
+            when(it){
+                3 -> showErrorDialog(dialog = ErrorDialog(mainActivity) { viewModel.getInterviewResultData()}, viewLifecycleOwner)
+            }
+        }
     }
 
     override fun initAfterBinding() {
         initBarChart()
+        initToolbar()
         prepareChartData(createChartData(args.attitudeResultList.reversedArray()))
+        viewModel.getInterviewResultData()
     }
 
-
+    private fun initToolbar() {
+        val toolbar: Toolbar = binding.layoutToolbar.tbToolbar
+        toolbar.setTitleTextColor(ContextCompat.getColor(requireContext(), R.color.white))
+        toolbar.initToolbar("면접 결과", isBlack = false, isBackAvailable = true) {
+            popBackStack()
+        }
+    }
 
     private fun initBarChart() {
         val chart = binding.hbcInterviewFinishScore

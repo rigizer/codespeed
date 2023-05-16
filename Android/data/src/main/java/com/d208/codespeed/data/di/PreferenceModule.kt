@@ -1,6 +1,7 @@
 package com.d208.codespeed.data.di
 
 import android.content.Context
+import com.d208.codespeed.data.preferences.AppInfoSharedPreference
 import com.d208.codespeed.data.preferences.AuthSharedPreference
 import dagger.Module
 import dagger.Provides
@@ -16,5 +17,11 @@ internal object PreferenceModule {
     @Singleton
     fun providesAuthSharedPreference(@ApplicationContext context: Context): AuthSharedPreference {
         return AuthSharedPreference(context)
+    }
+
+    @Provides
+    @Singleton
+    fun providesAppInfoSharedPreference(@ApplicationContext context: Context): AppInfoSharedPreference {
+        return AppInfoSharedPreference(context)
     }
 }

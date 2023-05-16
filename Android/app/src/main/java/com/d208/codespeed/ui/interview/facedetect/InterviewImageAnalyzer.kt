@@ -41,7 +41,7 @@ class InterviewImageAnalyzer : ImageAnalysis.Analyzer {
     }
 
     private fun onFailure(e: Exception) {
-        Log.w(TAG, "Face Detector failed.$e")
+//        Log.w(TAG, "Face Detector failed.$e")
     }
 
     @SuppressLint("UnsafeExperimentalUsageError")
