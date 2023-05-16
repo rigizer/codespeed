@@ -88,6 +88,10 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding, InterviewViewMo
         }
 
         releaseVoice()
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
 
         if (timer != null) {
             timer!!.cancel()

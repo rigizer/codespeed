@@ -96,6 +96,7 @@
                     android:progress="60"
                     android:max="60"
                     android:layout_gravity="center"
+                    app:indicatorDirectionCircular="counterclockwise"
                     app:trackThickness="12dp"
                     app:indicatorColor="@color/emerald_400"
                     app:trackColor="@color/grey_300"
