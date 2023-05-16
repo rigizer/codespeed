@@ -63,7 +63,7 @@ class QuestionBoardFragment: BaseFragment<FragmentQuestionBoardBinding, Question
                         binding.chipFragmentQuestionListNetwork
                     )
                     viewModel.apply {
-                        getQuestionList(listOrder.value!!, categoryId.value!!)
+                        pagingAdapterSubmitList(listOrder.value!!, categoryId.value!!)
                     }
                 }
                 is QuestionBoardSideEffects.OperatingSystemChipClick -> {
@@ -72,7 +72,7 @@ class QuestionBoardFragment: BaseFragment<FragmentQuestionBoardBinding, Question
                         binding.chipFragmentQuestionListOperatingSystem
                     )
                     viewModel.apply {
-                        getQuestionList(listOrder.value!!, categoryId.value!!)
+                        pagingAdapterSubmitList(listOrder.value!!, categoryId.value!!)
                     }
                 }
                 is QuestionBoardSideEffects.DatabaseChipClick -> {
@@ -81,7 +81,7 @@ class QuestionBoardFragment: BaseFragment<FragmentQuestionBoardBinding, Question
                         binding.chipFragmentQuestionListDatabase
                     )
                     viewModel.apply {
-                        getQuestionList(listOrder.value!!, categoryId.value!!)
+                        pagingAdapterSubmitList(listOrder.value!!, categoryId.value!!)
                     }
                 }
                 is QuestionBoardSideEffects.DataStructureChipClick -> {
@@ -90,7 +90,7 @@ class QuestionBoardFragment: BaseFragment<FragmentQuestionBoardBinding, Question
                         binding.chipFragmentQuestionListDataStructure
                     )
                     viewModel.apply {
-                        getQuestionList(listOrder.value!!, categoryId.value!!)
+                        pagingAdapterSubmitList(listOrder.value!!, categoryId.value!!)
                     }
                 }
                 is QuestionBoardSideEffects.LanguageChipClick -> {
@@ -99,7 +99,7 @@ class QuestionBoardFragment: BaseFragment<FragmentQuestionBoardBinding, Question
                         binding.chipFragmentQuestionListLanguage
                     )
                     viewModel.apply {
-                        getQuestionList(listOrder.value!!, categoryId.value!!)
+                        pagingAdapterSubmitList(listOrder.value!!, categoryId.value!!)
                     }
                 }
                 is QuestionBoardSideEffects.DesignPatternChipClick -> {
@@ -108,7 +108,7 @@ class QuestionBoardFragment: BaseFragment<FragmentQuestionBoardBinding, Question
                         binding.chipFragmentQuestionListDesignPattern
                     )
                     viewModel.apply {
-                        getQuestionList(listOrder.value!!, categoryId.value!!)
+                        pagingAdapterSubmitList(listOrder.value!!, categoryId.value!!)
                     }
                 }
                 is QuestionBoardSideEffects.SortClick -> {
@@ -143,29 +143,26 @@ class QuestionBoardFragment: BaseFragment<FragmentQuestionBoardBinding, Question
         viewModel.apply {
             chipsClickState.observe(viewLifecycleOwner){
                 viewModel.categoryIdToString()
-                getQuestionList(listOrder.value!!, categoryId.value!!)
+                pagingAdapterSubmitList(listOrder.value!!, categoryId.value!!)
             }
         }
         initChipColor()
-        pagingAdapterSubmitList()
 
         binding.rvFragmentQuestionBoard.adapter = questionBoardAdapter
     }
 
     // 페이징 어댑터에 데이터 보내기
-    private fun pagingAdapterSubmitList(){
+    private fun pagingAdapterSubmitList(order:Int, categoryId: String){
         viewModel.apply {
-            questionListContent.observe(viewLifecycleOwner){
-                getQuestionContent()?.observe(viewLifecycleOwner){
-                    CoroutineScope(Dispatchers.IO).launch {
-                        questionBoardAdapter.submitData(it)
-                    }
+            getQuestionContent(order, categoryId).observe(viewLifecycleOwner){
+                CoroutineScope(Dispatchers.IO).launch {
+                    questionBoardAdapter.submitData(it)
                 }
+            }
 
-                CoroutineScope(Dispatchers.Main).launch{
-                    delay(100)
-                    moveRvPosition()
-                }
+            CoroutineScope(Dispatchers.Main).launch{
+                delay(100)
+                moveRvPosition()
             }
         }
     }
@@ -226,7 +223,7 @@ class QuestionBoardFragment: BaseFragment<FragmentQuestionBoardBinding, Question
             override fun onClicked(itemPosition: Int) {
                 viewModel.setListOrder(itemPosition)
                 viewModel.listOrder.observe(viewLifecycleOwner){
-                    viewModel.getQuestionList(it!!, viewModel.categoryId.value!!)
+                    pagingAdapterSubmitList(it!!, viewModel.categoryId.value!!)
                 }
             }
         })

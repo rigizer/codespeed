@@ -28,7 +28,7 @@ class QuestionAnswerFragment : BaseFragment<FragmentQuestionAnswerBinding, Quest
             onClickListener = viewModel
         }
         initToolbar()
-        viewModel.getAnswerList(args.questionId)
+        viewModel.getAnswerContent(args.questionId)
         questionAnsAdapter = QuestionAnsAdapter(viewModel)
     }
 
@@ -56,11 +56,9 @@ class QuestionAnswerFragment : BaseFragment<FragmentQuestionAnswerBinding, Quest
     // 페이징 어댑터에 데이터 보내기
     private fun pagingAdapterSubmitList(){
         viewModel.apply {
-            answerList.observe(viewLifecycleOwner){
-                getAnswerContent()?.observe(viewLifecycleOwner){
-                    CoroutineScope(Dispatchers.IO).launch {
-                        questionAnsAdapter.submitData(it)
-                    }
+            getAnswerContent(args.questionId).observe(viewLifecycleOwner){
+                CoroutineScope(Dispatchers.IO).launch {
+                    questionAnsAdapter.submitData(it)
                 }
             }
         }

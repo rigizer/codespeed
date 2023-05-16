@@ -5,17 +5,19 @@ import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import androidx.paging.liveData
+import com.d208.codespeed.domain.usecase.question.GetAnswerListApi
 import javax.inject.Inject
 
-class QuestionAnsPagingRepository @Inject constructor(
-
-) {
+class QuestionAnsPagingRepository @Inject constructor() {
     fun getAnsItemsByPaging(
-        list: List<AnswerContentUiModel>
+        getAnswerListApi: GetAnswerListApi,
+        questionId: Int
     ): LiveData<PagingData<AnswerContentUiModel>> {
         return Pager(
             config = PagingConfig(pageSize = 20, enablePlaceholders = false),
-            pagingSourceFactory = { QuestionAnsPagingSource(list) }
+            pagingSourceFactory = {
+                QuestionAnsPagingSource(getAnswerListApi, questionId)
+            }
         ).liveData
     }
 }
