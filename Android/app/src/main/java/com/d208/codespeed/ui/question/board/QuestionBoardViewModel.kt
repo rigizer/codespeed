@@ -3,20 +3,19 @@ package com.d208.codespeed.ui.question.board
 import android.annotation.SuppressLint
 import android.util.Log
 import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import com.d208.codespeed.common.SingleLiveEvent
-import com.d208.codespeed.data.remote.InternalServerErrorException
-import com.d208.codespeed.data.remote.ServerNotFoundException
 import com.d208.codespeed.domain.*
 import com.d208.codespeed.domain.usecase.question.GetQuestionListApi
 import com.d208.codespeed.domain.usecase.question.SetQuestionRecommendApi
 import com.d208.codespeed.ui.base.BaseViewModel
 import com.d208.codespeed.ui.base.UiState
 import com.d208.codespeed.ui.base.successOrNull
-import com.d208.codespeed.ui.question.BoardData
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -34,9 +33,6 @@ class QuestionBoardViewModel @Inject constructor(
 
     private val _chipsClickState = SingleLiveEvent<UiState<MutableMap<String, Boolean>>>()
     val chipsClickState: LiveData<UiState<MutableMap<String, Boolean>>> get() = _chipsClickState
-
-    private val _questionListContent = MutableLiveData<UiState<MutableList<QuestionContentUiModel>>>(UiState.Loading)
-    val questionListContent: LiveData<UiState<MutableList<QuestionContentUiModel>>> get() = _questionListContent
 
     private val _listOrder =  SingleLiveEvent<Int>()
     val listOrder: LiveData<Int> get() = _listOrder
@@ -79,41 +75,24 @@ class QuestionBoardViewModel @Inject constructor(
         _categoryId.value = id
     }
 
-    // 질문 리스트 가져오기
-    fun getQuestionList(order:Int, categoryId: String){
-        baseViewModelScope.launch {
-            showLoading()
-            getQuestionListApi(0, 99, order, categoryId)
-                .onSuccess {
-                    _questionListContent.postValue(
-                        UiState.Success(
-                            it.toUi().content!!.toMutableList()
-                        )
-                    )
-                }.onError { e ->
-                    when (e) {
-                        is ServerNotFoundException -> Log.e(TAG, "checkAppState: 서버 찾지 못함")
-                        is InternalServerErrorException -> Log.e(TAG, "checkAppState: 서버 내부 오류")
-                        else -> catchError(e)
-                    }
-                }
-            dismissLoading()
-        }
-    }
-
     fun setListOrder(order: Int){
         _listOrder.value = order
     }
 
     // 페이징 데이터 요청 및 캐시
-    fun getQuestionContent(): LiveData<PagingData<QuestionContentUiModel>>?{
-        val contentValue = questionListContent.value?.successOrNull()
-        if (contentValue != null){
-            return pagingRepository
-                .getQuestionItemsByPaging(contentValue)
-                .cachedIn(baseViewModelScope)
+    fun getQuestionContent(
+        order:Int,
+        categoryId: String
+    ): LiveData<PagingData<QuestionContentUiModel>>{
+        baseViewModelScope.launch {
+            showLoading()
+            delay(1000)
+            dismissLoading()
         }
-        return null
+
+        return pagingRepository
+            .getQuestionItemsByPaging(getQuestionListApi, order, categoryId)
+            .cachedIn(baseViewModelScope)
     }
 
     // 추천해요 클릭 서버 통신
