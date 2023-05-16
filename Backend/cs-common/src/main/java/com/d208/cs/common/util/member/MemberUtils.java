@@ -2,6 +2,11 @@ package com.d208.cs.common.util.member;
 
 import com.d208.cs.common.entity.member.Member;
 
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
+import java.time.temporal.ChronoUnit;
+
 public class MemberUtils {
 
     public static final int MAX_LEVEL = 5;
@@ -29,6 +34,17 @@ public class MemberUtils {
         // MAX_LEVEL에 도달했을 경우 잔여경험치는 0으로 초기화 해준다.
         if (member.getLevel() >= MAX_LEVEL)
             member.setExp(0);
+    }
+
+    public static Boolean hasNHoursElapsed(long pastEpochSeconds, int hours) {
+        Instant pastTime = Instant.ofEpochSecond(pastEpochSeconds);
+        ZoneId koreaZoneId = ZoneId.of("Asia/Seoul");
+        ZonedDateTime pastTimeKorea = ZonedDateTime.ofInstant(pastTime, koreaZoneId);
+        ZonedDateTime nowKorea = ZonedDateTime.now(koreaZoneId);
+
+        long hoursElapsed = ChronoUnit.HOURS.between(pastTimeKorea, nowKorea);
+
+        return hoursElapsed >= hours;
     }
 
     public static String getRedisKeyForMember(Member member) {
