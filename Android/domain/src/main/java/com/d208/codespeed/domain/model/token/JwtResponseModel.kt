@@ -4,5 +4,6 @@ data class JwtResponseModel (
     val accessToken: String?,
     val refreshToken: String?,
     val tokenType: String?,
-    val isExist: Boolean?
+    val isExist: Boolean?,
+    val isLeft: Boolean?
 )

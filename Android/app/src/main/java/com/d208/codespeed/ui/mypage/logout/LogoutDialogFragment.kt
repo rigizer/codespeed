@@ -1,6 +1,5 @@
 package com.d208.codespeed.ui.mypage.logout
 
-import android.util.Log
 import androidx.fragment.app.viewModels
 import com.d208.codespeed.R
 import com.d208.codespeed.databinding.DialogFragmentLogoutBinding
@@ -40,8 +39,8 @@ class LogoutDialogFragment
     override fun initAfterBinding() {
     }
 
-    private lateinit var btnClickListener: BtnClickListener
-    fun setBtnClickListener(listener: BtnClickListener){
+    private lateinit var btnClickListener: LogoutBtnClickListener
+    fun setBtnClickListener(listener: LogoutBtnClickListener){
         btnClickListener = listener
     }
 }
