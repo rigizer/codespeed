@@ -310,11 +310,6 @@ public class MemberServiceImpl implements MemberService {
 
     @Override
     public DataResponseDTO<?> logout(Member member, LogoutRequestDTO logoutReqDto) {
-        // refresh token 삭제
-        if(redisDao.getValues(MemberUtils.getRedisKeyForMember(member)) != null) {
-            redisDao.deleteValues(MemberUtils.getRedisKeyForMember(member));
-        }
-
         setBlackList(member, logoutReqDto.getAccessToken());
         return DataResponseDTO.builder()
                 .message("로그아웃되었습니다.")
