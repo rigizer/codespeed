@@ -41,14 +41,12 @@ class LoginViewModel @Inject constructor(
             showLoading()
             getJwtByKakaoApi(accessToken, fcmToken)
                 .onSuccess {
-                    Log.d(TAG, "getJwtByKakaoSuccess: ${it}")
                     setJwtToken(it)
 
                     _loginSideEffect.postValue(
                         LoginSideEffects.NavigateHomeFragment
                     )
                 }.onError { e ->
-                    Log.d(TAG, "getJwtByKakaoError: $e")
                     when(e){
                         is ServerNotFoundException -> Log.e(TAG, "checkAppState: 서버 찾지 못함")
                         is InternalServerErrorException -> Log.e(TAG, "checkAppState: 서버 내부 오류")
