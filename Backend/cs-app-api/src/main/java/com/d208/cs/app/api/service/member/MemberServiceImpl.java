@@ -57,7 +57,7 @@ public class MemberServiceImpl implements MemberService {
     private final AWSService awsService;
     @Value("${login.google.client-id}")
     private String GOOGLE_CLIENT_ID;
-
+    @Override
     public DataResponseDTO<?> kakaoLogin(LoginRequestDTO loginRequestDTO) throws JsonProcessingException, RejoinNotAllowedException {
         Member member = null;
         Boolean isExist;
