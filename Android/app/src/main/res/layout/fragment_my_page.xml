@@ -199,6 +199,7 @@
             android:paddingVertical="10dp"
             android:paddingHorizontal="20dp"
             android:text="@string/title_my_page_scrap_history"
+            android:visibility="invisible"
             android:textColor="@color/black"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"

@@ -59,13 +59,15 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
 //                    toastMessage(it.content)
                 }
                 is HomeSideEffects.NavigateInterViewFragment -> {
-                    navigate(HomeFragmentDirections.actionHomeFragmentToInterviewGraph())
+                    toastMessage("준비 중인 서비스입니다.")
+//                    navigate(HomeFragmentDirections.actionHomeFragmentToInterviewGraph())
                 }
                 is HomeSideEffects.NavigateMyPageMainFragment -> {
                     navigate(HomeFragmentDirections.actionHomeFragmentToMyPageFragment())
                 }
                 is HomeSideEffects.NavigateQuestionBoardFragment -> {
-                    navigate(HomeFragmentDirections.actionHomeFragmentToQuestionBoardFragment())
+                    toastMessage("준비 중인 서비스입니다.")
+//                    navigate(HomeFragmentDirections.actionHomeFragmentToQuestionBoardFragment())
                 }
                 is HomeSideEffects.NavigateQuizStartFragment -> {
                     navigate(HomeFragmentDirections.actionHomeFragmentToQuizGraph())
