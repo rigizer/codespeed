@@ -1,6 +1,7 @@
 package com.d208.codespeed.ui.mypage.itvhistory
 
 import android.os.Parcelable
+import androidx.annotation.Keep
 import com.d208.codespeed.domain.model.interview.InterviewHistoryDomainModel
 import com.d208.codespeed.domain.model.interview.Results
 import kotlinx.parcelize.Parcelize
@@ -11,6 +12,7 @@ data class InterviewHistoryModel (
     val resultList: ArrayList<InterviewResultModel>
 )
 
+@Keep
 @Parcelize
 data class InterviewResultModel(
     val questionId: Int,
