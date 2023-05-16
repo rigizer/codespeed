@@ -4,6 +4,7 @@
     <!-- fragment_login -->
     <string name="title_sns_login">SNS로 간편 로그인</string>
     <string name="title_login_google">구글로 로그인</string>
+    <string name="title_login_fail">탈퇴 후 한 시간 뒤 로그인 해주세요</string>
 
     <!-- fragment_update_user -->
     <string name="title_update_user">회원 정보 수정</string>
@@ -170,6 +171,7 @@
     <!-- dialog_fragment_delete_account -->
     <string name="content_delete_account">회원 탈퇴시, 모든 정보가 사라집니다.\n 정말로 탈퇴하시겠습니까?</string>
     <string name="title_delete_account">회원 탈퇴</string>
+    <string name="title_delete_account_fail">다시 시도해주세요</string>
 
     <!-- permission dialog -->
     <string name="title_permission_dialog">앱 접근 권한 안내</string>

@@ -55,4 +55,10 @@ internal class UserRepositoryImpl @Inject constructor(
             ).result
         }
     }
+
+    override suspend fun deleteAccount(): NetworkResult<Int> {
+        return handleApi {
+            userApi.deleteAccount().result
+        }
+    }
 }

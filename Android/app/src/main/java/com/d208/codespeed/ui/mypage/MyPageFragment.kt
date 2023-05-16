@@ -4,7 +4,6 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
-import android.util.Log
 import androidx.appcompat.widget.Toolbar
 import androidx.core.app.NotificationManagerCompat
 import androidx.fragment.app.viewModels
@@ -15,8 +14,9 @@ import com.d208.codespeed.ui.base.BaseFragment
 import com.d208.codespeed.ui.base.ErrorDialog
 import com.d208.codespeed.ui.base.UiState
 import com.d208.codespeed.ui.base.successOrNull
+import com.d208.codespeed.ui.mypage.delete_account.DeleteAccountBtnClickListener
 import com.d208.codespeed.ui.mypage.delete_account.DeleteAccountDialogFragment
-import com.d208.codespeed.ui.mypage.logout.BtnClickListener
+import com.d208.codespeed.ui.mypage.logout.LogoutBtnClickListener
 import com.d208.codespeed.ui.mypage.logout.LogoutDialogFragment
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -56,7 +56,7 @@ class MyPageFragment : BaseFragment<FragmentMyPageBinding, MyPageViewModel>() {
                     navigate(MyPageFragmentDirections.actionMyPageFragmentToLoginFragment())
                 }
                 is MyPageSideEffects.DeleteAccount -> {
-                    DeleteAccountDialogFragment().show(childFragmentManager, null)
+                    makeDeleteAccountDialog()
                 }
             }
         }
@@ -119,9 +119,22 @@ class MyPageFragment : BaseFragment<FragmentMyPageBinding, MyPageViewModel>() {
     private fun makeLogoutDialog(){
         val dialog = LogoutDialogFragment()
         dialog.show(childFragmentManager, null)
-        dialog.setBtnClickListener(object : BtnClickListener {
+        dialog.setBtnClickListener(object : LogoutBtnClickListener {
             override fun onClicked(logoutClick: Boolean) {
                 if (logoutClick){
+                    viewModel.navigateLoginFragment()
+                }
+            }
+        })
+    }
+
+    // 회원탈퇴 dialog 생성
+    private fun makeDeleteAccountDialog(){
+        val dialog = DeleteAccountDialogFragment()
+        dialog.show(childFragmentManager, null)
+        dialog.setBtnClickListener(object : DeleteAccountBtnClickListener{
+            override fun onClicked(delAccountClick: Boolean) {
+                if (delAccountClick){
                     viewModel.navigateLoginFragment()
                 }
             }

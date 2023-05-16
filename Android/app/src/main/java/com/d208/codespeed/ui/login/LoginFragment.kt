@@ -47,6 +47,9 @@ class LoginFragment: BaseFragment<FragmentLoginBinding, LoginViewModel>() {
                 is LoginSideEffects.NavigateHomeFragment -> {
                     navigate(LoginFragmentDirections.actionLoginFragmentToHomeFragment())
                 }
+                is LoginSideEffects.FailSignIn -> {
+                    toastMessage(resources.getString(R.string.title_login_fail))
+                }
             }
         }
     }
