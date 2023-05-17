@@ -9,15 +9,51 @@ import com.google.firebase.messaging.FirebaseMessagingException;
 import com.google.firebase.messaging.Message;
 import com.google.firebase.messaging.Notification;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.util.NoSuchElementException;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class FCMNotificationService {
     private final FirebaseMessaging firebaseMessaging;
     private final MemberRepository memberRepository;
+
+    public void sendAllNotificationByToken(String title, String body) {
+        log.info("커스텀 알림 전송 시작");
+
+        memberRepository.findAll().forEach(member -> {
+            log.info("[Message Send] {} / {}", member.getEmail(), member.getNickname());
+
+            new Thread(new Runnable() {
+                private Member member;
+
+                public Runnable init(Member member) {
+                    this.member = member;
+                    return this;
+                }
+
+                @Override
+                public void run() {
+                    try {
+                        sendNotificationByToken(
+                            FCMNotificationRequestDTO.builder()
+                                .member(member)
+                                .title(title)
+                                .body(body)
+                                .build()
+                        );
+                    } catch (RuntimeException e){
+                        log.error(e.getMessage());
+                    }
+                }
+            }.init(member)).start();
+        });
+
+        log.info("커스텀 알림 전송 종료");
+    }
 
     public String sendNotificationByToken(FCMNotificationRequestDTO requestDTO) {
         Member member = memberRepository.findById(requestDTO.getMember().getId()).orElseThrow(() -> {
