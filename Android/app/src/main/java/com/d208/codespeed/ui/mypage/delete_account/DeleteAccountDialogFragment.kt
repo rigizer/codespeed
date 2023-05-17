@@ -33,7 +33,6 @@ class DeleteAccountDialogFragment
             when(it) {
                 is DeleteAccountSideEffects.DeleteAccount -> {
                     viewModel.deleteAccount(btnClickListener)
-                    this.dismiss()
                 }
                 is DeleteAccountSideEffects.Cancel -> {
                     this.dismiss()
