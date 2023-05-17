@@ -6,4 +6,5 @@ interface MyPageEventHandler {
     fun navigateInterviewHistoryFragment()
     fun navigateUpdateUserFragment()
     fun navigateScrapFragment()
+    fun deleteAccountClickEvent()
 }

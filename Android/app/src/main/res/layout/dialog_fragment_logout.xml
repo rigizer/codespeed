@@ -4,8 +4,8 @@
 
     <data>
         <variable
-            name="vm"
-            type="com.d208.codespeed.ui.mypage.logout.LogoutViewModel" />
+            name="onClickListener"
+            type="com.d208.codespeed.ui.mypage.logout.LogoutEventHandler" />
     </data>
 
     <androidx.cardview.widget.CardView
@@ -47,7 +47,7 @@
                     android:text="@string/title_logout"
                     android:textColor="@color/white"
                     android:textSize="13sp"
-                    app:onSingleClick="@{() -> vm.logoutClickEvent()}"/>
+                    app:onSingleClick="@{() -> onClickListener.logoutClickEvent()}"/>
 
                 <androidx.appcompat.widget.AppCompatButton
                     android:id="@+id/btn_dialog_cancel"
@@ -59,7 +59,7 @@
                     android:text="@string/title_cancel"
                     android:textColor="@color/emerald_600"
                     android:textSize="13sp"
-                    app:onSingleClick="@{() -> vm.cancelClickEvent()}"/>
+                    app:onSingleClick="@{() -> onClickListener.cancelClickEvent()}"/>
             </LinearLayout>
 
         </LinearLayout>
