@@ -92,34 +92,8 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding, InterviewViewMo
         releaseVoice()
     }
 
-    override fun onDestroyView() {
-        super.onDestroyView()
-
-        if (timer != null) {
-            timer!!.cancel()
-        }
-
-
-        if (cameraManager != null) {
-            cameraManager!!.stopCamera()
-        }
-    }
-
     override fun onDestroy() {
         super.onDestroy()
-
-        if (timer != null) {
-            timer!!.cancel()
-        }
-
-
-        if (cameraManager != null) {
-            cameraManager!!.stopCamera()
-        }
-    }
-
-    override fun onDetach() {
-        super.onDetach()
 
         if (timer != null) {
             timer!!.cancel()
