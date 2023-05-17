@@ -8,6 +8,7 @@ import com.d208.codespeed.domain.NetworkResult
 import com.d208.codespeed.domain.model.question.BestAnswerModel
 import com.d208.codespeed.domain.model.question.BestQuestionModel
 import com.d208.codespeed.domain.model.question.QuestionDetailModel
+import com.d208.codespeed.domain.model.question.ScrapModel
 import com.d208.codespeed.domain.repository.QuestionRepository
 import javax.inject.Inject
 
@@ -49,6 +50,12 @@ internal class QuestionRepositoryImpl @Inject constructor(
     override suspend fun getBestAnswer(questionId: Int): NetworkResult<BestAnswerModel> {
         return handleApi {
             questionApi.getBestAnswer(questionId).result.toDomain()
+        }
+    }
+
+    override suspend fun getScrap(page: Int, rowPerPage: Int): NetworkResult<ScrapModel> {
+        return handleApi {
+            questionApi.getScrap(page, rowPerPage).result.toDomain()
         }
     }
 }

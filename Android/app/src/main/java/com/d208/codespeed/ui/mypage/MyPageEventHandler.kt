@@ -5,4 +5,5 @@ interface MyPageEventHandler {
     fun navigateAppInfoMainFragment()
     fun navigateInterviewHistoryFragment()
     fun navigateUpdateUserFragment()
+    fun navigateScrapFragment()
 }

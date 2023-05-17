@@ -238,8 +238,27 @@
                 app:argType="string"/>
         </action>
         <action
+            android:id="@+id/action_myPageFragment_to_scrapFragment"
+            app:destination="@id/scrapFragment"/>
+        <action
             android:id="@+id/action_myPageFragment_to_LoginFragment"
             app:destination="@id/loginFragment"/>
+    </fragment>
+    <fragment
+        android:id="@+id/scrapFragment"
+        android:name="com.d208.codespeed.ui.mypage.scrap.ScrapFragment"
+        android:label="ScrapFragment">
+        <action
+            android:id="@+id/action_scrapFragment_to_questionDetailFragment"
+            app:destination="@+id/questionDetailFragment"
+            app:enterAnim="@animator/slide_right_enter"
+            app:exitAnim="@animator/slide_right_exit"
+            app:popEnterAnim="@animator/slide_left_enter"
+            app:popExitAnim="@animator/slide_left_exit">
+            <argument
+                android:name="questionId"
+                app:argType="integer"/>
+        </action>
     </fragment>
     <fragment
         android:id="@+id/interviewHistoryFragment"
