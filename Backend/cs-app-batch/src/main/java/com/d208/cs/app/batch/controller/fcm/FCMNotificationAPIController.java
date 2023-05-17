@@ -19,8 +19,15 @@ import org.springframework.web.bind.annotation.RestController;
 public class FCMNotificationAPIController {
     private final FCMNotificationService fcmNotificationService;
 
-    @Operation(summary = "알림 보내기")
-    @PostMapping()
+    @Operation(summary = "커스텀 전체 알림 보내기")
+    @PostMapping("/sendAllNoti")
+    public String sendAllNotificationByToken(@RequestBody FCMNotificationRequestDTO requestDTO) {
+        fcmNotificationService.sendAllNotificationByToken(requestDTO.getTitle(), requestDTO.getBody());
+        return "success";
+    }
+
+    @Operation(summary = "커스텀 개별 알림 보내기")
+    @PostMapping("/sendNoti")
     public String sendNotificationByToken(@RequestBody FCMNotificationRequestDTO requestDTO) {
         return fcmNotificationService.sendNotificationByToken(requestDTO);
     }
