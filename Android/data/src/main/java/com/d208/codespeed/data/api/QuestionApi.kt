@@ -32,7 +32,7 @@ internal interface QuestionApi {
 
     // 질문 추천해요
     @GET("question/like/{id}")
-    suspend fun setRecommend(
+    suspend fun setQuestionRecommend(
         @Path("id") id: Int
     ): BaseResponse<Boolean>
 
@@ -40,8 +40,38 @@ internal interface QuestionApi {
     @GET("answer/best-answer/{questionId}")
     suspend fun getBestAnswer(
         @Path("questionId") questionId: Int
-    ): BaseResponse<BestAnswerResponseDto>
+    ): BaseResponse<BestAnswerResponseDto?>
 
+    // 질문 리스트 띄우기
+    @GET("question/list/{page}/{rowPerPage}/{orderBy}/{categoryFilter}")
+    suspend fun getQuestionList(
+        @Path("page") page: Int,
+        @Path("rowPerPage") rowPerPage: Int,
+        @Path("orderBy") orderBy: Int,
+        @Path("categoryFilter") categoryFilter: String
+    ): BaseResponse<QuestionResponseDto>
+
+    // 답변 리스트 띄우기
+    @GET("answer/{questionId}/list/{page}/{rowPerPage}")
+    suspend fun getAnswerList(
+        @Path("questionId") questionId: Int,
+        @Path("page") page: Int,
+        @Path("rowPerPage") rowPerPage: Int
+    ): BaseResponse<AnswerResponseDto>
+
+    // 답변 좋아요
+    @GET("answer/like/{id}")
+    suspend fun setAnswerRecommend(
+        @Path("id") id: Int
+    ): BaseResponse<Boolean>
+
+    // 답변 작성
+    @POST("answer")
+    suspend fun writeAnswer(
+        @Body writeAnswerRequestDto: WriteAnswerRequestDto
+    ): BaseResponse<String>
+
+    // 스크랩 목록
     @GET("question/bookmark/{page}/{rowPerPage}")
     suspend fun getScrap(
         @Path("page") page: Int,
