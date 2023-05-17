@@ -2,8 +2,9 @@
     <string name="app_name">코드스피드</string>
 
     <!-- fragment_login -->
-    <string name="title_sns_login">SNS로 간편 로그인</string>
-    <string name="title_login_google">구글로 로그인</string>
+    <string name="title_sns_login">SNS 간편 로그인</string>
+    <string name="title_login_kakao">카카오 로그인</string>
+    <string name="title_login_google">구글 로그인</string>
     <string name="title_login_fail">탈퇴 후 한 시간 뒤 로그인 해주세요</string>
 
     <!-- fragment_update_user -->
