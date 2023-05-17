@@ -110,7 +110,7 @@ class InterviewViewModel @Inject constructor(
     val interviewDetailData: LiveData<InterviewDetailUiModel> get() = _interviewDetailData
 
     init {
-        _isAnswerMode.postValue(false)
+//        _isAnswerMode.postValue(false)
         _resultChanged.postValue(false)
         _firstResult.value = InterviewResultUiModel(1,"true",true)
         _secondResult.value = InterviewResultUiModel(2,"true",false)
