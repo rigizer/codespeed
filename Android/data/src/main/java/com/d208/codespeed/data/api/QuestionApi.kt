@@ -1,10 +1,7 @@
 package com.d208.codespeed.data.api
 
 import com.d208.codespeed.data.remote.dto.BaseResponse
-import com.d208.codespeed.data.remote.dto.question.AddQuestionRequestDto
-import com.d208.codespeed.data.remote.dto.question.BestAnswerResponseDto
-import com.d208.codespeed.data.remote.dto.question.BestQuestionResponseDto
-import com.d208.codespeed.data.remote.dto.question.QuestionDetailResponseDto
+import com.d208.codespeed.data.remote.dto.question.*
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.POST
@@ -44,4 +41,10 @@ internal interface QuestionApi {
     suspend fun getBestAnswer(
         @Path("questionId") questionId: Int
     ): BaseResponse<BestAnswerResponseDto>
+
+    @GET("question/bookmark/{page}/{rowPerPage}")
+    suspend fun getScrap(
+        @Path("page") page: Int,
+        @Path("rowPerPage") rowPerPage: Int
+    ): BaseResponse<ScrapResponseDto>
 }
