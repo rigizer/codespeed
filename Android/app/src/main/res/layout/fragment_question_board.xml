@@ -52,6 +52,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/category_network"
+                        android:textColor="@color/emerald_600"
                         style="@style/ChipItemEmerald200Style"
                         app:onSingleClick="@{() -> onClickListener.networkChipClickEvent()}"/>
 
@@ -60,6 +61,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/category_operating_system"
+                        android:textColor="@color/emerald_600"
                         style="@style/ChipItemEmerald200Style"
                         app:onSingleClick="@{() -> onClickListener.operatingSystemChipClickEvent()}"/>
 
@@ -68,6 +70,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/category_database"
+                        android:textColor="@color/emerald_600"
                         style="@style/ChipItemEmerald200Style"
                         app:onSingleClick="@{() -> onClickListener.databaseChipClickEvent()}"/>
 
@@ -76,6 +79,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/category_data_structure"
+                        android:textColor="@color/emerald_600"
                         style="@style/ChipItemEmerald200Style"
                         app:onSingleClick="@{() -> onClickListener.dataStructureChipClickEvent()}"/>
 
@@ -84,6 +88,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/category_language"
+                        android:textColor="@color/emerald_600"
                         style="@style/ChipItemEmerald200Style"
                         app:onSingleClick="@{() -> onClickListener.languageChipClickEvent()}"/>
 
@@ -92,6 +97,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/category_design_pattern"
+                        android:textColor="@color/emerald_600"
                         style="@style/ChipItemEmerald200Style"
                         app:onSingleClick="@{() -> onClickListener.designPatternClickEvent()}"/>
 

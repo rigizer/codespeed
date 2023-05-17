@@ -41,7 +41,7 @@ class LoginViewModel @Inject constructor(
             showLoading()
             getJwtByKakaoApi(accessToken, fcmToken)
                 .onSuccess {
-                    if (it.refreshToken != null){
+                    if (it.refreshToken != ""){
                         setJwtToken(it)
 
                         _loginSideEffect.postValue(

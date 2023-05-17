@@ -26,7 +26,6 @@ interface UserApi {
         @Part("profileRequestDTO") userInfo: UserInfoRequestDto
     ): BaseResponse<Boolean>
 
-
     // 로그아웃 API
     @POST("members/logout")
     suspend fun logout(
