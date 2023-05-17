@@ -6,10 +6,10 @@
     <data>
         <variable
             name="onClickListener"
-            type="com.d208.codespeed.ui.add_question.AddQuestionEventHandler" />
+            type="com.d208.codespeed.ui.question.add_question.AddQuestionEventHandler" />
         <variable
             name="vm"
-            type="com.d208.codespeed.ui.add_question.AddQuestionViewModel" />
+            type="com.d208.codespeed.ui.question.add_question.AddQuestionViewModel" />
     </data>
 
     <androidx.constraintlayout.widget.ConstraintLayout

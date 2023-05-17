@@ -36,6 +36,60 @@ internal fun BestAnswerResponseDto.toDomain() = BestAnswerModel(
     isLike = this.isLike
 )
 
+internal fun QuestionResponseDto.toDomain() = QuestionModel(
+    content = this.content!!.map { it.toDomain() },
+    empty = this.empty,
+    first = this.first,
+    last = this.last,
+    number = this.number,
+    numberOfElements = this.numberOfElements,
+    pageable = this.pageable!!.toDomain(),
+    size = this.size,
+    sort = this.sort!!.toDomain(),
+    totalElements = this.totalElements,
+    totalPages = this.totalPages
+)
+
+internal fun QuestionContentResponseDto.toDomain() = QuestionContentModel(
+    bookmarkCnt = this.bookmarkCnt,
+    categoryId = this.categoryId,
+    categoryName = this.categoryName,
+    id = this.id,
+    isBookmark = this.isBookmark,
+    isLike = this.isLike,
+    isWriter = this.isWriter,
+    likeCnt = this.likeCnt,
+    memberNickname = this.memberNickname,
+    profileImg = this.profileImg,
+    title = this.title
+)
+
+internal fun AnswerResponseDto.toDomain() = AnswerModel(
+    content = this.content!!.map { it.toDomain() },
+    empty = this.empty,
+    first = this.first,
+    last = this.last,
+    number = this.number,
+    numberOfElements = this.numberOfElements,
+    pageable = this.pageable!!.toDomain(),
+    size = this.size,
+    sort = this.sort!!.toDomain(),
+    totalElements = this.totalElements,
+    totalPages = this.totalPages
+)
+
+internal fun AnswerContentResponseDto.toDomain() = AnswerContentModel(
+    id = id,
+    isWriter = isWriter,
+    memberNickname = memberNickname,
+    profileImg = profileImg,
+    questionId = questionId,
+    content = content,
+    isDeleted = isDeleted,
+    likeCnt = likeCnt,
+    isLike = isLike
+)
+
 internal fun ScrapResponseDto.toDomain() = ScrapModel(
     content = this.content!!.map { it.toDomain() },
     empty = this.empty,
