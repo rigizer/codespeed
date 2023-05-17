@@ -1,6 +1,6 @@
 package com.d208.cs.app.api.config.jwt;
 
-import com.d208.cs.app.api.dto.ErrorResponseDTO;
+import com.d208.cs.common.util.network.ErrorResponse;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletRequest;
@@ -38,13 +38,9 @@ public class CustomAuthenticationEntryPoint implements AuthenticationEntryPoint 
         response.setStatus(HttpStatus.UNAUTHORIZED.value());
         response.setContentType("application/json");
         response.setCharacterEncoding("UTF-8");
-        ErrorResponseDTO errorResponseDTO = ErrorResponseDTO.builder()
-                .status(HttpStatus.UNAUTHORIZED.value())
-                .message(exceptionMessage)
-                .statusName(HttpStatus.UNAUTHORIZED.name())
-                .build();
 
-        String res = this.convertObjectToJson(errorResponseDTO);
+        ErrorResponse.toResponseEntity(HttpStatus.UNAUTHORIZED, new Exception(exceptionMessage));
+        String res = this.convertObjectToJson(ErrorResponse.toResponseEntity(HttpStatus.UNAUTHORIZED, new Exception(exceptionMessage)));
         response.getWriter().print(res);
     }
 }

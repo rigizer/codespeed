@@ -1,6 +1,7 @@
 package com.d208.cs.app.api.service.member;
 
 import com.d208.cs.app.api.dto.response.member.MemberInfoResponseDTO;
+import com.d208.cs.app.api.dto.response.member.WithdrawalStatus;
 import com.d208.cs.app.api.service.jwt.JwtService;
 import com.d208.cs.app.api.dto.*;
 import com.d208.cs.app.api.dto.auth.*;
@@ -10,10 +11,12 @@ import com.d208.cs.app.api.dto.request.member.ProfileRequestDTO;
 import com.d208.cs.app.api.service.MemberService;
 import com.d208.cs.app.api.service.aws.AWSService;
 import com.d208.cs.common.entity.member.Member;
+import com.d208.cs.common.exception.RejoinNotAllowedException;
 import com.d208.cs.common.repository.member.MemberRepository;
 import com.d208.cs.common.repository.redis.RedisDao;
 import com.d208.cs.common.type.Provider;
 import com.d208.cs.common.type.Role;
+import com.d208.cs.common.util.TimeUtils;
 import com.d208.cs.common.util.member.MemberUtils;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -23,6 +26,7 @@ import com.google.api.client.googleapis.auth.oauth2.GoogleIdTokenVerifier;
 import com.google.api.client.http.javanet.NetHttpTransport;
 import com.google.api.client.json.gson.GsonFactory;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.*;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -38,11 +42,13 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.security.GeneralSecurityException;
+import java.time.LocalDateTime;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 
 @RequiredArgsConstructor
 @Service
+@Slf4j
 public class MemberServiceImpl implements MemberService {
 
     private final MemberRepository memberRepository;
@@ -51,19 +57,52 @@ public class MemberServiceImpl implements MemberService {
     private final AWSService awsService;
     @Value("${login.google.client-id}")
     private String GOOGLE_CLIENT_ID;
+
+    @Value("${member.basic-profile-url}")
+    private String BASIC_PROFILE_URL;
+
     @Override
-    public DataResponseDTO<?> kakaoLogin(LoginRequestDTO loginRequestDTO) throws JsonProcessingException
-    {
-        // 1. "인가 코드"로 "액세스 토큰" 요청 -> 안드로이드에서 엑세스 토큰을 전송해주기 때문에 생략
-//        String accessToken = getAccessToken(code);
-        // 2. 토큰으로 카카오 API 호출
+    public DataResponseDTO<?> kakaoLogin(LoginRequestDTO loginRequestDTO) throws JsonProcessingException, RejoinNotAllowedException {
+        Member member = null;
+        Boolean isExist;
+        Boolean isLeft;
+
+        // 1. 토큰으로 카카오 API 호출
         UserInfoDTO kakaoUserInfo = getKakaoUserInfo(loginRequestDTO);
-        // 3. 카카오ID로 회원가입 처리
+        log.info("{} - kakaoUserInfo", kakaoUserInfo);
+        // 2. 카카오ID로 회원가입 처리
         Map<String, Object> resMap = signUpMemberIfNeed(kakaoUserInfo, loginRequestDTO);
-        // 4. 강제 로그인 처리
-        Authentication authentication = forceLogin((Member)resMap.get("member"));
-        // 5. response Header에 JWT 토큰 추가
-        TokenResponseDTO token = memberAuthenticationInput(authentication, (Boolean)resMap.get("isExist"));
+
+        member = (Member)resMap.get("member");
+        isLeft = (Boolean)resMap.get("isLeft");
+
+        if (isLeft && !TimeUtils.hasNHoursElapsed(member.getUpdatedAt(), 1)) {
+            // 재가입이 불가한 경우 (이미 탈퇴한 회원입니다. 탈퇴 후 1시간이 아직 안지난 경우)
+            LoginResponseDTO loginResponseDTO = LoginResponseDTO.builder()
+                    .isLeft(true)
+                    .isExist(false)
+                    .build();
+            return DataResponseDTO.builder()
+                    .data(loginResponseDTO)
+                    .message("탈퇴한 회원입니다. 재가입을 원하는 경우 탈퇴시점으로부터 1시간 후에 다시 시도해주세요.")
+                    .statusName(HttpStatus.OK.name())
+                    .status(HttpStatus.OK.value())
+                    .build();
+        }
+
+        if (isLeft && TimeUtils.hasNHoursElapsed(member.getUpdatedAt(), 1)) {
+            member.setEmail(member.getEmail() + TimeUtils.toUnixTime(LocalDateTime.now()));
+            memberRepository.save(member);
+            resMap = signUpMemberIfNeed(kakaoUserInfo, loginRequestDTO);
+        }
+
+        member = (Member)resMap.get("member");
+        isExist = (Boolean)resMap.get("isExist");
+
+        // 3. 강제 로그인 처리
+        Authentication authentication = forceLogin(member);
+        // 4. response Header에 JWT 토큰 추가
+        LoginResponseDTO token = memberAuthenticationInput(authentication, isExist);
         return DataResponseDTO.builder()
                 .data(token)
                 .status(HttpStatus.OK.value())
@@ -73,16 +112,52 @@ public class MemberServiceImpl implements MemberService {
     }
 
     @Override
-    public DataResponseDTO<?> googleLogin(LoginRequestDTO loginRequestDTO) throws IOException, GeneralSecurityException {
-        UserInfoDTO googleUserInfo = getGoogleUserInfo(loginRequestDTO.getAccessToken());
-
-        if (googleUserInfo == null)
-            throw new IOException("구글 계정 정보를 불러올 수 없습니다.");
+    public DataResponseDTO<?> googleLogin(LoginRequestDTO loginRequestDTO) throws IOException, GeneralSecurityException, RejoinNotAllowedException {
+        Member member;
+        Boolean isLeft, isExist;
+        UserInfoDTO googleUserInfo = null;
+        try {
+            googleUserInfo = getGoogleUserInfo(loginRequestDTO.getAccessToken());
+            if (googleUserInfo == null) {
+                throw new IOException("구글 계정 정보를 불러올 수 없습니다.");
+            }
+        } catch (GeneralSecurityException e) {
+            log.error("{} - googleUserInfo : {}", e.getMessage(), googleUserInfo);
+        } catch (IOException e) {
+            log.error("{} - googleUserInfo : {}", e.getMessage(), googleUserInfo);
+        }
 
         Map<String, Object> resMap = signUpMemberIfNeed(googleUserInfo, loginRequestDTO);
-        Authentication authentication = forceLogin((Member)resMap.get("member"));
+
+        member = (Member)resMap.get("member");
+        isLeft = (Boolean)resMap.get("isLeft");
+
+        if (isLeft && !TimeUtils.hasNHoursElapsed(member.getUpdatedAt(), 1)) {
+            // 재가입이 불가한 경우 (이미 탈퇴한 회원입니다. 탈퇴 후 1시간이 아직 안지난 경우)
+            LoginResponseDTO loginResponseDTO = LoginResponseDTO.builder()
+                    .isLeft(true)
+                    .isExist(false)
+                    .build();
+            return DataResponseDTO.builder()
+                    .data(loginResponseDTO)
+                    .message("탈퇴한 회원입니다. 재가입을 원하는 경우 탈퇴시점으로부터 1시간 후에 다시 시도해주세요.")
+                    .statusName(HttpStatus.OK.name())
+                    .status(HttpStatus.OK.value())
+                    .build();
+        }
+
+        if (isLeft && TimeUtils.hasNHoursElapsed(member.getUpdatedAt(), 1)) {
+            member.setEmail(member.getEmail() + TimeUtils.toUnixTime(LocalDateTime.now()));
+            memberRepository.save(member);
+            resMap = signUpMemberIfNeed(googleUserInfo, loginRequestDTO);
+        }
+
+        member = (Member)resMap.get("member");
+        isExist = (Boolean)resMap.get("isExist");
+
+        Authentication authentication = forceLogin(member);
         // 5. response Header에 JWT 토큰 추가
-        TokenResponseDTO token = memberAuthenticationInput(authentication, (Boolean)resMap.get("isExist"));
+        LoginResponseDTO token = memberAuthenticationInput(authentication, isExist);
         return DataResponseDTO.builder()
                 .data(token)
                 .status(HttpStatus.OK.value())
@@ -171,7 +246,7 @@ public class MemberServiceImpl implements MemberService {
 
         // 기본 프로필 이미지 설정된 경우
         if (isBasicProfile) {
-            member.setProfileImg(null);
+            member.setProfileImg(BASIC_PROFILE_URL);
         }
 
         // 닉네임이 변경된 경우에만 수정한다.
@@ -208,15 +283,38 @@ public class MemberServiceImpl implements MemberService {
     }
 
     @Override
-    public DataResponseDTO<?> logout(Member member, LogoutRequestDTO logoutReqDto) {
-        // refresh token 삭제
-        if(redisDao.getValues(MemberUtils.getRedisKeyForMember(member)) != null) {
-            redisDao.deleteValues(MemberUtils.getRedisKeyForMember(member));
+    public DataResponseDTO<?> withdrawal(Member member, String accessToken) {
+        WithdrawalStatus withdrawalStatus = WithdrawalStatus.FAIL;
+
+        if (member.isLeave()) {
+            return DataResponseDTO.builder()
+                    .data(withdrawalStatus.ordinal())
+                    .message("이미 탈퇴한 회원입니다.")
+                    .statusName(HttpStatus.OK.name())
+                    .status(HttpStatus.OK.value())
+                    .build();
         }
 
-        // 해당 Access Token 유효시간 가지고 와서 BlackList 로 저장하기
-        Long expiration = jwtService.getExpiration(logoutReqDto.getAccessToken());
-        redisDao.setValues(logoutReqDto.getRefreshToken(), "logout", expiration, TimeUnit.MILLISECONDS);
+        if (member.getProvider() == Provider.KAKAO)
+            withdrawalStatus = WithdrawalStatus.KAKAO;
+        if (member.getProvider() == Provider.GOOGLE)
+            withdrawalStatus = WithdrawalStatus.GOOGLE;
+
+        setBlackList(member, accessToken);
+        member.setLeave(true);
+        memberRepository.save(member);
+
+        return DataResponseDTO.builder()
+                .data(withdrawalStatus.ordinal())
+                .message("정상적으로 탈퇴되었습니다.")
+                .statusName(HttpStatus.OK.name())
+                .status(HttpStatus.OK.value())
+                .build();
+    }
+
+    @Override
+    public DataResponseDTO<?> logout(Member member, LogoutRequestDTO logoutReqDto) {
+        setBlackList(member, logoutReqDto.getAccessToken());
         return DataResponseDTO.builder()
                 .message("로그아웃되었습니다.")
                 .data(true)
@@ -259,6 +357,7 @@ public class MemberServiceImpl implements MemberService {
     }
 
     /** 3. 카카오, google 계정 email 및 Provider로 회원가입 처리
+     *     탈퇴한 유저라면 적절한 응답을 이곳에서 만들어서 반환한다.
      * @param memberInfo : 카카오로부터 받은 user info
      * @return Map<String, Object> : member 정보와 기존에 존재하던 사용자인지 아닌지 여부 정보
      */
@@ -286,8 +385,12 @@ public class MemberServiceImpl implements MemberService {
 
         member.setFcmToken(loginRequestDTO.getFcmToken());
         memberRepository.save(member);
+
+
         resMap.put("member", member);
         resMap.put("isExist", isExist);
+        resMap.put("isLeft", member.isLeave());
+
         return resMap;
     }
 
@@ -308,7 +411,7 @@ public class MemberServiceImpl implements MemberService {
      * @param isExist : 기존 사용자 or 신규 사용자 구분 여부
      * @return TokenResDto :
      */
-    private TokenResponseDTO memberAuthenticationInput(Authentication authentication, Boolean isExist) throws JsonProcessingException
+    private LoginResponseDTO memberAuthenticationInput(Authentication authentication, Boolean isExist) throws JsonProcessingException
     {
         // response header token 추가
         UserDetailsImpl userDetailsImpl = ((UserDetailsImpl) authentication.getPrincipal());
@@ -325,5 +428,21 @@ public class MemberServiceImpl implements MemberService {
         } while(memberRepository.findByNickname(nickname).isPresent());
 
         return nickname;
+    }
+
+    private void setBlackList(Member member, String accessToken) {
+        // refresh token 삭제
+        if(redisDao.getValues(MemberUtils.getRedisKeyForMember(member)) != null) {
+            redisDao.deleteValues(MemberUtils.getRedisKeyForMember(member));
+        }
+
+        // 해당 Access Token 유효시간 가지고 와서 BlackList 로 저장하기
+        Long expiration = jwtService.getExpiration(accessToken);
+
+        // 이미 accessToken은 만료된 상태이기 때문에 별도 블랙리스트 처리 x
+        if (expiration == null)
+            return;
+
+        redisDao.setValues(accessToken, "logout", expiration, TimeUnit.MILLISECONDS);
     }
 }
