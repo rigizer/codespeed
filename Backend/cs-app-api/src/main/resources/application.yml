@@ -76,3 +76,6 @@ cloud:
 login:
   google:
     client-id: 621081073614-aoelt536phk3cbmjg1iko08k7god1fln.apps.googleusercontent.com
+
+member:
+  basic-profile-url: https://codespeed.s3.ap-northeast-2.amazonaws.com/image/ic_profile_default.png
