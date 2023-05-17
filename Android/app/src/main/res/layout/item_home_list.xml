@@ -17,7 +17,7 @@
         android:id="@+id/cl_best_question"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        app:onSingleClick="@{() -> onClickListener.listClickEvent(String.valueOf(bestQuestion.questionId))}">
+        app:onSingleClick="@{() -> onClickListener.listClickEvent(bestQuestion.questionId)}">
 
         <TextView
             android:id="@+id/tv_title"

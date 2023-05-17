@@ -35,7 +35,10 @@ class ScrapFragment: BaseFragment<FragmentScrapBinding, ScrapViewModel>() {
             when(it){
                 is ScrapSideEffects.ListItemClick -> {
                     navigate(
-                        ScrapFragmentDirections.actionScrapFragmentToQuestionDetailFragment(it.contentUiModel.id!!)
+                        ScrapFragmentDirections.actionScrapFragmentToQuestionDetailFragment(
+                            questionId = it.contentUiModel.id!!,
+                            boardData = viewModel.getBoardData()
+                        )
                     )
                 }
             }

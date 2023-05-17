@@ -12,7 +12,7 @@ import com.d208.codespeed.domain.onSuccess
 import com.d208.codespeed.domain.usecase.question.GetBestAnswerApi
 import com.d208.codespeed.domain.usecase.question.GetQuestionDetailApi
 import com.d208.codespeed.domain.usecase.question.SetBookmarkApi
-import com.d208.codespeed.domain.usecase.question.SetRecommendApi
+import com.d208.codespeed.domain.usecase.question.SetQuestionRecommendApi
 import com.d208.codespeed.ui.base.BaseViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
@@ -25,7 +25,7 @@ private const val TAG = "코스_QuestionDetailViewModel"
 class QuestionDetailViewModel @Inject constructor(
     private val questionDetailApi: GetQuestionDetailApi,
     private val setBookmarkApi: SetBookmarkApi,
-    private val setRecommendApi: SetRecommendApi,
+    private val setRecommendApi: SetQuestionRecommendApi,
     private val getBestAnswerApi: GetBestAnswerApi
 ): BaseViewModel(), QuestionDetailHandler {
     private val _questionDetailSideEffect = SingleLiveEvent<QuestionDetailSideEffects>()
@@ -55,7 +55,6 @@ class QuestionDetailViewModel @Inject constructor(
     // 질문 내용 불러오기
     fun getQuestionDetail(id: Int){
         baseViewModelScope.launch {
-            showLoading()
             questionDetailApi(id)
                 .onSuccess {
                     setQuestionContent(it.toUI())
@@ -66,7 +65,6 @@ class QuestionDetailViewModel @Inject constructor(
                         else -> catchError(e)
                     }
                 }
-            dismissLoading()
         }
     }
 
@@ -132,8 +130,8 @@ class QuestionDetailViewModel @Inject constructor(
         baseViewModelScope.launch {
             getBestAnswerApi(questionId)
                 .onSuccess {
-                    setBestAnswer(it.toUi())
-                    setBestAnswerState(it.toUi())
+                    setBestAnswer(it?.toUi())
+                    setBestAnswerState(it?.toUi())
                 }.onError { e ->
                     when (e) {
                         is ServerNotFoundException -> Log.e(TAG, "checkAppState: 서버 찾지 못함")
@@ -145,7 +143,9 @@ class QuestionDetailViewModel @Inject constructor(
     }
 
     private fun setBestAnswer(bestAnswer: BestAnswerUiModel?){
-        _bestAnswer.postValue(bestAnswer)
+        if (bestAnswer != null){
+            _bestAnswer.postValue(bestAnswer)
+        }
     }
 
     private fun setBestAnswerState(bestAnswer: BestAnswerUiModel?){
