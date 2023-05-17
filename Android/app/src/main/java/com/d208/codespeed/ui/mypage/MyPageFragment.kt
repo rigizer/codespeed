@@ -54,6 +54,9 @@ class MyPageFragment : BaseFragment<FragmentMyPageBinding, MyPageViewModel>() {
                 is MyPageSideEffects.NavigateLoginFragment -> {
                     navigate(MyPageFragmentDirections.actionMyPageFragmentToLoginFragment())
                 }
+                is MyPageSideEffects.NavigateScrapFragment -> {
+                    navigate(MyPageFragmentDirections.actionMyPageFragmentToScrapFragment())
+                }
             }
         }
 
