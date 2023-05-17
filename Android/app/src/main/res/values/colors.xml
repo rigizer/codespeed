@@ -31,4 +31,5 @@
     <!-- other theme colors -->
     <color name="sunset">#FF4E4E</color>
     <color name="columbia_blue">#99EBFF</color>
+    <color name="kakao_yellow">#FEE500</color>
 </resources>
