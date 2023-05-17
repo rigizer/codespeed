@@ -55,19 +55,26 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
     override fun initDataBinding() {
         viewModel.homeSideEffects.observe(viewLifecycleOwner) {
             when (it) {
-                is HomeSideEffects.ShowToast -> {
-//                    toastMessage(it.content)
+                is HomeSideEffects.NavigateQuestionDetailFragment -> {
+                    navigate(
+                        HomeFragmentDirections.actionHomeFragmentToQuestionDetailFragment(
+                            boardData = viewModel.getBoardData(),
+                            questionId = it.questionId
+                        )
+                    )
                 }
                 is HomeSideEffects.NavigateInterViewFragment -> {
-                    toastMessage("준비 중인 서비스입니다.")
-//                    navigate(HomeFragmentDirections.actionHomeFragmentToInterviewGraph())
+                    navigate(HomeFragmentDirections.actionHomeFragmentToInterviewGraph())
                 }
                 is HomeSideEffects.NavigateMyPageMainFragment -> {
                     navigate(HomeFragmentDirections.actionHomeFragmentToMyPageFragment())
                 }
                 is HomeSideEffects.NavigateQuestionBoardFragment -> {
-                    toastMessage("준비 중인 서비스입니다.")
-//                    navigate(HomeFragmentDirections.actionHomeFragmentToQuestionBoardFragment())
+                    navigate(
+                        HomeFragmentDirections.actionHomeFragmentToQuestionBoardFragment(
+                            boardData = viewModel.getBoardData()
+                        )
+                    )
                 }
                 is HomeSideEffects.NavigateQuizStartFragment -> {
                     navigate(HomeFragmentDirections.actionHomeFragmentToQuizGraph())

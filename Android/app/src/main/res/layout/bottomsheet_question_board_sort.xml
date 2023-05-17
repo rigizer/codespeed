@@ -42,39 +42,10 @@
             app:layout_constraintTop_toBottomOf="@+id/tv_bottomsheet_question_board_sort">
 
             <androidx.constraintlayout.widget.ConstraintLayout
-                android:id="@+id/cl_bottomsheet_question_board_recommend"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:layout_constraintTop_toTopOf="parent"
-                app:onSingleClick="@{() -> onClickListener.recommendClickEvent()}">
-
-                <ImageView
-                    android:id="@+id/iv_question_board_sort_recommend"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:src="@drawable/ic_sort_by_recommend"
-                    app:layout_constraintTop_toTopOf="parent"
-                    app:layout_constraintBottom_toBottomOf="parent"
-                    app:layout_constraintLeft_toLeftOf="parent"/>
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="12dp"
-                    android:text="@string/content_recommend"
-                    style="@style/TextViewRegular.Size14"
-                    app:layout_constraintTop_toTopOf="parent"
-                    app:layout_constraintBottom_toBottomOf="parent"
-                    app:layout_constraintLeft_toRightOf="@+id/iv_question_board_sort_recommend"/>
-
-            </androidx.constraintlayout.widget.ConstraintLayout>
-
-            <androidx.constraintlayout.widget.ConstraintLayout
                 android:id="@+id/cl_bottomsheet_question_board_date"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                app:layout_constraintTop_toBottomOf="@+id/cl_bottomsheet_question_board_recommend"
+                app:layout_constraintTop_toTopOf="parent"
                 app:onSingleClick="@{() -> onClickListener.dateClickEvent()}">
 
                 <ImageView
@@ -91,6 +62,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="12dp"
                     android:text="@string/content_date"
+                    android:textColor="@color/black"
                     style="@style/TextViewRegular.Size14"
                     app:layout_constraintTop_toTopOf="parent"
                     app:layout_constraintBottom_toBottomOf="parent"
@@ -99,11 +71,41 @@
             </androidx.constraintlayout.widget.ConstraintLayout>
 
             <androidx.constraintlayout.widget.ConstraintLayout
-                android:id="@+id/cl_bottomsheet_question_board_comment"
+                android:id="@+id/cl_bottomsheet_question_board_recommend"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="24dp"
                 app:layout_constraintTop_toBottomOf="@+id/cl_bottomsheet_question_board_date"
+                app:onSingleClick="@{() -> onClickListener.recommendClickEvent()}">
+
+                <ImageView
+                    android:id="@+id/iv_question_board_sort_recommend"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:src="@drawable/ic_sort_by_recommend"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintLeft_toLeftOf="parent"/>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:text="@string/content_recommend"
+                    android:textColor="@color/black"
+                    style="@style/TextViewRegular.Size14"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintLeft_toRightOf="@+id/iv_question_board_sort_recommend"/>
+
+            </androidx.constraintlayout.widget.ConstraintLayout>
+
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:id="@+id/cl_bottomsheet_question_board_comment"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                app:layout_constraintTop_toBottomOf="@+id/cl_bottomsheet_question_board_recommend"
                 app:onSingleClick="@{() -> onClickListener.commentClickEvent()}">
 
                 <ImageView
@@ -120,6 +122,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="12dp"
                     android:text="@string/content_comment"
+                    android:textColor="@color/black"
                     style="@style/TextViewRegular.Size14"
                     app:layout_constraintTop_toTopOf="parent"
                     app:layout_constraintBottom_toBottomOf="parent"

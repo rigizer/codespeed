@@ -202,6 +202,7 @@
             android:text="@string/title_my_page_scrap_history"
             android:visibility="gone"
             android:textColor="@color/black"
+            onSingleClick="@{() -> onClickListener.navigateScrapFragment()}"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/tv_my_page_interview_history" />

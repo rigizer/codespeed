@@ -120,6 +120,9 @@ dependencies {
     // progressbar
     implementation libs.round.corner.progressbar
 
+    // paging
+    implementation libs.paging
+
     // junit
     testImplementation libs.junit
     androidTestImplementation libs.android.test.junit
