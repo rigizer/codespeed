@@ -4,6 +4,7 @@ import com.d208.codespeed.domain.NetworkResult
 import com.d208.codespeed.domain.model.question.BestAnswerModel
 import com.d208.codespeed.domain.model.question.BestQuestionModel
 import com.d208.codespeed.domain.model.question.QuestionDetailModel
+import com.d208.codespeed.domain.model.question.ScrapModel
 
 interface QuestionRepository {
     suspend fun getBestQuestionList(): NetworkResult<List<BestQuestionModel>>
@@ -12,4 +13,5 @@ interface QuestionRepository {
     suspend fun setBookmark(id: Int): NetworkResult<Boolean>
     suspend fun setRecommend(id: Int): NetworkResult<Boolean>
     suspend fun getBestAnswer(questionId: Int): NetworkResult<BestAnswerModel>
+    suspend fun getScrap(page: Int, rowPerPage: Int): NetworkResult<ScrapModel>
 }

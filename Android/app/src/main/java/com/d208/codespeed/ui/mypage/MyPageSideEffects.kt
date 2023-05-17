@@ -6,4 +6,5 @@ sealed class MyPageSideEffects {
     object NavigateInterviewHistoryFragment: MyPageSideEffects()
     object NavigateUpdateUserFragment: MyPageSideEffects()
     object NavigateLoginFragment : MyPageSideEffects()
+    object NavigateScrapFragment : MyPageSideEffects()
 }
