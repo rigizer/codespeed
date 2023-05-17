@@ -5,7 +5,7 @@
     <data>
         <variable
             name="answerItem"
-            type="com.d208.codespeed.ui.question.answer.QuestionAnsItem" />
+            type="com.d208.codespeed.ui.question.answer.AnswerContentUiModel" />
     </data>
 
     <androidx.constraintlayout.widget.ConstraintLayout
@@ -39,7 +39,7 @@
                         android:id="@+id/iv_item_fragment_question_answer_profile"
                         android:layout_width="40dp"
                         android:layout_height="40dp"
-                        app:profileImgOnlyUrl="@{answerItem.profileImgUrl}"
+                        app:profileImgOnlyUrl="@{answerItem.profileImg}"
                         app:layout_constraintTop_toTopOf="parent"
                         app:layout_constraintLeft_toLeftOf="parent"/>
 
@@ -49,7 +49,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="8dp"
                         android:layout_marginBottom="2dp"
-                        android:text="@{answerItem.nickname}"
+                        android:text="@{answerItem.memberNickname}"
                         android:textColor="@color/black"
                         style="@style/TextViewBold.Size12"
                         app:layout_constraintTop_toTopOf="parent"
@@ -79,7 +79,7 @@
                         android:id="@+id/tv_item_fragment_question_answer_recommend"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@{String.valueOf(answerItem.recommendCnt)}"
+                        android:text="@{String.valueOf(answerItem.likeCnt)}"
                         android:textColor="@color/emerald_400"
                         app:layout_constraintTop_toTopOf="parent"
                         app:layout_constraintRight_toRightOf="parent"

@@ -5,28 +5,49 @@ import android.util.Log
 import androidx.core.content.ContextCompat
 import androidx.core.widget.addTextChangedListener
 import androidx.fragment.app.viewModels
+import androidx.navigation.fragment.navArgs
 import com.d208.codespeed.R
 import com.d208.codespeed.databinding.FragmentQuestionAddAnswerBinding
 import com.d208.codespeed.ui.base.BaseFragment
+import dagger.hilt.android.AndroidEntryPoint
 
+@AndroidEntryPoint
 class QuestionAddAnsFragment: BaseFragment<FragmentQuestionAddAnswerBinding, QuestionAddAnsViewModel>(){
     override val layoutResourceId: Int
         get() = R.layout.fragment_question_add_answer
 
     override val viewModel: QuestionAddAnsViewModel by viewModels()
 
+    private val args:QuestionAddAnsFragmentArgs by navArgs()
+
     override fun initStartView() {
         with(binding){
             vm = viewModel
             onClickListener = viewModel
         }
-        viewModel.setAnswerLen(0)
+        viewModel.apply {
+            setQuestionId(args.questionId)
+            setQuestionTitle(args.questionTitle)
+            setAnswerLen(0)
+        }
     }
 
     override fun initDataBinding() {
         viewModel.addAnsSideEffect.observe(viewLifecycleOwner){
             when(it){
                 is QuestionAddAnsSideEffects.WriteClick -> {
+                    viewModel.writeAnswer(
+                        viewModel.questionId.value!!,
+                        binding.teFragmentAddAnswerQuestion.text.toString()
+                    )
+                }
+                is QuestionAddAnsSideEffects.NavigateAnswerFragment -> {
+                    navigate(
+                        QuestionAddAnsFragmentDirections.actionQuestionAddAnswerFragmentToQuestionAnswerFragment(
+                            viewModel.questionId.value!!,
+                            viewModel.questionTitle.value!!
+                        )
+                    )
                 }
             }
         }
