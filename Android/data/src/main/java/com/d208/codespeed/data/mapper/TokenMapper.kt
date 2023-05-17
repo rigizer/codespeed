@@ -7,5 +7,6 @@ internal fun JwtResponseDto.toDomain() = JwtResponseModel(
     accessToken = this.accessToken ?: "",
     refreshToken = this.refreshToken ?: "",
     tokenType = this.tokenType ?: "",
-    isExist = this.isExist ?: false
+    isExist = this.isExist ?: false,
+    isLeft = this.isLeft ?: false
 )
