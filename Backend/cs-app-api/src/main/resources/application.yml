@@ -17,7 +17,7 @@ spring:
   jwt:
     key: service-key
     live:
-      atk : 1800000 # 2WN
+      atk : 1800000 # 30분
       rtk : 1209600000  #2주
   jpa:
     open-in-view: false # Lazy loading을 사용하기 위해 Session을 Controller까지 유지하는 옵션
