@@ -1,5 +1,6 @@
 package com.d208.codespeed.ui.interview
 
+import android.util.Log
 import androidx.appcompat.widget.Toolbar
 import androidx.core.content.ContextCompat
 import androidx.navigation.navGraphViewModels
@@ -26,6 +27,8 @@ class InterviewStartFragment : BaseFragment<FragmentInterviewStartBinding, Inter
         viewModel.interviewQuestions.observe(viewLifecycleOwner) { result ->
             when(result) {
                 is UiState.Success -> {
+                    viewModel.questions.clear()
+                    viewModel.questionsId.clear()
                     result.data.map {
                         viewModel.questions.add(it.title)
                         viewModel.questionsId.add(it.questionId)
@@ -39,7 +42,7 @@ class InterviewStartFragment : BaseFragment<FragmentInterviewStartBinding, Inter
 
     override fun initAfterBinding() {
         initToolbar()
-
+        viewModel.resetQuestionNum()
         binding.btnInterviewStart.setOnClickListener {
             PermissionUtil.getCameraAndMicPermission(object : PermissionListener {
                 override fun onPermissionGranted() {

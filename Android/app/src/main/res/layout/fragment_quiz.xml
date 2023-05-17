@@ -113,7 +113,7 @@
                 android:max="60"
                 android:progress="@{vm.timerCount}"
                 app:quizTimer="@{vm.timerCount}"
-                app:indicatorDirectionCircular="counterclockwise"
+                app:indicatorDirectionCircular="clockwise"
                 app:indicatorColor="@color/emerald_400"
                 app:indicatorSize="80dp"
                 app:trackColor="@color/grey_300"

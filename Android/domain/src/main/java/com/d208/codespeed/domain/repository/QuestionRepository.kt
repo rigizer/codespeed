@@ -14,4 +14,5 @@ interface QuestionRepository {
     suspend fun getAnswerList(questionId: Int, page: Int, rowPerPage: Int): NetworkResult<AnswerModel>
     suspend fun setAnswerRecommend(id: Int): NetworkResult<Boolean>
     suspend fun writeAnswer(questionId: Int, content: String): NetworkResult<String>
+    suspend fun getScrap(page: Int, rowPerPage: Int): NetworkResult<ScrapModel>
 }

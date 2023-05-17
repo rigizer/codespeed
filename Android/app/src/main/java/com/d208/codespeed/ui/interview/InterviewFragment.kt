@@ -119,6 +119,7 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding, InterviewViewMo
         )
 
         binding.btnInterview.setOnClickListener {
+
             if (viewModel.isAnswerMode.value == true) {
                 val questionRes = if (smileProbResult.isNotEmpty()) {
                     (smileProbResult.average() * 100).roundToInt()
@@ -135,7 +136,7 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding, InterviewViewMo
                     cameraManager!!.stopCamera()
                 }
 
-                viewModel.addAnswerData(InterViewAnswerUiModel(1,mResult!!))
+                viewModel.addAnswerData(InterviewAnswerUiModel(viewModel.questionsId[viewModel.questionNum],mResult!!,questionRes))
 
                 CoroutineScope(Dispatchers.Main).launch {
                     delay(1000)
@@ -182,10 +183,6 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding, InterviewViewMo
                 // tts 음성 파일 재요청
                 1 -> showErrorDialog(
                     dialog = ErrorDialog(mainActivity) { viewModel.getVoice() },
-                    viewLifecycleOwner
-                )
-                2 -> showErrorDialog(
-                    dialog = ErrorDialog(mainActivity) { viewModel.getInterviewQuestions() },
                     viewLifecycleOwner
                 )
             }
@@ -311,7 +308,6 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding, InterviewViewMo
         CoroutineScope(Dispatchers.Main).launch {
             if (naverRecognizer?.getSpeechRecognizer()?.isRunning!!) {
                 naverRecognizer?.getSpeechRecognizer()?.stop()
-                Log.d(TAG, "speechStop: $mResult")
             }
         }
     }
@@ -327,7 +323,6 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding, InterviewViewMo
             R.id.audioRecording -> writer!!.write((msg.obj as ShortArray))
             R.id.partialResult -> {
                 mResult = msg.obj.toString()
-//                Log.d(TAG, "중간 문자: $mResult")
             }
             R.id.finalResult -> {
                 val speechRecognitionResult = msg.obj as SpeechRecognitionResult
@@ -338,7 +333,6 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding, InterviewViewMo
                     strBuf.append("\n")
                 }
                 mResult = strBuf.toString()
-//                Log.d(TAG, "최종 문자열: $mResult")
             }
             R.id.recognitionError -> {
                 if (writer != null) {

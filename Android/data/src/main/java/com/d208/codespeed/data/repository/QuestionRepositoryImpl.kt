@@ -6,6 +6,10 @@ import com.d208.codespeed.data.mapper.toDomain
 import com.d208.codespeed.data.remote.dto.question.AddQuestionRequestDto
 import com.d208.codespeed.data.remote.dto.question.WriteAnswerRequestDto
 import com.d208.codespeed.domain.NetworkResult
+import com.d208.codespeed.domain.model.question.BestAnswerModel
+import com.d208.codespeed.domain.model.question.BestQuestionModel
+import com.d208.codespeed.domain.model.question.QuestionDetailModel
+import com.d208.codespeed.domain.model.question.ScrapModel
 import com.d208.codespeed.domain.model.question.*
 import com.d208.codespeed.domain.repository.QuestionRepository
 import javax.inject.Inject
@@ -87,6 +91,12 @@ internal class QuestionRepositoryImpl @Inject constructor(
             questionApi.writeAnswer(
                 WriteAnswerRequestDto(questionId, content)
             ).result
+        }
+    }
+
+    override suspend fun getScrap(page: Int, rowPerPage: Int): NetworkResult<ScrapModel> {
+        return handleApi {
+            questionApi.getScrap(page, rowPerPage).result.toDomain()
         }
     }
 }

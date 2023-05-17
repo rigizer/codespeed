@@ -23,6 +23,17 @@ internal class TokenRepositoryImpl @Inject constructor(
         }
     }
 
+    override suspend fun getJwtByGoogleAPI(
+        accessToken: String,
+        fcmToken: String
+    ): NetworkResult<JwtResponseModel> {
+        return handleApi {
+            tokenApi.getJwtByGoogleAPI(
+                jwtRequestDto = JwtRequestDto(accessToken, fcmToken)
+            ).result.toDomain()
+        }
+    }
+
     override suspend fun setJwtToken(jwtModel: JWTModel) {
         authSharedPreference.accessToken = jwtModel.accessToken
         authSharedPreference.refreshToken = jwtModel.refreshToken

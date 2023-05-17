@@ -64,15 +64,6 @@ internal fun QuestionContentResponseDto.toDomain() = QuestionContentModel(
     title = this.title
 )
 
-internal fun PageableResponseDto.toDomain() = PageableModel(
-    offset = this.offset,
-    pageNumber = this.pageNumber,
-    pageSize = this.pageSize,
-    paged = this.paged,
-    sort = this.sort!!.toDomain(),
-    unpaged = this.unpaged
-)
-
 internal fun AnswerResponseDto.toDomain() = AnswerModel(
     content = this.content!!.map { it.toDomain() },
     empty = this.empty,
@@ -97,6 +88,43 @@ internal fun AnswerContentResponseDto.toDomain() = AnswerContentModel(
     isDeleted = isDeleted,
     likeCnt = likeCnt,
     isLike = isLike
+)
+
+internal fun ScrapResponseDto.toDomain() = ScrapModel(
+    content = this.content!!.map { it.toDomain() },
+    empty = this.empty,
+    first = this.first,
+    last = this.last,
+    number = this.number,
+    numberOfElements = this.numberOfElements,
+    pageable = this.pageable!!.toDomain(),
+    size = this.size,
+    sort = this.sort!!.toDomain(),
+    totalElements = this.totalElements,
+    totalPages = this.totalPages
+)
+
+internal fun ScrapContentResponseDto.toDomain() = ScrapContentModel(
+    bookmarkCnt = this.bookmarkCnt,
+    categoryId = this.categoryId,
+    categoryName = this.categoryName,
+    id = this.id,
+    isBookmark = this.isBookmark,
+    isLike = this.isLike,
+    isWriter = this.isWriter,
+    likeCnt = this.likeCnt,
+    memberNickname = this.memberNickname,
+    profileImg = this.profileImg,
+    title = this.title
+)
+
+internal fun PageableResponseDto.toDomain() = PageableModel(
+    offset = this.offset,
+    pageNumber = this.pageNumber,
+    pageSize = this.pageSize,
+    paged = this.paged,
+    sort = this.sort!!.toDomain(),
+    unpaged = this.unpaged
 )
 
 internal fun SortInfoResponseDto.toDomain() = SortInfoModel(

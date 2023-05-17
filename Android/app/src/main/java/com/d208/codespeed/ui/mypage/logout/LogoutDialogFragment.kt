@@ -5,9 +5,6 @@ import androidx.fragment.app.viewModels
 import com.d208.codespeed.R
 import com.d208.codespeed.databinding.DialogFragmentLogoutBinding
 import com.d208.codespeed.ui.base.BaseDialogFragment
-import com.google.android.gms.auth.api.signin.GoogleSignIn
-import com.google.android.gms.auth.api.signin.GoogleSignInOptions
-import com.kakao.sdk.user.UserApiClient
 import dagger.hilt.android.AndroidEntryPoint
 
 private const val TAG = "코스_LogoutDiaiogFragment"
@@ -41,32 +38,6 @@ class LogoutDialogFragment
     }
 
     override fun initAfterBinding() {
-    }
-
-    // 카카오 로그아웃
-    private fun kakaoLogout(){
-        UserApiClient.instance.logout { error ->
-            if (error != null){
-                btnClickListener.onClicked(false)
-                Log.e(TAG, "로그아웃 실패 ${error.message}")
-            } else{
-                btnClickListener.onClicked(true)
-                Log.d(TAG, "로그아웃 성공")
-            }
-        }
-    }
-
-    // 구글 로그아웃
-    private fun gogleLogout(){
-        val gso = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN).build()
-        val client = GoogleSignIn.getClient(requireActivity(), gso)
-        client.signOut().addOnCompleteListener {
-            btnClickListener.onClicked(true)
-            Log.d(TAG, "로그아웃 성공")
-        }.addOnFailureListener {
-            btnClickListener.onClicked(false)
-            Log.e(TAG, "로그아웃 실패")
-        }
     }
 
     private lateinit var btnClickListener: BtnClickListener
