@@ -6,6 +6,7 @@ import com.d208.codespeed.domain.model.token.JwtResponseModel
 
 interface TokenRepository {
     suspend fun getJwtByKakaoAPI(accessToken: String, fcmToken: String): NetworkResult<JwtResponseModel>
+    suspend fun getJwtByGoogleAPI(accessToken: String, fcmToken: String): NetworkResult<JwtResponseModel>
     suspend fun setJwtToken(jwtModel: JWTModel)
     suspend fun getJwtToken(): JWTModel
     suspend fun clearJwtToken()

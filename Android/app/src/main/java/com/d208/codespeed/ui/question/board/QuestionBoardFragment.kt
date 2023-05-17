@@ -188,13 +188,19 @@ class QuestionBoardFragment: BaseFragment<FragmentQuestionBoardBinding, Question
     // chip 상태에 따라 배경 색 바꾸기
     private fun changeChipColor(key: String, chip: Chip){
         if (!viewModel.chipsClickState.value!!.successOrNull()!![key]!!){
-            chip.chipBackgroundColor = ColorStateList.valueOf(
-                ContextCompat.getColor(requireContext(), R.color.emerald_200)
-            )
+            with(chip) {
+                chipBackgroundColor = ColorStateList.valueOf(
+                    ContextCompat.getColor(requireContext(), R.color.emerald_200)
+                )
+                setTextColor(ColorStateList.valueOf(ContextCompat.getColor(requireContext(),R.color.emerald_600)))
+            }
         } else{
-            chip.chipBackgroundColor = ColorStateList.valueOf(
-                ContextCompat.getColor(requireContext(), R.color.emerald_400)
-            )
+            with(chip) {
+                chipBackgroundColor = ColorStateList.valueOf(
+                    ContextCompat.getColor(requireContext(), R.color.emerald_400)
+                )
+                setTextColor(ColorStateList.valueOf(ContextCompat.getColor(requireContext(),R.color.white)))
+            }
         }
     }
 

@@ -69,7 +69,11 @@
         </action>
         <action
             android:id="@+id/action_homeFragment_to_quizGraph"
-            app:destination="@id/quizGraph" />
+            app:destination="@id/quizGraph"
+            app:enterAnim="@animator/slide_right_enter"
+            app:exitAnim="@animator/slide_right_exit"
+            app:popEnterAnim="@animator/slide_left_enter"
+            app:popExitAnim="@animator/slide_left_exit"/>
         <action
             android:id="@+id/action_homeFragment_to_csArchiveGraph"
             app:destination="@id/csArchiveGraph"
@@ -125,7 +129,28 @@
             <argument
                 android:name="attitudeResultList"
                 app:argType="integer[]" />
+            <action
+                android:id="@+id/action_interviewFinishFragment_to_HomeFragment"
+                app:destination="@id/homeFragment"
+                app:popUpTo="@id/interviewFinishFragment"
+                app:popUpToInclusive="true"
+                app:enterAnim="@animator/slide_right_enter"
+                app:exitAnim="@animator/slide_right_exit"
+                app:popEnterAnim="@animator/slide_left_enter"
+                app:popExitAnim="@animator/slide_left_exit"/>
+            <action
+                android:id="@+id/action_interviewFinishFragment_to_interviewDetailFragment"
+                app:destination="@id/interviewDetailFragment"
+                app:enterAnim="@animator/slide_right_enter"
+                app:exitAnim="@animator/slide_right_exit"
+                app:popEnterAnim="@animator/slide_left_enter"
+                app:popExitAnim="@animator/slide_left_exit"/>
         </fragment>
+        <fragment
+            android:id="@+id/interviewDetailFragment"
+            android:name="com.d208.codespeed.ui.interview.InterviewDetailFragment"
+            android:label="InterviewDetailFragment" />
+
     </navigation>
 
     <fragment
@@ -177,7 +202,8 @@
             app:popExitAnim="@animator/slide_left_exit"/>
         <argument
             android:name="boardData"
-            app:argType="com.d208.codespeed.ui.question.BoardData"/>
+            app:argType="com.d208.codespeed.ui.question.BoardData"
+            app:nullable="true"/>
         <argument
             android:name="questionId"
             app:argType="integer"/>
@@ -269,13 +295,52 @@
                 app:argType="string"/>
         </action>
         <action
+            android:id="@+id/action_myPageFragment_to_scrapFragment"
+            app:destination="@id/scrapFragment"/>
+        <action
             android:id="@+id/action_myPageFragment_to_LoginFragment"
             app:destination="@id/loginFragment"/>
     </fragment>
     <fragment
+        android:id="@+id/scrapFragment"
+        android:name="com.d208.codespeed.ui.mypage.scrap.ScrapFragment"
+        android:label="ScrapFragment">
+        <action
+            android:id="@+id/action_scrapFragment_to_questionDetailFragment"
+            app:destination="@+id/questionDetailFragment"
+            app:enterAnim="@animator/slide_right_enter"
+            app:exitAnim="@animator/slide_right_exit"
+            app:popEnterAnim="@animator/slide_left_enter"
+            app:popExitAnim="@animator/slide_left_exit">
+            <argument
+                android:name="questionId"
+                app:argType="integer"/>
+        </action>
+    </fragment>
+    <fragment
         android:id="@+id/interviewHistoryFragment"
         android:name="com.d208.codespeed.ui.mypage.itvhistory.InterviewHistoryFragment"
-        android:label="InterviewHistoryFragment" />
+        android:label="InterviewHistoryFragment">
+        <action
+            android:id="@+id/action_interviewHistoryFragment_to_interviewHistoryAnswerFragment"
+            app:destination="@id/interviewHistoryAnswerFragment"
+            app:enterAnim="@animator/slide_right_enter"
+            app:exitAnim="@animator/slide_right_exit"
+            app:popEnterAnim="@animator/slide_left_enter"
+            app:popExitAnim="@animator/slide_left_exit">
+            <argument
+                android:name="interviewResult"
+                app:argType="com.d208.codespeed.ui.mypage.itvhistory.InterviewResultModel" />
+        </action>
+    </fragment>
+    <fragment
+        android:id="@+id/interviewHistoryAnswerFragment"
+        android:name="com.d208.codespeed.ui.mypage.itvhistory.InterviewHistoryAnswerFragment"
+        android:label="InterviewHistoryAnswerFragment" >
+        <argument
+            android:name="interviewResult"
+            app:argType="com.d208.codespeed.ui.mypage.itvhistory.InterviewResultModel" />
+    </fragment>
     <navigation
         android:id="@+id/appInfoGraph"
         app:startDestination="@id/appInfoMainFragment">
@@ -378,7 +443,7 @@
             <action
                 android:id="@+id/action_csArchiveFinishFragment_to_csArchiveStartFragment"
                 app:destination="@id/csArchiveStartFragment"
-                app:popUpTo="@id/csArchiveFragment"
+                app:popUpTo="@id/csArchiveStartFragment"
                 app:popUpToInclusive="true"
                 app:enterAnim="@animator/slide_right_enter"
                 app:exitAnim="@animator/slide_right_exit"
@@ -405,7 +470,11 @@
             android:label="QuizStartFragment">
             <action
                 android:id="@+id/action_quizStartFragment_to_quizFragment"
-                app:destination="@id/quizFragment" />
+                app:destination="@id/quizFragment"
+                app:enterAnim="@animator/slide_right_enter"
+                app:exitAnim="@animator/slide_right_exit"
+                app:popEnterAnim="@animator/slide_left_enter"
+                app:popExitAnim="@animator/slide_left_exit"/>
         </fragment>
         <fragment
             android:id="@+id/quizFragment"
@@ -415,7 +484,11 @@
                 android:id="@+id/action_quizFragment_to_quizFinishFragment"
                 app:destination="@id/quizFinishFragment"
                 app:popUpTo="@id/quizFragment"
-                app:popUpToInclusive="true"/>
+                app:popUpToInclusive="true"
+                app:enterAnim="@animator/slide_right_enter"
+                app:exitAnim="@animator/slide_right_exit"
+                app:popEnterAnim="@animator/slide_left_enter"
+                app:popExitAnim="@animator/slide_left_exit"/>
         </fragment>
         <fragment
             android:id="@+id/quizFinishFragment"
@@ -425,7 +498,11 @@
                 android:id="@+id/action_quizFinishFragment_to_homeFragment"
                 app:destination="@id/homeFragment"
                 app:popUpTo="@id/quizFinishFragment"
-                app:popUpToInclusive="true"/>
+                app:popUpToInclusive="true"
+                app:enterAnim="@animator/slide_right_enter"
+                app:exitAnim="@animator/slide_right_exit"
+                app:popEnterAnim="@animator/slide_left_enter"
+                app:popExitAnim="@animator/slide_left_exit"/>
         </fragment>
     </navigation>
     <fragment
@@ -437,7 +514,11 @@
             android:id="@+id/action_updateUserFragment_to_myPageFragment"
             app:destination="@+id/myPageFragment"
             app:popUpTo="@+id/myPageFragment"
-            app:popUpToInclusive="true"/>
+            app:popUpToInclusive="true"
+            app:enterAnim="@animator/slide_right_enter"
+            app:exitAnim="@animator/slide_right_exit"
+            app:popEnterAnim="@animator/slide_left_enter"
+            app:popExitAnim="@animator/slide_left_exit"/>
         <argument
             android:name="userProfileImg"
             app:argType="string"
@@ -455,7 +536,11 @@
             android:id="@+id/action_addQuestionFragment_to_questionDetailFragment"
             app:destination="@+id/questionDetailFragment"
             app:popUpTo="@id/addQuestionFragment"
-            app:popUpToInclusive="true">
+            app:popUpToInclusive="true"
+            app:enterAnim="@animator/slide_right_enter"
+            app:exitAnim="@animator/slide_right_exit"
+            app:popEnterAnim="@animator/slide_left_enter"
+            app:popExitAnim="@animator/slide_left_exit">
             <argument
                 android:name="questionId"
                 app:argType="integer"/>
@@ -467,5 +552,4 @@
             android:name="boardData"
             app:argType="com.d208.codespeed.ui.question.BoardData"/>
     </fragment>
-
 </navigation>

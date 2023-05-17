@@ -63,7 +63,7 @@ class LoginFragment: BaseFragment<FragmentLoginBinding, LoginViewModel>() {
                 Log.e(TAG, "카카오 로그인 실패", error)
             } else if (token != null){
                 Log.i(TAG, "카카오 로그인 성공")
-                viewModel.getUserInfoByKakao(token.accessToken, viewModel.fcmToken)
+                viewModel.getJwtByKakao(token.accessToken, viewModel.fcmToken)
             }
         }
 
@@ -76,7 +76,7 @@ class LoginFragment: BaseFragment<FragmentLoginBinding, LoginViewModel>() {
                     UserApiClient.instance.loginWithKakaoAccount(requireContext(), callback = callback)
                 } else if (token != null){
                     Log.i(TAG, "카카오톡으로 로그인 성공")
-                    viewModel.getUserInfoByKakao(token.accessToken, viewModel.fcmToken)
+                    viewModel.getJwtByKakao(token.accessToken, viewModel.fcmToken)
                 }
             }
         } else{
@@ -111,7 +111,8 @@ class LoginFragment: BaseFragment<FragmentLoginBinding, LoginViewModel>() {
     // 구글 로그인 결과 받아오기
     private fun handleSignInResult(task: Task<GoogleSignInAccount>){
         try {
-            val authCode = task.result.serverAuthCode
+            val idToken = task.result.idToken!!
+            viewModel.getJwtByGoogle(idToken, viewModel.fcmToken)
         } catch (e: ApiException){
             Log.e(TAG, "구글 로그인 실패 ${e.message}")
         }

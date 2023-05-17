@@ -70,4 +70,11 @@ internal interface QuestionApi {
     suspend fun writeAnswer(
         @Body writeAnswerRequestDto: WriteAnswerRequestDto
     ): BaseResponse<String>
+
+    // 스크랩 목록
+    @GET("question/bookmark/{page}/{rowPerPage}")
+    suspend fun getScrap(
+        @Path("page") page: Int,
+        @Path("rowPerPage") rowPerPage: Int
+    ): BaseResponse<ScrapResponseDto>
 }

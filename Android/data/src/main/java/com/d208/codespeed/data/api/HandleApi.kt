@@ -1,5 +1,6 @@
 package com.d208.codespeed.data.api
 
+import android.util.Log
 import com.d208.codespeed.data.remote.InternalServerErrorException
 import com.d208.codespeed.data.remote.ServerNotFoundException
 import com.d208.codespeed.data.remote.dto.BaseResponse
