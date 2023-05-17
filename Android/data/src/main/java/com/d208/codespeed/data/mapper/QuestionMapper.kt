@@ -1,11 +1,7 @@
 package com.d208.codespeed.data.mapper
 
-import com.d208.codespeed.data.remote.dto.question.BestAnswerResponseDto
-import com.d208.codespeed.data.remote.dto.question.BestQuestionResponseDto
-import com.d208.codespeed.data.remote.dto.question.QuestionDetailResponseDto
-import com.d208.codespeed.domain.model.question.BestAnswerModel
-import com.d208.codespeed.domain.model.question.BestQuestionModel
-import com.d208.codespeed.domain.model.question.QuestionDetailModel
+import com.d208.codespeed.data.remote.dto.question.*
+import com.d208.codespeed.domain.model.question.*
 
 internal fun BestQuestionResponseDto.toDomain() = BestQuestionModel(
     categoryId = this.categoryId,
@@ -38,4 +34,47 @@ internal fun BestAnswerResponseDto.toDomain() = BestAnswerModel(
     isDeleted = this.isDeleted,
     likeCnt = this.likeCnt,
     isLike = this.isLike
+)
+
+internal fun ScrapResponseDto.toDomain() = ScrapModel(
+    content = this.content!!.map { it.toDomain() },
+    empty = this.empty,
+    first = this.first,
+    last = this.last,
+    number = this.number,
+    numberOfElements = this.numberOfElements,
+    pageable = this.pageable!!.toDomain(),
+    size = this.size,
+    sort = this.sort!!.toDomain(),
+    totalElements = this.totalElements,
+    totalPages = this.totalPages
+)
+
+internal fun ScrapContentResponseDto.toDomain() = ScrapContentModel(
+    bookmarkCnt = this.bookmarkCnt,
+    categoryId = this.categoryId,
+    categoryName = this.categoryName,
+    id = this.id,
+    isBookmark = this.isBookmark,
+    isLike = this.isLike,
+    isWriter = this.isWriter,
+    likeCnt = this.likeCnt,
+    memberNickname = this.memberNickname,
+    profileImg = this.profileImg,
+    title = this.title
+)
+
+internal fun PageableResponseDto.toDomain() = PageableModel(
+    offset = this.offset,
+    pageNumber = this.pageNumber,
+    pageSize = this.pageSize,
+    paged = this.paged,
+    sort = this.sort!!.toDomain(),
+    unpaged = this.unpaged
+)
+
+internal fun SortInfoResponseDto.toDomain() = SortInfoModel(
+    empty = this.empty,
+    sorted = this.sorted,
+    unsorted = this.unsorted
 )
