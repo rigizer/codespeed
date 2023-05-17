@@ -15,7 +15,7 @@ interface UserApi {
     // 닉네임 중복체크 API
     @GET("members/nickname/{nickname}/exists")
     suspend fun chkNickname(
-        @Query("nickname") nickname: String
+        @Path("nickname") nickname: String
     ): BaseResponse<Boolean>
 
     // 회원 정보 수정 API

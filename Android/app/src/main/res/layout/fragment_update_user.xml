@@ -6,10 +6,10 @@
     <data>
         <variable
             name="vm"
-            type="com.d208.codespeed.ui.update_user.UpdateUserViewModel" />
+            type="com.d208.codespeed.ui.mypage.update_user.UpdateUserViewModel" />
         <variable
             name="onClickListener"
-            type="com.d208.codespeed.ui.update_user.UpdateUserEventHandler" />
+            type="com.d208.codespeed.ui.mypage.update_user.UpdateUserEventHandler" />
     </data>
 
     <androidx.constraintlayout.widget.ConstraintLayout
