@@ -55,8 +55,13 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
     override fun initDataBinding() {
         viewModel.homeSideEffects.observe(viewLifecycleOwner) {
             when (it) {
-                is HomeSideEffects.ShowToast -> {
-//                    toastMessage(it.content)
+                is HomeSideEffects.NavigateQuestionDetailFragment -> {
+                    navigate(
+                        HomeFragmentDirections.actionHomeFragmentToQuestionDetailFragment(
+                            boardData = viewModel.getBoardData(),
+                            questionId = it.questionId
+                        )
+                    )
                 }
                 is HomeSideEffects.NavigateInterViewFragment -> {
                     navigate(HomeFragmentDirections.actionHomeFragmentToInterviewGraph())
@@ -65,7 +70,11 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
                     navigate(HomeFragmentDirections.actionHomeFragmentToMyPageFragment())
                 }
                 is HomeSideEffects.NavigateQuestionBoardFragment -> {
-                    navigate(HomeFragmentDirections.actionHomeFragmentToQuestionBoardFragment())
+                    navigate(
+                        HomeFragmentDirections.actionHomeFragmentToQuestionBoardFragment(
+                            boardData = viewModel.getBoardData()
+                        )
+                    )
                 }
                 is HomeSideEffects.NavigateQuizStartFragment -> {
                     navigate(HomeFragmentDirections.actionHomeFragmentToQuizGraph())
