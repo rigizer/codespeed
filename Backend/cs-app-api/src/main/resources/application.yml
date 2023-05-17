@@ -17,8 +17,8 @@ spring:
   jwt:
     key: REMOVED
     live:
-      atk : 12096000000 # 2WN
-      rtk : 12096000000  #2주
+      atk : 1800000 # 2WN
+      rtk : 1209600000  #2주
   jpa:
     open-in-view: false # Lazy loading을 사용하기 위해 Session을 Controller까지 유지하는 옵션
     hibernate:

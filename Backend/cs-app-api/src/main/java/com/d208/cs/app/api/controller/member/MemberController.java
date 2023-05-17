@@ -7,17 +7,16 @@ import com.d208.cs.app.api.dto.auth.MemberDetails;
 import com.d208.cs.app.api.dto.request.login.LoginRequestDTO;
 import com.d208.cs.app.api.dto.request.member.ProfileRequestDTO;
 import com.d208.cs.app.api.service.MemberService;
-import com.d208.cs.app.api.service.test.TestService;
+import com.d208.cs.common.exception.RejoinNotAllowedException;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.Parameters;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
@@ -35,7 +34,6 @@ import java.security.GeneralSecurityException;
 public class MemberController {
 
     private final MemberService memberService;
-    private final TestService testService;
     private final JwtService jwtService;
 
     @ApiResponses(value = {
@@ -45,70 +43,15 @@ public class MemberController {
     })
     @Operation(summary = "카카오 소셜 로그인", description = "카카오 계정을 이용하여 소셜 로그인을 진행합니다")
     @PostMapping("/kakao-login")
-    public DataResponseDTO<?> kakaoLogin(@RequestBody LoginRequestDTO loginRequestDTO) throws JsonProcessingException {
-        log.debug("## DEBUG : accessToken={}, fcmToken={}", loginRequestDTO.getAccessToken(), loginRequestDTO.getFcmToken());
-
+    public DataResponseDTO<?> kakaoLogin(@Valid @RequestBody LoginRequestDTO loginRequestDTO) throws IOException, GeneralSecurityException, JsonProcessingException, RejoinNotAllowedException {
         return memberService.kakaoLogin(loginRequestDTO);
     }
 
     @Operation(summary = "구글 소셜 로그인", description = "구글 계정을 이용하여 소셜 로그인을 진행합니다")
     @PostMapping("/google-login")
-    public DataResponseDTO<?> googleLogin(@RequestBody LoginRequestDTO loginRequestDTO) throws IOException, GeneralSecurityException {
+    public DataResponseDTO<?> googleLogin(@Valid @RequestBody LoginRequestDTO loginRequestDTO) throws IOException, GeneralSecurityException, JsonProcessingException, RejoinNotAllowedException {
         return memberService.googleLogin(loginRequestDTO);
     }
-
-    @Operation(summary = "테스트 로그인", description = "테스트 로그인")
-    @GetMapping("/test-login/{nickname}")
-    @Parameters({
-        @Parameter(name = "nickname", description = "닉네임")
-    })
-    public DataResponseDTO<?> testLogin(@PathVariable String nickname) {
-        String accessToken = testService.testLogin(nickname);
-
-        return DataResponseDTO.builder()
-                .status(HttpStatus.OK.value())
-                .statusName(HttpStatus.OK.name())
-                .message("테스트 로그인 성공")
-                .data(accessToken)
-                .build();
-    }
-
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "정상적으로 회원가입 됐을 경우"),
-            @ApiResponse(responseCode = "400", description = "파일 타입이 옳지 않거나, 요청 값이 올바르지 않을 경우 응답 메세지"),
-            @ApiResponse(responseCode = "401", description = "유효하지 않은 토큰으로 요청할 경우(responseBody에서 분기 처리되지 않습니다.)"),
-            @ApiResponse(responseCode = "500", description = "이미지 업로드 간 발생한 서버 에러")
-    })
-    @Operation(summary = "회원가입", description = "소셜 공급자로부터 토큰을 요청받으면, 사이트 회원가입을 진행합니다")
-    @PostMapping(value = "/sign-up", consumes = {MediaType.APPLICATION_JSON_VALUE, MediaType.MULTIPART_FORM_DATA_VALUE}, produces = MediaType.APPLICATION_JSON_VALUE)
-    public DataResponseDTO<?> signUp(
-            @AuthenticationPrincipal MemberDetails memberDetails,
-            @RequestPart MultipartFile profileImage,
-            @RequestPart String nickname) throws Exception {
-        ProfileRequestDTO profileRequestDTO = ProfileRequestDTO.builder()
-                .nickname(nickname)
-                .build();
-
-        return memberService.signup(profileRequestDTO, memberDetails.getMember());
-    }
-
-//    @ApiResponses({
-//            @ApiResponse(responseCode = "200", description = "정상적으로 회원가입 됐을 경우"),
-//            @ApiResponse(responseCode = "400", description = "파일 타입이 옳지 않거나, 요청 값이 올바르지 않을 경우 응답 메세지"),
-//            @ApiResponse(responseCode = "401", description = "유효하지 않은 토큰으로 요청할 경우(responseBody에서 분기 처리되지 않습니다.)"),
-//            @ApiResponse(responseCode = "500", description = "이미지 업로드 간 발생한 서버 에러")
-//    })
-//    @Operation(summary = "회원가입", description = "소셜 공급자로부터 토큰을 요청받으면, 사이트 회원가입을 진행합니다")
-//    @PostMapping(value = "/sign-up", consumes = {MediaType.APPLICATION_JSON_VALUE, MediaType.MULTIPART_FORM_DATA_VALUE}, produces = MediaType.APPLICATION_JSON_VALUE)
-//    public DataResponseDTO<?> signUp(
-//            @AuthenticationPrincipal MemberDetails memberDetails,
-//            @RequestPart MultipartFile profileImage,
-//            @RequestPart String nickname) throws Exception {
-//        ProfileRequestDTO profileRequestDTO = ProfileRequestDTO.builder()
-//                .nickname(nickname)
-//                .build();
-//        return memberService.signup(profileRequestDTO, memberDetails.getMember());
-//    }
 
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "요청이 정상적으로 처리됐을 경우"),
@@ -163,7 +106,9 @@ public class MemberController {
 
     @Operation(description = "회원 탈퇴")
     @DeleteMapping("/withdrawal")
-    public DataResponseDTO<?> withdrawal(@AuthenticationPrincipal MemberDetails memberDetails) {
-        return memberService.withdrawal(memberDetails.getMember());
+    public DataResponseDTO<?> withdrawal(HttpServletRequest httpServletRequest, @AuthenticationPrincipal MemberDetails memberDetails) {
+        String accessToken = httpServletRequest.getHeader("Authorization");
+        log.info("accessToken : {}", accessToken);
+        return memberService.withdrawal(memberDetails.getMember(), accessToken);
     }
 }

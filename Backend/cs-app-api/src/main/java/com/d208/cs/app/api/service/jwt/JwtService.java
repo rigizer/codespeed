@@ -2,17 +2,16 @@ package com.d208.cs.app.api.service.jwt;
 
 import com.d208.cs.app.api.dto.DataResponseDTO;
 import com.d208.cs.app.api.dto.auth.Subject;
-import com.d208.cs.app.api.dto.auth.TokenResponseDTO;
+import com.d208.cs.app.api.dto.auth.LoginResponseDTO;
 import com.d208.cs.common.entity.member.Member;
 import com.d208.cs.common.repository.redis.RedisDao;
 import com.d208.cs.common.util.member.MemberUtils;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import io.jsonwebtoken.Claims;
-import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.SignatureAlgorithm;
+import io.jsonwebtoken.*;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
@@ -24,6 +23,7 @@ import java.util.Objects;
 
 @Component
 @RequiredArgsConstructor
+@Slf4j
 public class JwtService {
     private final ObjectMapper objectMapper;
     private final RedisDao redisDao;
@@ -41,17 +41,18 @@ public class JwtService {
         key = Base64.getEncoder().encodeToString(key.getBytes());
     }
 
-    public TokenResponseDTO createTokenByLogin(Member member, boolean isExist) throws JsonProcessingException {
+    public LoginResponseDTO createTokenByLogin(Member member, boolean isExist) throws JsonProcessingException {
         // access token 생성
         String atk = createToken(Subject.atk(member), atkLive);
         String rtk = createToken(Subject.rtk(member), rtkLive);
         // Redis에 refresh token 관리
 
         redisDao.setValues(MemberUtils.getRedisKeyForMember(member), rtk, Duration.ofMillis(rtkLive));
-        return TokenResponseDTO.builder()
+        return LoginResponseDTO.builder()
                 .accessToken(atk)
                 .refreshToken(rtk)
                 .isExist(isExist)
+                .isLeft(member.isLeave())
                 .build();
     }
     // 토큰은 발행 유저 정보, 발행 시간, 유효 시간, 그리고 해싱 알고리즘과 키를 설정
@@ -79,9 +80,9 @@ public class JwtService {
 
     public DataResponseDTO<?> reissueAtk(Member member) throws JsonProcessingException {
         String rtkInRedis = redisDao.getValues(MemberUtils.getRedisKeyForMember(member));
-        TokenResponseDTO tokenResDto;
+        LoginResponseDTO tokenResDto;
         if (Objects.isNull(rtkInRedis)){
-            tokenResDto = TokenResponseDTO.builder().isExist(true).build();
+            tokenResDto = LoginResponseDTO.builder().isExist(true).build();
             return DataResponseDTO.builder()
                     .data(tokenResDto)
                     .status(HttpStatus.UNAUTHORIZED.value())
@@ -92,7 +93,7 @@ public class JwtService {
 
         Subject atkSubject = Subject.atk(member);
         String atk = createToken(atkSubject, atkLive);
-        tokenResDto = TokenResponseDTO.builder().accessToken(atk).isExist(true).build();
+        tokenResDto = LoginResponseDTO.builder().accessToken(atk).isExist(true).build();
         return DataResponseDTO.builder()
                 .data(tokenResDto)
                 .status(HttpStatus.OK.value())
@@ -102,7 +103,22 @@ public class JwtService {
     }
 
     public Long getExpiration(String atk) {
-        Date expiration = Jwts.parser().setSigningKey(key.getBytes()).parseClaimsJws(atk).getBody().getExpiration();
-        return expiration.getTime() - new Date().getTime();
+        try {
+            Jws<Claims> claimsJws = Jwts.parser().setSigningKey(key.getBytes()).parseClaimsJws(atk);
+            Date expiration = claimsJws.getBody().getExpiration();
+            return expiration.getTime() - new Date().getTime();
+        } catch (SignatureException e) {
+            // 서명 검증 실패
+            // 예외 처리 또는 오류 메시지 출력
+            log.warn("{} - accessToken : {}", e.getMessage(), atk);
+            return null; // 또는 적절한 오류 처리 방식을 선택하여 반환
+        } catch (NullPointerException e) {
+            log.warn("{} - accessToken : {}", e.getMessage(), atk);
+            return null;
+        } catch (Exception e) {
+            // 예외 처리 또는 오류 메시지 출력
+            log.warn("{} - accessToken : {}", e.getMessage(), atk);
+            return null; // 또는 적절한 오류 처리 방식을 선택하여 반환
+        }
     }
 }
