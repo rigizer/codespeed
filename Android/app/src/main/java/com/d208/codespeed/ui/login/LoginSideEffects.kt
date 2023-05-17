@@ -4,4 +4,5 @@ sealed class LoginSideEffects {
     object SignInKaKao : LoginSideEffects()
     object SignInGoogle : LoginSideEffects()
     object NavigateHomeFragment : LoginSideEffects()
+    object FailSignIn : LoginSideEffects()
 }

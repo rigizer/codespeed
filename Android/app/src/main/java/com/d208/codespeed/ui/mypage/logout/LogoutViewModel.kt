@@ -27,7 +27,7 @@ class LogoutViewModel @Inject constructor(
     val logoutSideEffect: LiveData<LogoutSideEffects> get() = _logoutSideEffect
 
     // 서버와의 로그아웃
-    fun logout(btnClickListener: BtnClickListener){
+    fun logout(btnClickListener: LogoutBtnClickListener){
         baseViewModelScope.launch {
             logoutApi(
                 getJwtTokenUseCase().accessToken!!,

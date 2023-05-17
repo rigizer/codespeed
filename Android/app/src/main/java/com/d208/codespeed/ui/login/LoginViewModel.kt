@@ -41,11 +41,15 @@ class LoginViewModel @Inject constructor(
             showLoading()
             getJwtByKakaoApi(accessToken, fcmToken)
                 .onSuccess {
-                    setJwtToken(it)
+                    if (it.refreshToken != ""){
+                        setJwtToken(it)
 
-                    _loginSideEffect.postValue(
-                        LoginSideEffects.NavigateHomeFragment
-                    )
+                        _loginSideEffect.postValue(
+                            LoginSideEffects.NavigateHomeFragment
+                        )
+                    } else{
+                        failSignIn()
+                    }
                 }.onError { e ->
                     when(e){
                         is ServerNotFoundException -> Log.e(TAG, "checkAppState: 서버 찾지 못함")
@@ -63,11 +67,15 @@ class LoginViewModel @Inject constructor(
             showLoading()
             getJwtByGoogleApi(accessToken, fcmToken)
                 .onSuccess {
-                    setJwtToken(it)
+                    if (it.refreshToken != ""){
+                        setJwtToken(it)
 
-                    _loginSideEffect.postValue(
-                        LoginSideEffects.NavigateHomeFragment
-                    )
+                        _loginSideEffect.postValue(
+                            LoginSideEffects.NavigateHomeFragment
+                        )
+                    } else{
+                        failSignIn()
+                    }
                 }.onError { e ->
                     when(e){
                         is ServerNotFoundException -> Log.e(TAG, "checkAppState: 서버 찾지 못함")
@@ -89,6 +97,13 @@ class LoginViewModel @Inject constructor(
                 )
             )
         }
+    }
+
+    // 탈퇴 후 1시간이 경과하지 않았을 경우
+    private fun failSignIn(){
+        _loginSideEffect.postValue(
+            LoginSideEffects.FailSignIn
+        )
     }
 
     override fun kakaoBtnClickEvent() {

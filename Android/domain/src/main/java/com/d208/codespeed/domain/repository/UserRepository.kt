@@ -9,4 +9,5 @@ interface UserRepository {
     suspend fun chkNickname(nickname: String): NetworkResult<Boolean>
     suspend fun changeUserInfo(nickname: String?, profileImg: File?, isBasicProfile: Boolean): NetworkResult<Boolean>
     suspend fun logout(accessToken: String, refreshToken: String): NetworkResult<Boolean>
+    suspend fun deleteAccount(): NetworkResult<Int>
 }
