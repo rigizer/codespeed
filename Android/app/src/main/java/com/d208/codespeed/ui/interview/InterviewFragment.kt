@@ -8,7 +8,9 @@ import android.media.AudioManager
 import android.media.MediaPlayer
 import android.os.*
 import android.util.Log
+import android.view.LayoutInflater
 import android.view.View
+import android.view.ViewGroup
 import androidx.annotation.RequiresApi
 import androidx.appcompat.widget.Toolbar
 import androidx.core.content.ContextCompat
@@ -90,8 +92,34 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding, InterviewViewMo
         releaseVoice()
     }
 
+    override fun onDestroyView() {
+        super.onDestroyView()
+
+        if (timer != null) {
+            timer!!.cancel()
+        }
+
+
+        if (cameraManager != null) {
+            cameraManager!!.stopCamera()
+        }
+    }
+
     override fun onDestroy() {
         super.onDestroy()
+
+        if (timer != null) {
+            timer!!.cancel()
+        }
+
+
+        if (cameraManager != null) {
+            cameraManager!!.stopCamera()
+        }
+    }
+
+    override fun onDetach() {
+        super.onDetach()
 
         if (timer != null) {
             timer!!.cancel()
