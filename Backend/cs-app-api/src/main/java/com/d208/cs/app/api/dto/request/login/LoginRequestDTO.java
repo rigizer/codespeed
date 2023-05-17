@@ -1,5 +1,6 @@
 package com.d208.cs.app.api.dto.request.login;
 
+import jakarta.validation.constraints.NotNull;
 import lombok.*;
 
 @Getter
@@ -7,7 +8,10 @@ import lombok.*;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class LoginRequestDTO {
 
+    @NotNull
     private String accessToken;
+
+    @NotNull
     private String fcmToken;
 
     @Builder

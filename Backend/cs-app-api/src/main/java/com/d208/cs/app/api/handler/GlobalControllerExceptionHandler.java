@@ -1,5 +1,6 @@
 package com.d208.cs.app.api.handler;
 
+import com.d208.cs.common.exception.RejoinNotAllowedException;
 import com.d208.cs.common.util.network.ErrorResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -109,6 +110,14 @@ public class GlobalControllerExceptionHandler {
         e.printStackTrace();
         log.error(e.getMessage());
         return ErrorResponse.toResponseEntity(HttpStatus.NOT_FOUND, e);
+    }
+
+    @ResponseStatus(HttpStatus.FORBIDDEN)
+    @ExceptionHandler(RejoinNotAllowedException.class)
+    public ResponseEntity<ErrorResponse> runtimeException(RejoinNotAllowedException e) {
+        e.printStackTrace();
+        log.error(e.getMessage());
+        return ErrorResponse.toResponseEntity(HttpStatus.FORBIDDEN, e);
     }
 
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
