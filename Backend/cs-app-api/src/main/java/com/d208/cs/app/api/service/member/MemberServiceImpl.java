@@ -57,6 +57,10 @@ public class MemberServiceImpl implements MemberService {
     private final AWSService awsService;
     @Value("${login.google.client-id}")
     private String GOOGLE_CLIENT_ID;
+
+    @Value("${member.basic-profile-url}")
+    private String BASIC_PROFILE_URL;
+
     @Override
     public DataResponseDTO<?> kakaoLogin(LoginRequestDTO loginRequestDTO) throws JsonProcessingException, RejoinNotAllowedException {
         Member member = null;
@@ -242,7 +246,7 @@ public class MemberServiceImpl implements MemberService {
 
         // 기본 프로필 이미지 설정된 경우
         if (isBasicProfile) {
-            member.setProfileImg(null);
+            member.setProfileImg(BASIC_PROFILE_URL);
         }
 
         // 닉네임이 변경된 경우에만 수정한다.
