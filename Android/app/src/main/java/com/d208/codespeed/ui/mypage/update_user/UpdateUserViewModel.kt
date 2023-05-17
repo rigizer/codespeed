@@ -1,4 +1,4 @@
-package com.d208.codespeed.ui.update_user
+package com.d208.codespeed.ui.mypage.update_user
 
 import android.util.Log
 import androidx.lifecycle.LiveData
@@ -44,6 +44,7 @@ class UpdateUserViewModel @Inject constructor(
     // 완료 버튼 클릭 시
     fun changeUserInfo(nickname: String?, profileImg: File?, isBasicProfile: Boolean){
         baseViewModelScope.launch {
+            showLoading()
             changeUserInfoApi(nickname, profileImg, isBasicProfile)
                 .onSuccess {
                     navigateFragment(it)
@@ -55,6 +56,7 @@ class UpdateUserViewModel @Inject constructor(
                         else -> catchError(e)
                     }
                 }
+            dismissLoading()
         }
     }
 

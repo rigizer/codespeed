@@ -3,7 +3,7 @@ package com.d208.codespeed.util.gallery
 import android.net.Uri
 import android.provider.MediaStore
 import androidx.loader.content.CursorLoader
-import com.d208.codespeed.ui.update_user.UpdateUserFragment
+import com.d208.codespeed.ui.mypage.update_user.UpdateUserFragment
 import java.io.File
 
 object FileSize{
