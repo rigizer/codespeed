@@ -3,8 +3,10 @@ package com.d208.cs.app.api.dto.auth;
 import com.d208.cs.common.type.Provider;
 import lombok.Builder;
 import lombok.Getter;
+import lombok.ToString;
 
 @Getter
+@ToString
 public class UserInfoDTO {
 
     private String email;

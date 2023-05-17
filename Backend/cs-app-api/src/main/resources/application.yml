@@ -17,8 +17,8 @@ spring:
   jwt:
     key: REMOVED
     live:
-      atk : 12096000000 # 2WN
-      rtk : 12096000000  #2주
+      atk : 1800000 # 30분
+      rtk : 1209600000  #2주
   jpa:
     open-in-view: false # Lazy loading을 사용하기 위해 Session을 Controller까지 유지하는 옵션
     hibernate:
@@ -76,3 +76,6 @@ cloud:
 login:
   google:
     client-id: 621081073614-aoelt536phk3cbmjg1iko08k7god1fln.apps.googleusercontent.com
+
+member:
+  basic-profile-url: https://codespeed.s3.ap-northeast-2.amazonaws.com/image/ic_profile_default.png

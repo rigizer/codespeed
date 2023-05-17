@@ -11,7 +11,6 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
 import org.hibernate.annotations.SQLDelete;
-import org.hibernate.annotations.Where;
 
 @Entity
 @Table(name = "MEMBER")
@@ -20,7 +19,6 @@ import org.hibernate.annotations.Where;
 @ToString(exclude = "fcmToken")
 @NoArgsConstructor
 @SQLDelete(sql = "UPDATE member SET IS_LEAVE = true WHERE ID = ?")
-@Where(clause = "IS_LEAVE = false")
 public class Member extends BaseEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
