@@ -1,4 +1,4 @@
-package com.d208.codespeed.ui.update_user
+package com.d208.codespeed.ui.mypage.update_user
 
 import android.app.Activity
 import android.app.AlertDialog

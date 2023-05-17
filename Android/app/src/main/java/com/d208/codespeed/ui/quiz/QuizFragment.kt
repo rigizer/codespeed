@@ -2,6 +2,7 @@ package com.d208.codespeed.ui.quiz
 
 import android.content.Context
 import android.os.CountDownTimer
+import android.util.Log
 import androidx.appcompat.widget.Toolbar
 import androidx.core.content.ContextCompat
 import androidx.navigation.navGraphViewModels
@@ -26,6 +27,11 @@ class QuizFragment : BaseFragment<FragmentQuizBinding, QuizViewModel>() {
     private var timer: CountDownTimer? = null
 
     private lateinit var mainActivity: MainActivity
+
+    companion object{
+        const val SETTING_TIME = 60000L
+        const val TIME_INTERVAL = 999L
+    }
 
     override fun onAttach(context: Context) {
         super.onAttach(context)
@@ -70,7 +76,7 @@ class QuizFragment : BaseFragment<FragmentQuizBinding, QuizViewModel>() {
         }
 
         viewModel.timerEvent.observe(viewLifecycleOwner){
-            if (it)initTimer()
+            if (it) initTimer()
             else timer?.cancel()
         }
     }
@@ -117,9 +123,9 @@ class QuizFragment : BaseFragment<FragmentQuizBinding, QuizViewModel>() {
     // 퀴즈 타이머 초기화
     private fun initTimer() {
         binding.apply {
-            timer = object : CountDownTimer(60000, 1000) {
+            timer = object : CountDownTimer(SETTING_TIME, TIME_INTERVAL) {
                 override fun onTick(millisUntilFinished: Long) {
-                    val secondsUntilFinished = millisUntilFinished / 1000
+                    val secondsUntilFinished = millisUntilFinished / TIME_INTERVAL
                     viewModel.setTimerCount(secondsUntilFinished)
                 }
 
@@ -129,4 +135,5 @@ class QuizFragment : BaseFragment<FragmentQuizBinding, QuizViewModel>() {
             }.start()
         }
     }
+
 }

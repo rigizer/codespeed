@@ -48,5 +48,6 @@ class MyPageViewModel @Inject constructor(
     override fun navigateAppInfoMainFragment() = _myPageSideEffects.postValue(MyPageSideEffects.NavigateAppInfoMainFragment)
     override fun navigateInterviewHistoryFragment() = _myPageSideEffects.postValue(MyPageSideEffects.NavigateInterviewHistoryFragment)
     override fun navigateUpdateUserFragment() =  _myPageSideEffects.postValue(MyPageSideEffects.NavigateUpdateUserFragment)
+    override fun navigateScrapFragment() = _myPageSideEffects.postValue(MyPageSideEffects.NavigateScrapFragment)
     override fun deleteAccountClickEvent() = _myPageSideEffects.postValue(MyPageSideEffects.DeleteAccount)
 }

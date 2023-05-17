@@ -1,4 +1,4 @@
-package com.d208.codespeed.ui.update_user
+package com.d208.codespeed.ui.mypage.update_user
 
 sealed class UpdateUserSideEffects {
     object ChangeProfileImg: UpdateUserSideEffects()

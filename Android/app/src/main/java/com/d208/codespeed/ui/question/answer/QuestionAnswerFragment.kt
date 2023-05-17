@@ -2,15 +2,24 @@ package com.d208.codespeed.ui.question.answer
 
 import androidx.appcompat.widget.Toolbar
 import androidx.fragment.app.viewModels
+import androidx.navigation.fragment.navArgs
 import com.d208.codespeed.R
 import com.d208.codespeed.databinding.FragmentQuestionAnswerBinding
 import com.d208.codespeed.ui.base.BaseFragment
+import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
+@AndroidEntryPoint
 class QuestionAnswerFragment : BaseFragment<FragmentQuestionAnswerBinding, QuestionAnswerViewModel>() {
     override val layoutResourceId: Int
         get() = R.layout.fragment_question_answer
 
     override val viewModel: QuestionAnswerViewModel by viewModels()
+
+    private val args:QuestionAnswerFragmentArgs by navArgs()
+
     private lateinit var questionAnsAdapter: QuestionAnsAdapter
 
     override fun initStartView() {
@@ -19,8 +28,8 @@ class QuestionAnswerFragment : BaseFragment<FragmentQuestionAnswerBinding, Quest
             onClickListener = viewModel
         }
         initToolbar()
-        viewModel.getAnsItemList()
-        questionAnsAdapter = QuestionAnsAdapter()
+        viewModel.getAnswerContent(args.questionId)
+        questionAnsAdapter = QuestionAnsAdapter(viewModel)
     }
 
     override fun initDataBinding() {
@@ -29,7 +38,10 @@ class QuestionAnswerFragment : BaseFragment<FragmentQuestionAnswerBinding, Quest
                 is QuestionAnswerSideEffects.WriteAnsFabClick -> {
                     navigate(
                         QuestionAnswerFragmentDirections
-                            .actionQuestionAnswerFragmentToQuestionAnswerWriteFragment()
+                            .actionQuestionAnswerFragmentToQuestionAddAnswerFragment(
+                                args.questionId,
+                                args.questionTitle
+                            )
                     )
                 }
             }
@@ -37,7 +49,19 @@ class QuestionAnswerFragment : BaseFragment<FragmentQuestionAnswerBinding, Quest
     }
 
     override fun initAfterBinding() {
+        pagingAdapterSubmitList()
         binding.rvFragmentQuestionAnswer.adapter = questionAnsAdapter
+    }
+
+    // 페이징 어댑터에 데이터 보내기
+    private fun pagingAdapterSubmitList(){
+        viewModel.apply {
+            getAnswerContent(args.questionId).observe(viewLifecycleOwner){
+                CoroutineScope(Dispatchers.IO).launch {
+                    questionAnsAdapter.submitData(it)
+                }
+            }
+        }
     }
 
     // toolbar 초기화
@@ -45,8 +69,8 @@ class QuestionAnswerFragment : BaseFragment<FragmentQuestionAnswerBinding, Quest
         val toolbar : Toolbar = binding.layoutToolbar.tbToolbar
         toolbar.initToolbar(
             resources.getString(R.string.title_question_answer),
-            isBlack = false,
-            isBackAvailable = false
+            isBlack = true,
+            isBackAvailable = true
         ){
             popBackStack()
         }
