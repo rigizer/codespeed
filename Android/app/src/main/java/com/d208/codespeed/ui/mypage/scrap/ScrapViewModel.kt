@@ -36,7 +36,7 @@ class ScrapViewModel @Inject constructor(
 
     fun getScrapContent(): LiveData<PagingData<ScrapContentUiModel>>{
         return scrapRepository
-            .getScrapItemsByPaging(getScrapApi)
+            .getScrapItemsByPaging(this, getScrapApi)
             .cachedIn(viewModelScope)
     }
 

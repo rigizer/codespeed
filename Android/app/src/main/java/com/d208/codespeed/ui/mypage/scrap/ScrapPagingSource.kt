@@ -5,6 +5,7 @@ import androidx.paging.PagingSource
 import androidx.paging.PagingState
 import com.d208.codespeed.data.remote.InternalServerErrorException
 import com.d208.codespeed.data.remote.ServerNotFoundException
+import com.d208.codespeed.data.remote.TokenExpiredException
 import com.d208.codespeed.domain.onError
 import com.d208.codespeed.domain.onSuccess
 import com.d208.codespeed.domain.usecase.question.GetScrapApi
@@ -12,6 +13,7 @@ import com.d208.codespeed.domain.usecase.question.GetScrapApi
 private const val TAG = "코스_ScrapPagingSource"
 
 class ScrapPagingSource(
+    private val viewModel: ScrapViewModel,
     private val getScrapApi: GetScrapApi
 ): PagingSource<Int, ScrapContentUiModel>() {
     override suspend fun load(params: LoadParams<Int>): LoadResult<Int, ScrapContentUiModel> {
@@ -24,9 +26,8 @@ class ScrapPagingSource(
                     list = it.toUi().content!!.toMutableList()
                 }.onError { e ->
                     when (e) {
-                        is ServerNotFoundException -> Log.e(TAG, "checkAppState: 서버 찾지 못함")
-                        is InternalServerErrorException -> Log.e(TAG, "checkAppState: 서버 내부 오류")
-                        else -> Log.e(TAG, "checkAppState: 알 수 없는 오류")
+                        is TokenExpiredException -> viewModel.catchError(e)
+                        else -> viewModel.setError(1)
                     }
                 }
 

@@ -10,13 +10,14 @@ import javax.inject.Inject
 
 class QuestionAnsPagingRepository @Inject constructor() {
     fun getAnsItemsByPaging(
+        viewModel: QuestionAnswerViewModel,
         getAnswerListApi: GetAnswerListApi,
         questionId: Int
     ): LiveData<PagingData<AnswerContentUiModel>> {
         return Pager(
             config = PagingConfig(pageSize = 20, enablePlaceholders = false),
             pagingSourceFactory = {
-                QuestionAnsPagingSource(getAnswerListApi, questionId)
+                QuestionAnsPagingSource(viewModel, getAnswerListApi, questionId)
             }
         ).liveData
     }

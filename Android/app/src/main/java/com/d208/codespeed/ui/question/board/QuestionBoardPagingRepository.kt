@@ -7,6 +7,7 @@ import javax.inject.Inject
 
 class QuestionBoardPagingRepository @Inject constructor() {
     fun getQuestionItemsByPaging(
+        viewModel: QuestionBoardViewModel,
         getQuestionListApi: GetQuestionListApi,
         order:Int,
         categoryId: String
@@ -14,7 +15,7 @@ class QuestionBoardPagingRepository @Inject constructor() {
         return Pager(
             config = PagingConfig(pageSize = 20, enablePlaceholders = false),
             pagingSourceFactory = {
-                QuestionBoardPagingSource(getQuestionListApi, order, categoryId)
+                QuestionBoardPagingSource(viewModel, getQuestionListApi, order, categoryId)
             }
         ).liveData
     }

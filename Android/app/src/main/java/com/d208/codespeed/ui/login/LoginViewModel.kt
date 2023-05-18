@@ -5,6 +5,7 @@ import androidx.lifecycle.LiveData
 import com.d208.codespeed.common.SingleLiveEvent
 import com.d208.codespeed.data.remote.InternalServerErrorException
 import com.d208.codespeed.data.remote.ServerNotFoundException
+import com.d208.codespeed.data.remote.TokenExpiredException
 import com.d208.codespeed.domain.model.auth.JWTModel
 import com.d208.codespeed.domain.model.token.JwtResponseModel
 import com.d208.codespeed.domain.onError
@@ -52,16 +53,15 @@ class LoginViewModel @Inject constructor(
                     }
                 }.onError { e ->
                     when(e){
-                        is ServerNotFoundException -> Log.e(TAG, "checkAppState: 서버 찾지 못함")
-                        is InternalServerErrorException -> Log.e(TAG, "checkAppState: 서버 내부 오류")
-                        else -> catchError(e)
+                        is TokenExpiredException -> catchError(e)
+                        else -> setError(1)
                     }
                 }
             dismissLoading()
         }
     }
 
-    // 카카오 액세스 토큰 서버에 보내서 회원 정보 받기
+    // 구글 액세스 토큰 서버에 보내서 회원 정보 받기
     fun getJwtByGoogle(accessToken: String, fcmToken: String){
         baseViewModelScope.launch {
             showLoading()
@@ -78,9 +78,8 @@ class LoginViewModel @Inject constructor(
                     }
                 }.onError { e ->
                     when(e){
-                        is ServerNotFoundException -> Log.e(TAG, "checkAppState: 서버 찾지 못함")
-                        is InternalServerErrorException -> Log.e(TAG, "checkAppState: 서버 내부 오류")
-                        else -> catchError(e)
+                        is TokenExpiredException -> catchError(e)
+                        else -> setError(1)
                     }
                 }
             dismissLoading()
