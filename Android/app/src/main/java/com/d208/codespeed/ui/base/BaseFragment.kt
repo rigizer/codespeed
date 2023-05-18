@@ -19,8 +19,11 @@ import androidx.navigation.NavDirections
 import androidx.navigation.fragment.DialogFragmentNavigator
 import androidx.navigation.fragment.FragmentNavigator
 import androidx.navigation.fragment.findNavController
+import com.d208.codespeed.NavigationMainDirections
 import com.d208.codespeed.data.remote.InternalServerErrorException
 import com.d208.codespeed.data.remote.ServerNotFoundException
+import com.d208.codespeed.ui.token.TokenBtnClickListener
+import com.d208.codespeed.ui.token.TokenDialogFragment
 import com.google.firebase.analytics.FirebaseAnalytics
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 
@@ -133,6 +136,7 @@ abstract class BaseFragment<T : ViewDataBinding, R : BaseViewModel> : Fragment()
             when(it){
                 0 -> {
                     dismissLoadingDialog()
+                    makeTokenDialog()
                 }
             }
         }
@@ -223,6 +227,19 @@ abstract class BaseFragment<T : ViewDataBinding, R : BaseViewModel> : Fragment()
         if (currentDestination == this.javaClass.name) {
             controller.navigate(directions)
         }
+    }
+
+    // 리프레시토큰 만료시 다이얼로그
+    private fun makeTokenDialog(){
+        val dialog = TokenDialogFragment()
+        dialog.show(childFragmentManager, null)
+        dialog.setBtnClickListener(object : TokenBtnClickListener{
+            override fun onClicked(clickState: Boolean) {
+                if(clickState){
+                    navigate(NavigationMainDirections.actionFragmentToLoginFragment())
+                }
+            }
+        })
     }
 
     // 뒤로가기
