@@ -1,12 +1,10 @@
 package com.d208.codespeed.ui.question.add_answer
 
-import android.annotation.SuppressLint
 import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.d208.codespeed.common.SingleLiveEvent
-import com.d208.codespeed.data.remote.InternalServerErrorException
-import com.d208.codespeed.data.remote.ServerNotFoundException
+import com.d208.codespeed.data.remote.TokenExpiredException
 import com.d208.codespeed.domain.onError
 import com.d208.codespeed.domain.onSuccess
 import com.d208.codespeed.domain.usecase.question.WriteAnswerApi
@@ -42,7 +40,7 @@ class QuestionAddAnsViewModel @Inject constructor(
         _questionTitle.postValue(title)
     }
 
-    @SuppressLint("LongLogTag")
+    // 답변 작성 서버통신
     fun writeAnswer(questionId: Int, content: String){
         baseViewModelScope.launch {
             showLoading()
@@ -53,9 +51,8 @@ class QuestionAddAnsViewModel @Inject constructor(
                     )
                 }.onError { e ->
                     when (e) {
-                        is ServerNotFoundException -> Log.e(TAG, "checkAppState: 서버 찾지 못함")
-                        is InternalServerErrorException -> Log.e(TAG, "checkAppState: 서버 내부 오류")
-                        else -> catchError(e)
+                        is TokenExpiredException -> catchError(e)
+                        else -> setError(1)
                     }
                 }
             dismissLoading()
