@@ -7,6 +7,7 @@ import androidx.lifecycle.MutableLiveData
 import com.d208.codespeed.common.SingleLiveEvent
 import com.d208.codespeed.data.remote.InternalServerErrorException
 import com.d208.codespeed.data.remote.ServerNotFoundException
+import com.d208.codespeed.data.remote.TokenExpiredException
 import com.d208.codespeed.domain.onError
 import com.d208.codespeed.domain.onSuccess
 import com.d208.codespeed.domain.usecase.question.GetBestAnswerApi
@@ -55,16 +56,17 @@ class QuestionDetailViewModel @Inject constructor(
     // 질문 내용 불러오기
     fun getQuestionDetail(id: Int){
         baseViewModelScope.launch {
+            showLoading()
             questionDetailApi(id)
                 .onSuccess {
                     setQuestionContent(it.toUI())
                 }.onError { e ->
                     when (e) {
-                        is ServerNotFoundException -> Log.e(TAG, "checkAppState: 서버 찾지 못함")
-                        is InternalServerErrorException -> Log.e(TAG, "checkAppState: 서버 내부 오류")
-                        else -> catchError(e)
+                        is TokenExpiredException -> catchError(e)
+                        else -> setError(1)
                     }
                 }
+            dismissLoading()
         }
     }
 
@@ -80,9 +82,8 @@ class QuestionDetailViewModel @Inject constructor(
                     setBookmarkState(it)
                 }.onError { e ->
                     when (e) {
-                        is ServerNotFoundException -> Log.e(TAG, "checkAppState: 서버 찾지 못함")
-                        is InternalServerErrorException -> Log.e(TAG, "checkAppState: 서버 내부 오류")
-                        else -> catchError(e)
+                        is TokenExpiredException -> catchError(e)
+                        else -> setError(2)
                     }
                 }
         }
@@ -101,9 +102,8 @@ class QuestionDetailViewModel @Inject constructor(
                     setRecommendCntText(it)
                 }.onError { e ->
                     when (e) {
-                        is ServerNotFoundException -> Log.e(TAG, "checkAppState: 서버 찾지 못함")
-                        is InternalServerErrorException -> Log.e(TAG, "checkAppState: 서버 내부 오류")
-                        else -> catchError(e)
+                        is TokenExpiredException -> catchError(e)
+                        else -> setError(3)
                     }
                 }
         }
@@ -134,9 +134,8 @@ class QuestionDetailViewModel @Inject constructor(
                     setBestAnswerState(it?.toUi())
                 }.onError { e ->
                     when (e) {
-                        is ServerNotFoundException -> Log.e(TAG, "checkAppState: 서버 찾지 못함")
-                        is InternalServerErrorException -> Log.e(TAG, "checkAppState: 서버 내부 오류")
-                        else -> catchError(e)
+                        is TokenExpiredException -> catchError(e)
+                        else -> setError(4)
                     }
                 }
         }
