@@ -1,8 +1,6 @@
 package com.d208.codespeed.ui.home
 
 import android.content.Context
-import android.os.Bundle
-import android.util.Log
 import androidx.activity.OnBackPressedCallback
 import androidx.fragment.app.viewModels
 import com.d208.codespeed.R
@@ -87,8 +85,14 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
 
         viewModel.errorFunction.observe(viewLifecycleOwner) {
             when (it) {
-               1 -> showErrorDialog(dialog = ErrorDialog(mainActivity) { viewModel.getUserInfoData()}, viewLifecycleOwner)
-               2 -> showErrorDialog(dialog = ErrorDialog(mainActivity) { viewModel.getList()}, viewLifecycleOwner)
+                1 -> showErrorDialog(
+                    dialog = ErrorDialog(mainActivity) { viewModel.getUserInfoData() },
+                    viewLifecycleOwner
+                )
+                2 -> showErrorDialog(
+                    dialog = ErrorDialog(mainActivity) { viewModel.getList() },
+                    viewLifecycleOwner
+                )
             }
         }
     }
