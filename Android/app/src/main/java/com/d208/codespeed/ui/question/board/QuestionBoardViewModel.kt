@@ -6,6 +6,7 @@ import androidx.lifecycle.LiveData
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import com.d208.codespeed.common.SingleLiveEvent
+import com.d208.codespeed.data.remote.TokenExpiredException
 import com.d208.codespeed.domain.*
 import com.d208.codespeed.domain.usecase.question.GetQuestionListApi
 import com.d208.codespeed.domain.usecase.question.SetQuestionRecommendApi
@@ -86,12 +87,12 @@ class QuestionBoardViewModel @Inject constructor(
     ): LiveData<PagingData<QuestionContentUiModel>>{
         baseViewModelScope.launch {
             showLoading()
-            delay(1000)
+            delay(1200)
             dismissLoading()
         }
 
         return pagingRepository
-            .getQuestionItemsByPaging(getQuestionListApi, order, categoryId)
+            .getQuestionItemsByPaging(this, getQuestionListApi, order, categoryId)
             .cachedIn(baseViewModelScope)
     }
 
@@ -99,6 +100,12 @@ class QuestionBoardViewModel @Inject constructor(
     fun setQuestionRecommend(id: Int){
         baseViewModelScope.launch {
             setQuestionRecommendApi(id)
+                .onError { e ->
+                    when(e){
+                        is TokenExpiredException -> catchError(e)
+                        else -> setError(2)
+                    }
+                }
         }
     }
 
