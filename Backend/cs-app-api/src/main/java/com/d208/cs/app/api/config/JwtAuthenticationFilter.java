@@ -11,6 +11,7 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -21,6 +22,7 @@ import java.io.IOException;
 import java.util.Objects;
 
 @RequiredArgsConstructor
+@Slf4j
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private final JwtService jwtService;
     private final MemberService memberService;
@@ -30,7 +32,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
         String authorization = request.getHeader("Authorization"); // 헤더에서 Authentication 추출
         if (!Objects.isNull(authorization)) { // 헤더가 존재하는 경우 JWT 토큰 추출
+
             String atk = authorization.substring(7);
+            log.info("authorization : {} - doFilterInternal", authorization);
             /** 블랙리스트 관리 로직
              *  1. 리프레시 토큰은 클라이언트에서 항상 reissue API로 요청하기 떄문에 잘돗된 경로 필터링
              *  2. 로그아웃 시 redis에 로그아웃한 access token을 access token 유효시간 만큼 저장
