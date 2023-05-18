@@ -1,29 +1,28 @@
 package com.d208.codespeed.ui.interview
 
 import android.annotation.SuppressLint
-import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
-import androidx.lifecycle.viewModelScope
 import com.d208.codespeed.common.SingleLiveEvent
+import com.d208.codespeed.data.remote.TokenExpiredException
 import com.d208.codespeed.domain.model.interview.InterviewQuestionDomainModel
 import com.d208.codespeed.domain.model.interview.VoiceModel
 import com.d208.codespeed.domain.onError
 import com.d208.codespeed.domain.onSuccess
-import com.d208.codespeed.domain.usecase.interview.GetInterviewResultUseCase
 import com.d208.codespeed.domain.usecase.interview.GetInterviewQuestionUseCase
+import com.d208.codespeed.domain.usecase.interview.GetInterviewResultUseCase
 import com.d208.codespeed.domain.usecase.interview.GetVoiceUseCase
 import com.d208.codespeed.ui.base.BaseViewModel
 import com.d208.codespeed.ui.base.UiState
 import com.d208.codespeed.ui.base.successOrNull
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 private const val TAG = "InterviewViewModel_코드스피드"
+
 @HiltViewModel
 @SuppressLint("LongLogTag")
 class InterviewViewModel @Inject constructor(
@@ -67,9 +66,12 @@ class InterviewViewModel @Inject constructor(
                 _interviewQuestions.postValue(UiState.Success(it))
                 dismissLoading()
             }
-            .onError {
+            .onError { e ->
                 dismissLoading()
-                setError(2)
+                when (e) {
+                    is TokenExpiredException -> catchError(e)
+                    else -> setError(2)
+                }
             }
     }
 
@@ -98,7 +100,8 @@ class InterviewViewModel @Inject constructor(
     val thirdResult: LiveData<InterviewResultUiModel> get() = _thirdResult
 
     // 면접 결과 리스트
-    private val _interviewResultList = MutableLiveData<UiState<List<InterviewResultUiModel>>>(UiState.Loading)
+    private val _interviewResultList =
+        MutableLiveData<UiState<List<InterviewResultUiModel>>>(UiState.Loading)
     val interviewResultList: LiveData<UiState<List<InterviewResultUiModel>>> get() = _interviewResultList
 
     // 면접 결과 데이터 수신 boolean
@@ -112,10 +115,10 @@ class InterviewViewModel @Inject constructor(
     init {
 //        _isAnswerMode.postValue(false)
         _resultChanged.postValue(false)
-        _firstResult.value = InterviewResultUiModel(1,"true",true)
-        _secondResult.value = InterviewResultUiModel(2,"true",false)
-        _thirdResult.value = InterviewResultUiModel(3,"true",true)
-        _interviewDetailData.postValue(InterviewDetailUiModel("","",false))
+        _firstResult.value = InterviewResultUiModel(1, "true", true)
+        _secondResult.value = InterviewResultUiModel(2, "true", false)
+        _thirdResult.value = InterviewResultUiModel(3, "true", true)
+        _interviewDetailData.postValue(InterviewDetailUiModel("", "", false))
     }
 
     fun getVoice() = baseViewModelScope.launch {
@@ -127,30 +130,33 @@ class InterviewViewModel @Inject constructor(
                 _voice.postValue(UiState.Success(it))
                 dismissLoading()
             }
-            .onError {
+            .onError { e ->
                 dismissLoading()
-                setError(1)
+                when (e) {
+                    is TokenExpiredException -> catchError(e)
+                    else -> setError(1)
+                }
             }
     }
 
 
-    fun addAnswerData(data: InterviewAnswerUiModel){
+    fun addAnswerData(data: InterviewAnswerUiModel) {
         _answerList.add(data)
     }
 
 
-    fun getInterviewResultData() = baseViewModelScope.launch{
+    fun getInterviewResultData() = baseViewModelScope.launch {
         _interviewResultList.postValue(UiState.Loading)
         _resultChanged.postValue(false)
         showLoading()
         getInterviewResultUseCase(_answerList.map { it.toDomain() }.toMutableList())
             .onSuccess {
 
-                withContext(Dispatchers.IO){
+                withContext(Dispatchers.IO) {
                     _interviewResultList.postValue(UiState.Success(it.map { data -> data.toUi() }))
                 }
 
-                withContext(Dispatchers.Main){
+                withContext(Dispatchers.Main) {
                     _firstResult.postValue(_interviewResultList.value!!.successOrNull()!![0])
                     _secondResult.postValue(_interviewResultList.value!!.successOrNull()!![1])
                     _thirdResult.value = _interviewResultList.value!!.successOrNull()!![2]
@@ -158,27 +164,49 @@ class InterviewViewModel @Inject constructor(
                     dismissLoading()
                 }
             }
-            .onError {
+            .onError { e ->
                 dismissLoading()
-                setError(3)
+                when (e) {
+                    is TokenExpiredException -> catchError(e)
+                    else -> setError(3)
+                }
             }
     }
 
     override fun navigateFirstDetailFragment() {
         _interviewSideEffects.postValue(InterviewSideEffects.NavigateFirstDetailFragment)
-        _interviewDetailData.postValue(InterviewDetailUiModel(questions[0],_interviewResultList.value!!.successOrNull()!![0].solution,_interviewResultList.value!!.successOrNull()!![0].answer))
+        _interviewDetailData.postValue(
+            InterviewDetailUiModel(
+                questions[0],
+                _interviewResultList.value!!.successOrNull()!![0].solution,
+                _interviewResultList.value!!.successOrNull()!![0].answer
+            )
+        )
     }
 
     override fun navigateSecondDetailFragment() {
         _interviewSideEffects.postValue(InterviewSideEffects.NavigateSecondDetailFragment)
-        _interviewDetailData.postValue(InterviewDetailUiModel(questions[1],_interviewResultList.value!!.successOrNull()!![1].solution,_interviewResultList.value!!.successOrNull()!![1].answer))
+        _interviewDetailData.postValue(
+            InterviewDetailUiModel(
+                questions[1],
+                _interviewResultList.value!!.successOrNull()!![1].solution,
+                _interviewResultList.value!!.successOrNull()!![1].answer
+            )
+        )
     }
 
     override fun navigateThirdDetailFragment() {
         _interviewSideEffects.postValue(InterviewSideEffects.NavigateThirdDetailFragment)
-        _interviewDetailData.postValue(InterviewDetailUiModel(questions[2],_interviewResultList.value!!.successOrNull()!![2].solution,_interviewResultList.value!!.successOrNull()!![2].answer))
+        _interviewDetailData.postValue(
+            InterviewDetailUiModel(
+                questions[2],
+                _interviewResultList.value!!.successOrNull()!![2].solution,
+                _interviewResultList.value!!.successOrNull()!![2].answer
+            )
+        )
     }
 
-    override fun navigateHomeFragment() = _interviewSideEffects.postValue(InterviewSideEffects.NavigateHomerFragment)
+    override fun navigateHomeFragment() =
+        _interviewSideEffects.postValue(InterviewSideEffects.NavigateHomerFragment)
 
 }
