@@ -5,6 +5,12 @@
     android:id="@+id/navigation_main"
     app:startDestination="@id/splashFragment">
 
+    <action
+        android:id="@+id/action_fragment_to_loginFragment"
+        app:destination="@+id/loginFragment"
+        app:popUpTo="@id/loginFragment"
+        app:popUpToInclusive="true" />
+
     <fragment
         android:id="@+id/splashFragment"
         android:name="com.d208.codespeed.ui.splash.SplashFragment"
