@@ -25,7 +25,7 @@ public class ErrorResponse {
                         .build()
                 );
 
-        log.warn(responseEntity.toString());
+        log.warn("ResponseEntity : {} - toResponseEntity", responseEntity);
         return responseEntity;
     }
 

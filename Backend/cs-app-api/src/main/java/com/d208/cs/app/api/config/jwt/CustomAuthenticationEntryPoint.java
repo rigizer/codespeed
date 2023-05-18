@@ -39,8 +39,15 @@ public class CustomAuthenticationEntryPoint implements AuthenticationEntryPoint 
         response.setContentType("application/json");
         response.setCharacterEncoding("UTF-8");
 
-        ErrorResponse.toResponseEntity(HttpStatus.UNAUTHORIZED, new Exception(exceptionMessage));
-        String res = this.convertObjectToJson(ErrorResponse.toResponseEntity(HttpStatus.UNAUTHORIZED, new Exception(exceptionMessage)));
+        ErrorResponse errorResponse = ErrorResponse.builder()
+                .status(HttpStatus.UNAUTHORIZED.value())
+                .message(HttpStatus.UNAUTHORIZED.name())
+                .error(exceptionMessage)
+                .build();
+
+        String res = this.convertObjectToJson(errorResponse);
+        log.info("res : {} - commence response", res);
+
         response.getWriter().print(res);
     }
 }
