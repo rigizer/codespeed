@@ -3,6 +3,7 @@ package com.d208.codespeed.ui.home
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.d208.codespeed.common.SingleLiveEvent
+import com.d208.codespeed.data.remote.TokenExpiredException
 import com.d208.codespeed.domain.onError
 import com.d208.codespeed.domain.onSuccess
 import com.d208.codespeed.domain.usecase.question.GetBestQuestionListUseCase
@@ -57,12 +58,15 @@ class HomeViewModel @Inject constructor(
 
             getUserInfoUseCase()
                 .onSuccess {
-                        _userInfo.postValue(UiState.Success(it.toUi()))
-                        getList()
+                    _userInfo.postValue(UiState.Success(it.toUi()))
+                    getList()
                 }
                 .onError { e ->
                     _userInfo.postValue(UiState.Error(e))
-                    setError(1)
+                    when (e) {
+                        is TokenExpiredException -> catchError(e)
+                        else -> setError(1)
+                    }
                 }
         }
     }
@@ -82,13 +86,16 @@ class HomeViewModel @Inject constructor(
                 }
                 .onError { e ->
                     // 해당 오류가 어떤 오류인지 분류 -> 커스텀 예외에 걸린다면 해당 로직에 맞게 처리 가능
-                    setError(2)
+                    when (e) {
+                        is TokenExpiredException -> catchError(e)
+                        else -> setError(2)
+                    }
                 }
         }
     }
 
     // 기술면접 예상질문 chip 상태 초기화
-    fun getBoardData(): BoardData{
+    fun getBoardData(): BoardData {
         return BoardData(
             mutableMapOf(
                 "네트워크" to false,

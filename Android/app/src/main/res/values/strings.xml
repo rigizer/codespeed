@@ -2,8 +2,10 @@
     <string name="app_name">코드스피드</string>
 
     <!-- fragment_login -->
-    <string name="title_sns_login">SNS로 간편 로그인</string>
-    <string name="title_login_google">구글로 로그인</string>
+    <string name="title_sns_login">SNS 간편 로그인</string>
+    <string name="title_login_kakao">카카오 로그인</string>
+    <string name="title_login_google">구글 로그인</string>
+    <string name="title_login_fail">탈퇴 후 한 시간 뒤 로그인 해주세요</string>
 
     <!-- fragment_update_user -->
     <string name="title_update_user">회원 정보 수정</string>
@@ -166,6 +168,16 @@
     <string name="content_answer_write">위의 질문에 적절한 답변을 작성해주세요</string>
     <string name="content_answer_length_max">&#160;&#160;/ 200</string>
     <string name="title_write">작성하기</string>
+
+    <!-- dialog_fragment_delete_account -->
+    <string name="content_delete_account">회원 탈퇴시, 모든 정보가 사라집니다.\n 정말로 탈퇴하시겠습니까?</string>
+    <string name="title_delete_account">회원 탈퇴</string>
+    <string name="title_delete_account_fail">다시 시도해주세요</string>
+
+    <!-- dialog_fragment_expiration_token -->
+    <string name="title_expiration_token">기기인증이\n 만료되었습니다.</string>
+    <string name="content_expiration_token">다시 로그인해주세요</string>
+    <string name="title_expiration_token_complete">로그인 화면으로 이동</string>
 
     <!-- permission dialog -->
     <string name="title_permission_dialog">앱 접근 권한 안내</string>

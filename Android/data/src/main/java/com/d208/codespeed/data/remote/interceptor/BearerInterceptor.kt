@@ -36,34 +36,39 @@ internal class BearerInterceptor @Inject constructor(
         var accessToken = ""
         val request = chain.request()
         val response = chain.proceed(request)
-
         if (response.code == 400 || response.code == 401 || response.code == 403 || response.code == 500) {
 
             val requestUrl = request.url.toString()
             val errorResponse = response.body?.string()?.let { createErrorResponse(it) }
             val errorException = createErrorException(requestUrl, response.code, errorResponse)
-
             if (errorResponse?.code == 401) {
                 runBlocking {
                     //토큰 갱신 api 호출
                     handleApi { authApi.tokenRefresh() }
                         .onSuccess {
                             it.result?.let { response ->
+                                Log.d("코드스피드", "accessToken: $response")
                                 authSharedPreference.accessToken = response.accessToken
                                 accessToken = response.accessToken ?: ""
                             }
                         }
                         .onError {
                             authSharedPreference.clearAuthPreference()
+                            accessToken = ""
                         }
                 }
             } else {
                 errorException?.let { throw it }
                 return response
             }
-            val newRequest =
-                chain.request().newBuilder().addHeader("Authorization", "Bearer $accessToken").build()
-            return chain.proceed(newRequest)
+            if (accessToken == ""){
+                errorException?.let { throw it }
+                return response
+            }else{
+                val newRequest =
+                    chain.request().newBuilder().addHeader("Authorization", "Bearer $accessToken").build()
+                return chain.proceed(newRequest)
+            }
         } else {
             return response
         }

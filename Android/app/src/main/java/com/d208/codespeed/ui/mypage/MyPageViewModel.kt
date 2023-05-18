@@ -3,6 +3,7 @@ package com.d208.codespeed.ui.mypage
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.d208.codespeed.common.SingleLiveEvent
+import com.d208.codespeed.data.remote.TokenExpiredException
 import com.d208.codespeed.domain.onError
 import com.d208.codespeed.domain.onSuccess
 import com.d208.codespeed.domain.usecase.user.GetUserInfoUseCase
@@ -31,9 +32,12 @@ class MyPageViewModel @Inject constructor(
                 _myPageUserInfo.postValue(UiState.Success(it.toUi()))
                 dismissLoading()
             }
-            .onError {
+            .onError { e ->
                 dismissLoading()
-                setError(1)
+                when (e) {
+                    is TokenExpiredException -> catchError(e)
+                    else -> setError(1)
+                }
             }
     }
 
@@ -49,4 +53,5 @@ class MyPageViewModel @Inject constructor(
     override fun navigateInterviewHistoryFragment() = _myPageSideEffects.postValue(MyPageSideEffects.NavigateInterviewHistoryFragment)
     override fun navigateUpdateUserFragment() =  _myPageSideEffects.postValue(MyPageSideEffects.NavigateUpdateUserFragment)
     override fun navigateScrapFragment() = _myPageSideEffects.postValue(MyPageSideEffects.NavigateScrapFragment)
+    override fun deleteAccountClickEvent() = _myPageSideEffects.postValue(MyPageSideEffects.DeleteAccount)
 }

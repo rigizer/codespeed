@@ -4,6 +4,7 @@ import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.d208.codespeed.common.SingleLiveEvent
+import com.d208.codespeed.data.remote.TokenExpiredException
 import com.d208.codespeed.domain.onError
 import com.d208.codespeed.domain.onSuccess
 import com.d208.codespeed.domain.usecase.quiz.GetQuizListUseCase
@@ -98,9 +99,12 @@ class QuizViewModel @Inject constructor(
                 dismissLoading()
                 _timerEvent.postValue(true)
             }
-            .onError {
+            .onError { e ->
                 dismissLoading()
-                setError(1)
+                when (e) {
+                    is TokenExpiredException -> catchError(e)
+                    else -> setError(1)
+                }
                 _timerEvent.postValue(false)
             }
     }
@@ -142,27 +146,42 @@ class QuizViewModel @Inject constructor(
                 var exp = quizResult.increaseScore // 경험치 증가량
                 var currentExp = quizResult.currentExp // 현재 경험치
 
-                // 현재 경험치 프로그래스바에 표시
-                _quizResult.postValue(
-                    UiState.Success(
-                        QuizResultUiModel(
-                            currentExp,
-                            currentLevel,
-                            0,
-                            quizResult.expList,
-                            false
+                // Level 5일 때
+                if (currentLevel == 5) {
+                    _quizResult.postValue(
+                        UiState.Success(
+                            QuizResultUiModel(
+                                currentExp,
+                                currentLevel,
+                                0,
+                                quizResult.expList,
+                                false
+                            )
                         )
                     )
-                )
-                _levelUp.postValue(UiState.Success(false))
+                    _levelUp.postValue(UiState.Success(false))
+                } else { // 레벨업 하기 전 경험치가 5이하일 때
+                    // 현재 경험치 프로그래스바에 표시
+                    _quizResult.postValue(
+                        UiState.Success(
+                            QuizResultUiModel(
+                                currentExp,
+                                currentLevel,
+                                0,
+                                quizResult.expList,
+                                false
+                            )
+                        )
+                    )
+                    _levelUp.postValue(UiState.Success(false))
 
-                delay(1000)
+                    delay(1000)
 
-                // 경험치 증가에 따른 프로그레스바 표시
-                while (true) {
-                    val maxExp = quizResult.expList[currentLevel - 1]
-                    if (currentExp + exp < maxExp) { // 증가한 경험치가 최대 경험치보다 작으면 break
-                        if(exp > 0){
+                    // 경험치 증가에 따른 프로그레스바 표시
+                    while (true) {
+                        val maxExp = quizResult.expList[currentLevel - 1]
+
+                        if(currentLevel == 5) { // 레벨업한 후에 5가 되면 break
                             _quizResult.postValue(
                                 UiState.Success(
                                     QuizResultUiModel(
@@ -174,43 +193,54 @@ class QuizViewModel @Inject constructor(
                                     )
                                 )
                             )
+                            _levelUp.postValue(UiState.Success(false))
+                            break
                         }
-                        _levelUp.postValue(UiState.Success(false))
-                        break
-                    } else {
-                        _levelUp.postValue(UiState.Success(true))
-                        _quizResult.postValue(
-                            UiState.Success(
-                                QuizResultUiModel(
-                                    maxExp,
-                                    currentLevel,
-                                    currentExp,
-                                    quizResult.expList,
-                                    true
+
+                        if (currentExp + exp < maxExp) { // 증가한 경험치가 최대 경험치보다 작으면 break
+                            if (exp > 0) {
+                                _quizResult.postValue(
+                                    UiState.Success(
+                                        QuizResultUiModel(
+                                            currentExp + exp,
+                                            currentLevel,
+                                            currentExp,
+                                            quizResult.expList,
+                                            true
+                                        )
+                                    )
+                                )
+                            }
+                            _levelUp.postValue(UiState.Success(false))
+                            break
+                        } else {
+                            _quizResult.postValue(
+                                UiState.Success(
+                                    QuizResultUiModel(
+                                        maxExp,
+                                        currentLevel,
+                                        currentExp,
+                                        quizResult.expList,
+                                        true
+                                    )
                                 )
                             )
-                        )
-                        exp = (currentExp + exp) - maxExp
-                        currentExp = 0
-                        currentLevel++
-                        delay(2500)
-                        _quizResult.postValue(
-                            UiState.Success(
-                                QuizResultUiModel(
-                                    0,
-                                    currentLevel,
-                                    currentExp,
-                                    quizResult.expList,
-                                    true
-                                )
-                            )
-                        )
+                            exp = (currentExp + exp) - maxExp
+                            currentExp = 0
+                            currentLevel++
+                            _levelUp.postValue(UiState.Success(true))
+                            delay(2500)
+                        }
                     }
                 }
             }
-            .onError {
+            .onError { e ->
                 dismissLoading()
-                setError(2)
+                when (e) {
+                    is TokenExpiredException -> catchError(e)
+                    else -> setError(2)
+                }
+
             }
     }
 

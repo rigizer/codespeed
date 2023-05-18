@@ -10,5 +10,7 @@ data class JwtResponseDto (
     @SerializedName("tokenType")
     val tokenType: String?,
     @SerializedName("isExist")
-    val isExist: Boolean?
+    val isExist: Boolean?,
+    @SerializedName("isLeft")
+    val isLeft: Boolean?
 )
