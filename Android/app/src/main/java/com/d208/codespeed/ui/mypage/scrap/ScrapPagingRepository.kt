@@ -10,12 +10,13 @@ import javax.inject.Inject
 
 class ScrapPagingRepository @Inject constructor() {
     fun getScrapItemsByPaging(
+        viewModel: ScrapViewModel,
         getScrapApi: GetScrapApi
     ): LiveData<PagingData<ScrapContentUiModel>>{
         return Pager(
             config = PagingConfig(pageSize = 20, enablePlaceholders = false),
             pagingSourceFactory = {
-                ScrapPagingSource(getScrapApi)
+                ScrapPagingSource(viewModel, getScrapApi)
             }
         ).liveData
     }
