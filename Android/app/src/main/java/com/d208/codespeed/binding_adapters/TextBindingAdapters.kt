@@ -3,6 +3,7 @@ package com.d208.codespeed.binding_adapters
 import android.annotation.SuppressLint
 import android.content.res.ColorStateList
 import android.graphics.Color
+import android.util.Log
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.databinding.BindingAdapter
@@ -215,7 +216,7 @@ object TextBindingAdapters{
                         delay(2500)
                         text = when (result) {
                             is UiState.Success -> {
-                                val grade = when (result.successOrNull()!!.level) {
+                                val grade = when (result.successOrNull()!!.level.plus(1)) {
                                     1 -> "응애 삐약이"
                                     2 -> "코린이 삐약이"
                                     3 -> "똘똘이 삐약이"
