@@ -4,6 +4,7 @@ import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.d208.codespeed.common.SingleLiveEvent
+import com.d208.codespeed.data.remote.TokenExpiredException
 import com.d208.codespeed.domain.onError
 import com.d208.codespeed.domain.onSuccess
 import com.d208.codespeed.domain.usecase.quiz.GetQuizListUseCase
@@ -98,9 +99,12 @@ class QuizViewModel @Inject constructor(
                 dismissLoading()
                 _timerEvent.postValue(true)
             }
-            .onError {
+            .onError { e ->
                 dismissLoading()
-                setError(1)
+                when (e) {
+                    is TokenExpiredException -> catchError(e)
+                    else -> setError(1)
+                }
                 _timerEvent.postValue(false)
             }
     }
@@ -230,9 +234,13 @@ class QuizViewModel @Inject constructor(
                     }
                 }
             }
-            .onError {
+            .onError { e ->
                 dismissLoading()
-                setError(2)
+                when (e) {
+                    is TokenExpiredException -> catchError(e)
+                    else -> setError(2)
+                }
+
             }
     }
 
