@@ -7,6 +7,7 @@ import java.io.IOException
 // 커스텀 예외 처리
 class ServerNotFoundException(e: Throwable?, code : Int, msg: String?) : IOException(e) // 서버 못찾음
 class InternalServerErrorException(e: Throwable?, code : Int, msg: String?) : IOException(e) // 서버 내부 에러
+class TokenExpiredException(e: Throwable?, code : Int, msg: String?) : IOException(e) // Refresh 토큰 만료 에러
 
 
 
@@ -30,6 +31,7 @@ fun createErrorException(
         // 에러코드마다 수정
         else -> {
             when (httpCode) {
+                401 -> TokenExpiredException(Throwable(errorResponse?.message), 401, url)
                 404 -> ServerNotFoundException(Throwable(errorResponse?.message), 404, url)
                 500 -> InternalServerErrorException(Throwable(errorResponse?.message), 500, url)
                 else -> null

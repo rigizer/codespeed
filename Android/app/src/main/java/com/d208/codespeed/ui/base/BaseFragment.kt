@@ -3,6 +3,7 @@ package com.d208.codespeed.ui.base
 import android.app.Dialog
 import android.content.Context
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -22,6 +23,7 @@ import androidx.navigation.fragment.findNavController
 import com.d208.codespeed.NavigationMainDirections
 import com.d208.codespeed.data.remote.InternalServerErrorException
 import com.d208.codespeed.data.remote.ServerNotFoundException
+import com.d208.codespeed.data.remote.TokenExpiredException
 import com.d208.codespeed.ui.token.TokenBtnClickListener
 import com.d208.codespeed.ui.token.TokenDialogFragment
 import com.google.firebase.analytics.FirebaseAnalytics
@@ -122,23 +124,15 @@ abstract class BaseFragment<T : ViewDataBinding, R : BaseViewModel> : Fragment()
         initAfterBinding()
 
         viewModel.errorEvent.observe(viewLifecycleOwner) { e ->
-            sendException(e)
-            dismissLoadingDialog()
-            errorToastMessage(e)
+            if(e is TokenExpiredException){
+                sendException(e)
+                makeTokenDialog()
+            }
         }
 
         viewModel.loadingEvent.observe(viewLifecycleOwner) {
             if (it) showLoadingDialog()
             else dismissLoadingDialog()
-        }
-
-        viewModel.errorFunction.observe(viewLifecycleOwner){ // 0은 로딩 애니메이션 사라지고 토큰이 만료되어서 로그아웃
-            when(it){
-                0 -> {
-                    dismissLoadingDialog()
-                    makeTokenDialog()
-                }
-            }
         }
     }
 
@@ -230,7 +224,7 @@ abstract class BaseFragment<T : ViewDataBinding, R : BaseViewModel> : Fragment()
     }
 
     // 리프레시토큰 만료시 다이얼로그
-    private fun makeTokenDialog(){
+    fun makeTokenDialog(){
         val dialog = TokenDialogFragment()
         dialog.show(childFragmentManager, null)
         dialog.setBtnClickListener(object : TokenBtnClickListener{
