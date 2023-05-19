@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="purple_200">#FFBB86FC</color>
+    <color name="purple_500">#FF6200EE</color>
+    <color name="purple_700">#FF3700B3</color>
+    <color name="teal_200">#FF03DAC5</color>
+    <color name="teal_700">#FF018786</color>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="transparent">#00000000</color>
+
+    <!-- status bar color -->
+    <color name="status_bar">#80000000</color>
+
+    <!-- emerald theme colors -->
+    <color name="emerald_100">#E5FDD1</color>
+    <color name="emerald_200">#C7F2A4</color>
+    <color name="emerald_300">#A8E890</color>
+    <color name="emerald_400">#50C878</color>
+    <color name="emerald_500">#368751</color>
+    <color name="emerald_600">#084B1E</color>
+
+    <!-- grey theme colors -->
+    <color name="grey_100">#FAFAFA</color>
+    <color name="grey_200">#F0F0F0</color>
+    <color name="grey_300">#DADADA</color>
+    <color name="grey_400">#A6A6A6</color>
+    <color name="grey_500">#808080</color>
+    <color name="grey_600">#4A4A4A</color>
+
+    <!-- other theme colors -->
+    <color name="sunset">#FF4E4E</color>
+    <color name="columbia_blue">#99EBFF</color>
+    <color name="kakao_yellow">#FEE500</color>
+</resources>
