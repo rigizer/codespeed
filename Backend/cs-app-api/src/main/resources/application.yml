@@ -1,0 +1,81 @@
+server:
+  port: 8081
+
+  servlet:
+    context-path: /api/v1
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+
+spring:
+  #  빈 정의를 덮어쓰도록 허용하는 방법
+  #  임시 대책이기 때문에 근본대책 필요
+  profiles:
+    active: local # 기본 환경을 prod로 셋팅 local 개발할때는 local로 바꾸세요.
+
+  jwt:
+    key: service-key
+    live:
+      atk : 1800000 # 30분
+      rtk : 1209600000  #2주
+  jpa:
+    open-in-view: false # Lazy loading을 사용하기 위해 Session을 Controller까지 유지하는 옵션
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        format_sql: true #To beautify or pretty print the SQL
+        type:
+          preferred_uuid_jdbc_type: CHAR # UUID 타입을 CHAR 타입으로 매핑
+        show_sql: true #show sql
+    # 어플리케이션 실행 시점에서 데이터베이스 연결이 아직 준비되지 않았더라도 예외가 발생 안함. 어플리케이션 안전성과 신뢰성 높임
+    defer-datasource-initialization: true
+  mvc:
+    pathmatch:
+      matching-strategy: ant_path_matcher
+  sql:
+    init:
+      mode: always
+
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+
+logging:
+  log4j2:
+    config: log4j2.yml
+
+openai:
+  chatgpt:
+    api-url: https://api.openai.com/v1/chat/completions
+    api-key: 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
+    model: gpt-3.5-turbo
+
+cloud:
+  aws:
+    s3:
+      bucket: codespeed
+      base-url: https://codespeed.s3.ap-northeast-2.amazonaws.com/
+    credentials:
+      access-key: AKIA33TDD7VUAU5KN7WA
+      secret-key: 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
+    region:
+      static: ap-northeast-2
+      auto: false
+    stack:
+      auto: false
+  naver:
+    clova:
+      api-url: https://naveropenapi.apigw.ntruss.com/tts-premium/v1/tts
+      credentials:
+        client-id: g2qn6s5pja
+        client-secret: klqbFd1xE2xmX9MYObqUFtqNKHkV7kEDWMojtMUF
+
+login:
+  google:
+    client-id: 621081073614-aoelt536phk3cbmjg1iko08k7god1fln.apps.googleusercontent.com
+
+member:
+  basic-profile-url: https://codespeed.s3.ap-northeast-2.amazonaws.com/image/ic_profile_default.png
