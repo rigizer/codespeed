@@ -6,6 +6,7 @@ import androidx.paging.PagingSource
 import androidx.paging.PagingState
 import com.d208.codespeed.data.remote.InternalServerErrorException
 import com.d208.codespeed.data.remote.ServerNotFoundException
+import com.d208.codespeed.data.remote.TokenExpiredException
 import com.d208.codespeed.domain.onError
 import com.d208.codespeed.domain.onSuccess
 import com.d208.codespeed.domain.usecase.question.GetAnswerListApi
@@ -15,6 +16,7 @@ private const val TAG = "코스_QuestionAnsPagingSource"
 
 @SuppressLint("LongLogTag")
 class QuestionAnsPagingSource(
+    private val viewModel: QuestionAnswerViewModel,
     private val getAnswerListApi: GetAnswerListApi,
     private val questionId: Int
 ): PagingSource<Int, AnswerContentUiModel>() {
@@ -28,9 +30,8 @@ class QuestionAnsPagingSource(
                     list = it.toUi().content!!.toMutableList()
                 }.onError { e ->
                     when (e) {
-                        is ServerNotFoundException -> Log.e(TAG, "checkAppState: 서버 찾지 못함")
-                        is InternalServerErrorException -> Log.e(TAG, "checkAppState: 서버 내부 오류")
-                        else -> Log.e(TAG, "checkAppState: 알 수 없는 오류")
+                        is TokenExpiredException -> viewModel.catchError(e)
+                        else -> viewModel.setError(1)
                     }
                 }
 
