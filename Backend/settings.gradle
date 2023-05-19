@@ -1,0 +1,4 @@
+rootProject.name = 'codespeed'
+include 'cs-app-api'
+include 'cs-app-batch'
+include 'cs-common'
