@@ -39,7 +39,12 @@ public class InterviewService {
     private final ChatGPTService chatGPTService;
 
     public List<InterviewResponseDTO> getInterviewList() {
-        List<InterviewResponseDTO> interviewList = interviewRepository.findRandomInterview()
+        List<Interview> interviews = new ArrayList<>();
+        interviews.add(interviewRepository.findById(37).get());
+        interviews.add(interviewRepository.findById(45).get());
+        interviews.add(interviewRepository.findById(58).get());
+
+        List<InterviewResponseDTO> interviewList = interviews
                 .stream()
                 .map(i -> InterviewResponseDTO.builder()
                         .questionId(i.getId())
