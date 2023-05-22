@@ -2,15 +2,17 @@ package com.d208.codespeed.ui.interview
 
 import android.content.Context
 import android.content.Context.AUDIO_SERVICE
+import android.content.Intent
 import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.media.MediaPlayer
 import android.os.*
+import android.speech.RecognitionListener
+import android.speech.RecognizerIntent
+import android.speech.SpeechRecognizer
 import android.util.Log
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
 import androidx.annotation.RequiresApi
 import androidx.appcompat.widget.Toolbar
 import androidx.core.content.ContextCompat
@@ -59,6 +61,13 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding, InterviewViewMo
     private lateinit var audioManager: AudioManager
     private lateinit var audioFocusRequest: AudioFocusRequest
 
+    // 구글 STT SpeechRecognizer
+    private var speechRecognizer: SpeechRecognizer? = null
+    private lateinit var recognitionListener: RecognitionListener
+    private lateinit var speechIntent: Intent
+    private var speechSb = StringBuilder()
+    private var isAnswerMode = false
+
     override fun onAttach(context: Context) {
         super.onAttach(context)
         mainActivity = context as MainActivity
@@ -67,28 +76,29 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding, InterviewViewMo
     override fun onStart() {
         super.onStart()
         // NOTE : initialize() must be called on start time.
-        naverRecognizer!!.getSpeechRecognizer()!!.initialize()
+//        naverRecognizer!!.getSpeechRecognizer()!!.initialize()
+        if(isAnswerMode) initSpeech()
     }
 
     override fun onStop() {
         super.onStop()
         // NOTE : release() must be called on stop time.
-        CoroutineScope(Dispatchers.Main).launch {
-            if (naverRecognizer?.getSpeechRecognizer()?.isRunning!!) {
-                withContext(Dispatchers.Main) {
-                    speechStop()
-                    delay(500)
-                }
-
-                withContext(Dispatchers.Main) {
-                    naverRecognizer?.getSpeechRecognizer()?.release()
-                }
-
-            } else {
-                naverRecognizer?.getSpeechRecognizer()?.release()
-            }
-        }
-
+//        CoroutineScope(Dispatchers.Main).launch {
+//            if (naverRecognizer?.getSpeechRecognizer()?.isRunning!!) {
+//                withContext(Dispatchers.Main) {
+//                    speechStop()
+//                    delay(500)
+//                }
+//
+//                withContext(Dispatchers.Main) {
+//                    naverRecognizer?.getSpeechRecognizer()?.release()
+//                }
+//
+//            } else {
+//                naverRecognizer?.getSpeechRecognizer()?.release()
+//            }
+//        }
+        speechRecognizer?.destroy()
         releaseVoice()
     }
 
@@ -139,16 +149,17 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding, InterviewViewMo
 
     override fun initDataBinding() {
         setObserver()
+        setListener()
     }
 
     override fun initAfterBinding() {
         initToolbar()
 
-        recognitionHandler = RecognitionHandler(this)
-
-        naverRecognizer = NaverRecognizer(
-            requireContext(), recognitionHandler, resources.getString(R.string.NAVER_CLIENT_ID)
-        )
+//        recognitionHandler = RecognitionHandler(this)
+//
+//        naverRecognizer = NaverRecognizer(
+//            requireContext(), recognitionHandler, resources.getString(R.string.NAVER_CLIENT_ID)
+//        )
 
         binding.btnInterview.setOnClickListener {
 
@@ -168,7 +179,7 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding, InterviewViewMo
                     cameraManager!!.stopCamera()
                 }
 
-                viewModel.addAnswerData(InterviewAnswerUiModel(viewModel.questionsId[viewModel.questionNum],mResult!!,questionRes))
+                viewModel.addAnswerData(InterviewAnswerUiModel(viewModel.questionsId[viewModel.questionNum],speechSb.toString(),questionRes))
 
                 CoroutineScope(Dispatchers.Main).launch {
                     delay(1000)
@@ -196,8 +207,10 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding, InterviewViewMo
         viewModel.isAnswerMode.observe(viewLifecycleOwner) {
             if (it) {
                 setAnswerMode()
+                isAnswerMode = true
             } else {
                 setQuestionMode()
+                isAnswerMode = false
             }
         }
 
@@ -223,7 +236,9 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding, InterviewViewMo
 
     private fun setAnswerMode() {
         releaseVoice()
-        speechStart()
+        initSpeech()
+        speechSb.setLength(0)
+//        speechStart()
 
         binding.apply {
             val questionNum = viewModel.questionNum.plus(1)
@@ -245,7 +260,10 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding, InterviewViewMo
     private fun setQuestionMode() {
         CoroutineScope(Dispatchers.Main).launch {
             withContext(Dispatchers.Main) {
-                speechStop()
+                Log.d(TAG, "setQuestionMode: $speechRecognizer")
+                speechRecognizer?.destroy()
+//                speechStop()
+                speechSb.setLength(0) // STT 문자열 초기화
                 binding.apply {
                     val questionNum = viewModel.questionNum.plus(1)
                     lpiInterview.progress = questionNum
@@ -316,7 +334,8 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding, InterviewViewMo
                         cameraManager!!.stopCamera()
                     }
                     viewInterviewBlack.visibility = View.VISIBLE
-                    speechStop()
+                    speechRecognizer?.destroy()
+//                    speechStop()
                     toastMessage("답변 시간이 종료되었습니다.\n계속해서 다음 문제를 진행해주세요.")
                 }
             }.start()
@@ -459,6 +478,95 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding, InterviewViewMo
                 // 오디오 포커스 일시적 상실 (볼륨 낮춤) 시
                 mediaPlayer?.setVolume(0.2f, 0.2f)
             }
+        }
+    }
+
+    // 음성인식 초기화 (SpeechRecognizer)
+    private fun initSpeech() {
+        speechIntent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+        speechIntent.putExtra(
+            RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM
+        )
+        speechIntent.putExtra(
+            RecognizerIntent.EXTRA_CALLING_PACKAGE, requireContext().packageName
+        )
+        speechIntent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "ko-KR")
+
+        speechRecognizer = SpeechRecognizer.createSpeechRecognizer(requireContext())
+        speechRecognizer?.setRecognitionListener(recognitionListener)
+        speechRecognizer?.startListening(speechIntent)
+    }
+
+    // 음성 인식 리스너 등록
+    private fun setListener() {
+        recognitionListener = object : RecognitionListener {
+
+            override fun onReadyForSpeech(params: Bundle?) {
+//                Log.d(TAG, "음성 인식을 시작합니다.")
+            }
+
+            override fun onBeginningOfSpeech() {
+
+            }
+
+            override fun onRmsChanged(rmsdB: Float) {
+
+            }
+
+            override fun onBufferReceived(buffer: ByteArray?) {
+
+            }
+
+            override fun onEndOfSpeech() {
+
+            }
+
+            override fun onError(error: Int) {
+                var message = ""
+                when (error) {
+                    SpeechRecognizer.ERROR_AUDIO -> message =
+                        resources.getString(R.string.content_error_audio)
+                    SpeechRecognizer.ERROR_CLIENT -> Log.d(
+                        TAG, "ERROR_CLIENT: ${resources.getString(R.string.content_error_client)}"
+                    )
+                    SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> message =
+                        resources.getString(R.string.content_error_insufficient_permissions)
+                    SpeechRecognizer.ERROR_NETWORK -> message =
+                        resources.getString(R.string.content_error_network)
+                    SpeechRecognizer.ERROR_NETWORK_TIMEOUT -> message =
+                        resources.getString(R.string.content_error_network_time_out)
+                    SpeechRecognizer.ERROR_NO_MATCH -> Log.d(
+                        TAG,
+                        "ERROR_NO_MATCH: ${resources.getString(R.string.content_error_no_match)}"
+                    )
+                    SpeechRecognizer.ERROR_SERVER -> Log.d(
+                        TAG, "ERROR_SERVER: ${resources.getString(R.string.content_error_server)}"
+                    )
+                    SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> message =
+                        resources.getString(R.string.content_error_speech_time_out)
+                    else -> message = resources.getString(R.string.content_error_other)
+                }
+                if (message.isNotEmpty()) toastMessage(message)
+                speechRecognizer?.startListening(speechIntent)
+            }
+
+            override fun onResults(results: Bundle?) {
+                var matches: ArrayList<String> =
+                    results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION) as ArrayList<String>
+
+                speechSb.append("${matches[0]} ")
+                speechRecognizer?.startListening(speechIntent)
+                Log.d(TAG, "onResults: $speechSb")
+            }
+
+            override fun onPartialResults(partialResults: Bundle?) {
+
+            }
+
+            override fun onEvent(eventType: Int, params: Bundle?) {
+
+            }
+
         }
     }
 }
