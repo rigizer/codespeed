@@ -12,6 +12,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Parameters;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -103,7 +104,7 @@ public class QuestionController {
     @Operation(summary = "질문 등록", description = "신규 질문을 등록합니다")
     public DataResponseDTO<?> insert(
             @AuthenticationPrincipal MemberDetails memberDetails
-            ,@RequestBody QuestionRequestDTO question) {
+            ,@Valid @RequestBody QuestionRequestDTO question) {
         int id = questionService.insert(memberDetails.getMember(), question);
 
         return DataResponseDTO.builder()
@@ -118,7 +119,7 @@ public class QuestionController {
     @Operation(summary = "질문 수정", description = "questionId에 해당하는 질문을 수정합니다")
     public DataResponseDTO<?> update(
             @AuthenticationPrincipal MemberDetails memberDetails
-            ,@RequestBody QuestionRequestDTO question) {
+            ,@Valid @RequestBody QuestionRequestDTO question) {
         int id = questionService.update(memberDetails.getMember(), question);
 
         return DataResponseDTO.builder()

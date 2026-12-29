@@ -31,6 +31,7 @@ spring:
     properties:
       hibernate:
         format_sql: true #To beautify or pretty print the SQL
+        default_batch_fetch_size: 100 # 목록의 작성자 등을 한 번에 조회
         type:
           preferred_uuid_jdbc_type: CHAR # UUID 타입을 CHAR 타입으로 매핑
         show_sql: true #show sql
