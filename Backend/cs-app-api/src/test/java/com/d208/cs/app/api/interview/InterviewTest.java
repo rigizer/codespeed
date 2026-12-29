@@ -71,7 +71,7 @@ class InterviewTest extends ApiTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"네, true", "예., true", "'네, 맞습니다', true", "아니오, false", "'아니오. 예를 들면 다릅니다', false", "'그렇네요', false"})
+    @CsvSource({"네, true", "예., true", "'네, 맞습니다', true", "아니오, false", "'아니오. 예를 들면 다릅니다', false", "'그렇네요', false", "**네**, true", "“네”, true", "**아니오**, false"})
     void 첫_단어로만_정답을_판단한다(String reply, boolean correct) throws Exception {
         external.replyChat(reply);
 
