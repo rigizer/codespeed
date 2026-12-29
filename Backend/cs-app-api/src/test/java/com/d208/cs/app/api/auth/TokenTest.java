@@ -70,6 +70,19 @@ class TokenTest extends ApiTest {
     }
 
     @Test
+    void 서명의_표기만_바꾼_토큰도_로그아웃하면_차단한다() throws Exception {
+        String atk = login(MEMBER_1).getAccessToken();
+        // Base64 마지막 글자의 남는 비트는 해석할 때 무시되어 글자를 바꿔도 같은 서명이 된다
+        String alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+        int last = alphabet.indexOf(atk.charAt(atk.length() - 1));
+        String sameToken = atk.substring(0, atk.length() - 1) + alphabet.charAt(last ^ 1);
+
+        send(HttpMethod.POST, "/members/logout", atk, "{}").andExpect(status().isOk());
+
+        get("/members/info", sameToken).andExpect(status().isUnauthorized());
+    }
+
+    @Test
     void 로그아웃하고_바로_다시_로그인할_수_있다() throws Exception {
         String before = login(MEMBER_1).getAccessToken();
         send(HttpMethod.POST, "/members/logout", before, "{}").andExpect(status().isOk());
@@ -85,7 +98,7 @@ class TokenTest extends ApiTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data").value(1));
 
-        assertThat(redis.getValues(token.getAccessToken())).isEqualTo("logout");
+        assertThat(jwtService.isBlocked(token.getAccessToken())).isTrue();
         assertThat(jdbc.queryForObject("SELECT is_leave FROM member WHERE id = 2", Boolean.class)).isTrue();
         assertThat(jdbc.queryForObject("SELECT fcm_token FROM member WHERE id = 2", String.class)).isNull();
         assertThat(output).doesNotContain(token.getAccessToken());
