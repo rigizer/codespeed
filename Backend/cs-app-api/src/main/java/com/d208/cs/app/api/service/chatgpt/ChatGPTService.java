@@ -55,9 +55,9 @@ public class ChatGPTService {
         return isCorrect(chat(content.toString()));
     }
 
-    // "아니오. 예를 들면"처럼 다른 위치에 있는 글자를 정답으로 읽지 않도록 첫 단어만 본다
+    // "아니오. 예를 들면"처럼 다른 위치에 있는 글자를 정답으로 읽지 않도록 첫 단어만 본다. 앞에 붙은 따옴표나 강조 기호는 무시한다.
     private static boolean isCorrect(String reply) {
-        return CORRECT.contains(reply.strip().split("[^\\p{L}]", 2)[0]);
+        return CORRECT.contains(reply.replaceFirst("^[^\\p{L}]+", "").split("[^\\p{L}]", 2)[0]);
     }
 
     private String chat(String content) {

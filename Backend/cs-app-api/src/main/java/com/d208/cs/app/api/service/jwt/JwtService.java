@@ -7,6 +7,7 @@ import com.d208.cs.common.entity.member.Member;
 import com.d208.cs.common.repository.redis.RedisDao;
 import com.d208.cs.common.util.member.MemberUtils;
 import tools.jackson.databind.ObjectMapper;
+import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
@@ -81,12 +82,7 @@ public class JwtService {
 
     public Subject extractSubjectFromAtk(String atk) {
         // Jwt 파서에 key 설정 후 토큰 파싱 후 Claim 객체 가져옴
-        String subjectStr = Jwts.parser()
-                .verifyWith(signingKey)
-                .build()
-                .parseSignedClaims(atk).getPayload()
-                .getSubject();
-        return objectMapper.readValue(subjectStr, Subject.class);
+        return objectMapper.readValue(parse(atk).getSubject(), Subject.class);
     }
 
     /** 요청에 쓰인 refresh token이 저장된 값과 같을 때만 access token을 다시 발급한다. 앱이 access token만 저장하므로 refresh token은 바꾸지 않는다. */
@@ -116,20 +112,33 @@ public class JwtService {
 
     /** 토큰의 남은 시간만큼 사용을 차단한다. 만료되었거나 이 서버가 발급하지 않은 토큰은 이미 쓸 수 없으므로 무시한다. */
     public void block(String token) {
-        long remaining;
+        Claims claims;
         try {
-            Date expiration = Jwts.parser().verifyWith(signingKey).build().parseSignedClaims(token).getPayload().getExpiration();
-            remaining = expiration.getTime() - System.currentTimeMillis();
+            claims = parse(token);
         } catch (JwtException | IllegalArgumentException e) {
             return;
         }
+        long remaining = claims.getExpiration().getTime() - System.currentTimeMillis();
         if (remaining > 0) {
-            redisDao.setValues(token, "logout", remaining, TimeUnit.MILLISECONDS);
+            redisDao.setValues(blockKey(claims, token), "logout", remaining, TimeUnit.MILLISECONDS);
         }
     }
 
     public boolean isBlocked(String token) {
-        return redisDao.getValues(token) != null;
+        return redisDao.getValues(blockKey(parse(token), token)) != null;
+    }
+
+    // 같은 토큰도 서명의 마지막 글자를 다르게 적을 수 있으므로 문자열이 아닌 ID로 구분한다. ID가 없는 토큰은 이전 버전이 발급한 것이다.
+    private static String blockKey(Claims claims, String token) {
+        return claims.getId() == null ? token : "blocked:" + claims.getId();
+    }
+
+    private Claims parse(String token) {
+        return Jwts.parser()
+                .verifyWith(signingKey)
+                .build()
+                .parseSignedClaims(token)
+                .getPayload();
     }
 
     public void deleteRefreshToken(Member member) {
