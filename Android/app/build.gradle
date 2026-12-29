@@ -6,8 +6,8 @@ plugins {
     id 'com.google.firebase.crashlytics'
     id 'androidx.navigation.safeargs.kotlin'
     id 'kotlin-parcelize'
-    id 'kotlin-android'
-    id 'kotlin-kapt'
+    id 'kotlin-kapt' // 데이터 바인딩의 @BindingAdapter 처리에 필요
+    alias libs.plugins.ksp
 }
 
 Properties properties = new Properties()
@@ -75,17 +75,20 @@ android {
         }
     }
     compileOptions {
-        sourceCompatibility JavaVersion.VERSION_1_8
-        targetCompatibility JavaVersion.VERSION_1_8
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
     }
-    kotlinOptions {
-        jvmTarget = '1.8'
+    buildFeatures {
+        viewBinding = true
+        dataBinding = true
+        buildConfig = true
+        resValues = true
     }
-    viewBinding{
-        enabled = true
-    }
-    dataBinding{
-        enabled = true
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
     }
 }
 
@@ -116,13 +119,11 @@ dependencies {
 
     // official library (hilt,glide)
     implementation libs.hilt
-    kapt libs.hilt.compiler
+    ksp libs.hilt.compiler
     implementation libs.glide
-    kapt libs.glide.compiler
 
     // lottie
     implementation libs.lottie
-    implementation libs.lottie.dialog
 
     // Camera X
     implementation libs.bundles.camerax
