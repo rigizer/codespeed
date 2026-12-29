@@ -42,7 +42,8 @@ skydoves_balloon_version = "1.4.6"
 circle_image_view_version = "3.1.0"
 
 # google
-google_auth_version = "21.6.0"
+credentials_version = "1.6.0"
+google_id_version = "1.2.1"
 google_service_version = "4.6.0"
 firebase_version = "35.3.0"
 firebase_crashlytics_gradle_version = "3.0.8"
@@ -98,8 +99,10 @@ hilt_compiler = { module = "com.google.dagger:hilt-compiler", version.ref = "hil
 # Kakao (카카오 로그인)
 kakao-sdk = { module = "com.kakao.sdk:v2-all", version.ref = "kakao_sdk_version" }
 
-# Google Cloud (OAuth)
-google_auth = { module = "com.google.android.gms:play-services-auth", version.ref = "google_auth_version" }
+# 구글 로그인 (Credential Manager)
+androidx-credentials = { module = "androidx.credentials:credentials", version.ref = "credentials_version" }
+androidx-credentials-play-services-auth = { module = "androidx.credentials:credentials-play-services-auth", version.ref = "credentials_version" }
+google-id = { module = "com.google.android.libraries.identity.googleid:googleid", version.ref = "google_id_version" }
 
 
 # Jetpack Navigation (프래그먼트의 유연함을 더욱 편리하게 적용)
@@ -169,6 +172,7 @@ paging = { module = "androidx.paging:paging-runtime", version.ref = "paging_vers
 
 ## bundles는 여러 라이브러리를 한가지로 묶기 위함
 [bundles]
+google-login = ["androidx-credentials", "androidx-credentials-play-services-auth", "google-id"]
 androidx = ["androidx_core", "androidx_appcompat", "androidx-fragment-ktx", "androidx-lifecycle-livedata-ktx", "androidx-lifecycle-runtime-ktx", "androidx-lifecycle-viewmodel-ktx", "androidx-core-splashscreen"]
 navigation = ["androidx-navigation-fragment-ktx", "androidx-navigation-ui-ktx"]
 retrofit-bundles = ["retrofit", "retrofit-gson-converter", "retrofit-scalars-converter"]
