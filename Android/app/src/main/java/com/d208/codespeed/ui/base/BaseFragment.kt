@@ -26,6 +26,8 @@ import com.d208.codespeed.data.remote.ServerNotFoundException
 import com.d208.codespeed.data.remote.TokenExpiredException
 import com.d208.codespeed.ui.token.TokenBtnClickListener
 import com.d208.codespeed.ui.token.TokenDialogFragment
+import com.d208.codespeed.util.extension.applySystemBarInsets
+import com.d208.codespeed.util.extension.matchSystemBarsTo
 import com.google.firebase.analytics.FirebaseAnalytics
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 
@@ -121,6 +123,8 @@ abstract class BaseFragment<T : ViewDataBinding, R : BaseViewModel> : Fragment()
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        view.applySystemBarInsets()
+        requireActivity().matchSystemBarsTo(view)
         initAfterBinding()
 
         viewModel.errorEvent.observe(viewLifecycleOwner) { e ->

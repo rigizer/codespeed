@@ -35,8 +35,8 @@ internal class BearerInterceptor @Inject constructor(
 
             val requestUrl = request.url.toString()
             val responseBody = response.body
-            val contentType = responseBody?.contentType()
-            val bodyString = responseBody?.string() ?: ""
+            val contentType = responseBody.contentType()
+            val bodyString = responseBody.string()
             val errorResponse = createErrorResponse(bodyString)
             // 본문은 한 번만 읽을 수 있으므로 호출한 쪽에서 다시 읽을 수 있도록 복원
             val restoredResponse = response.newBuilder()

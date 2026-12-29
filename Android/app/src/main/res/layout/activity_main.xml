@@ -22,6 +22,7 @@
             app:layout_constraintLeft_toLeftOf="parent"
             app:layout_constraintRight_toRightOf="parent"
             app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintWidth_max="@dimen/max_screen_width"
             app:navGraph="@navigation/navigation_main" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
