@@ -104,10 +104,10 @@ INSERT INTO "member" ("id", "profile_img", "created_at", "updated_at", "email", 
                      , "provider", "role")
 VALUES (1, 'https://s3.profileimage.com', 1681949307, 1681949307, 'tester1@example.com', 50
        , 'test-fcm-token', 0, 2, '코드스피드'
-       , 1, 0),
+       , 'GOOGLE', 'ROLE_USER'),
        (2, 'https://s3.profileimage.com', 1681949307, 1681949307, 'tester2@example.com', 50
        , 'test-fcm-token', 0, 2, '싸피'
-       , 0, 0);
+       , 'KAKAO', 'ROLE_USER');
 -- 테이블 coredb.question 구조 내보내기
 CREATE TABLE IF NOT EXISTS "question"
 (
