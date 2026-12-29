@@ -3,14 +3,16 @@ package com.d208.codespeed.ui.mypage.delete_account
 import android.annotation.SuppressLint
 import android.util.Log
 import android.widget.Toast
+import androidx.credentials.exceptions.ClearCredentialException
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.lifecycleScope
 import com.d208.codespeed.R
 import com.d208.codespeed.databinding.DialogFragmentDeleteAccountBinding
 import com.d208.codespeed.ui.base.BaseDialogFragment
-import com.google.android.gms.auth.api.signin.GoogleSignIn
-import com.google.android.gms.auth.api.signin.GoogleSignInOptions
+import com.d208.codespeed.util.GoogleAuthUtil
 import com.kakao.sdk.user.UserApiClient
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.launch
 
 private const val TAG = "코스_DeleteAccountDialogFragment"
 
@@ -72,10 +74,15 @@ class DeleteAccountDialogFragment
     // 구글 회원탈퇴
     @SuppressLint("LongLogTag")
     private fun googleWithdraw(){
-        val gso = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN).build()
-        val client = GoogleSignIn.getClient(requireActivity(), gso)
-        client.revokeAccess().addOnCompleteListener {
-            Log.d(TAG, "탈퇴 성공")
+        // 다이얼로그가 닫혀도 끝까지 처리하도록 액티비티 범위에서 실행
+        val activity = requireActivity()
+        activity.lifecycleScope.launch {
+            try {
+                GoogleAuthUtil.clearSignInState(activity)
+                Log.d(TAG, "탈퇴 성공")
+            } catch (e: ClearCredentialException){
+                Log.e(TAG, "탈퇴 실패")
+            }
         }
     }
 

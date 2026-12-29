@@ -1,7 +1,6 @@
 package com.d208.codespeed.data.remote.interceptor
 
 import com.d208.codespeed.data.preferences.AuthSharedPreference
-import kotlinx.coroutines.runBlocking
 import okhttp3.Interceptor
 import okhttp3.Request
 import okhttp3.Response
@@ -19,14 +18,11 @@ internal class AuthInterceptor @Inject constructor(
     override fun intercept(chain: Interceptor.Chain): Response {
         val builder: Request.Builder = chain.request().newBuilder()
 
-        var jwtToken = ""
-        runBlocking {
-            authSharedPreference.accessToken?.let {
-                jwtToken = "Bearer $it"
-            }
+        // 토큰이 없으면 헤더를 보내지 않고, 이미 있으면 덮어씀
+        authSharedPreference.accessToken?.let {
+            builder.header("Authorization", "Bearer $it")
         }
 
-        builder.addHeader("Authorization", jwtToken)
         return chain.proceed(builder.build())
     }
 }

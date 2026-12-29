@@ -1,24 +1,22 @@
 package com.d208.codespeed.ui.login
 
-import android.app.Activity
 import android.util.Log
 import androidx.activity.OnBackPressedCallback
-import androidx.activity.result.contract.ActivityResultContracts
+import androidx.credentials.exceptions.GetCredentialCancellationException
+import androidx.credentials.exceptions.GetCredentialException
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.lifecycleScope
 import com.d208.codespeed.R
 import com.d208.codespeed.databinding.FragmentLoginBinding
 import com.d208.codespeed.ui.base.BaseFragment
+import com.d208.codespeed.util.GoogleAuthUtil
 import com.d208.codespeed.util.fcm.FcmToken
-import com.google.android.gms.auth.api.signin.GoogleSignIn
-import com.google.android.gms.auth.api.signin.GoogleSignInAccount
-import com.google.android.gms.auth.api.signin.GoogleSignInOptions
-import com.google.android.gms.common.api.ApiException
-import com.google.android.gms.tasks.Task
 import com.kakao.sdk.auth.model.OAuthToken
 import com.kakao.sdk.common.model.ClientError
 import com.kakao.sdk.common.model.ClientErrorCause
 import com.kakao.sdk.user.UserApiClient
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.launch
 
 private const val TAG = "코스_LoginFragment"
 
@@ -89,35 +87,16 @@ class LoginFragment: BaseFragment<FragmentLoginBinding, LoginViewModel>() {
 
     // 구글 로그인
     private fun googleLogin(){
-        val googleClientId = resources.getString(R.string.GOOGLE_CLIENT_ID)
-        val gso = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
-            .requestEmail()
-            .requestIdToken(googleClientId)
-            .requestServerAuthCode(googleClientId, true)
-            .build()
-
-        val client = GoogleSignIn.getClient(requireActivity(), gso)
-        val signInIntent = client.signInIntent
-        launcher.launch(signInIntent)
-    }
-
-    // 구글 로그인 창 열기
-    private val launcher = registerForActivityResult(
-        ActivityResultContracts.StartActivityForResult()
-    ){
-        if (it.resultCode == Activity.RESULT_OK){
-            val task = GoogleSignIn.getSignedInAccountFromIntent(it.data)
-            handleSignInResult(task)
-        }
-    }
-
-    // 구글 로그인 결과 받아오기
-    private fun handleSignInResult(task: Task<GoogleSignInAccount>){
-        try {
-            val idToken = task.result.idToken!!
-            viewModel.getJwtByGoogle(idToken, viewModel.fcmToken)
-        } catch (e: ApiException){
-            Log.e(TAG, "구글 로그인 실패 ${e.message}")
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                val idToken = GoogleAuthUtil.getIdToken(requireActivity())
+                viewModel.getJwtByGoogle(idToken, viewModel.fcmToken)
+            } catch (e: GetCredentialCancellationException){
+                Log.i(TAG, "구글 로그인 취소")
+            } catch (e: GetCredentialException){
+                Log.e(TAG, "구글 로그인 실패 ${e.type}")
+                toastMessage(resources.getString(R.string.title_again))
+            }
         }
     }
 
@@ -128,6 +107,6 @@ class LoginFragment: BaseFragment<FragmentLoginBinding, LoginViewModel>() {
                 override fun handleOnBackPressed() {
                     requireActivity().finish()
                 }
-        })
+            })
     }
 }

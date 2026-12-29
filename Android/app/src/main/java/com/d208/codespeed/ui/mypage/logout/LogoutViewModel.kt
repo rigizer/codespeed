@@ -30,10 +30,17 @@ class LogoutViewModel @Inject constructor(
     // 서버와의 로그아웃
     fun logout(btnClickListener: LogoutBtnClickListener){
         baseViewModelScope.launch {
-            logoutApi(
-                getJwtTokenUseCase().accessToken!!,
-                getJwtTokenUseCase().refreshToken!!
-            ).onSuccess {
+            val token = getJwtTokenUseCase()
+            val accessToken = token.accessToken
+            val refreshToken = token.refreshToken
+            if (accessToken == null || refreshToken == null) {
+                // 저장된 토큰이 없으면 이미 로그아웃된 상태이므로 서버 요청 없이 처리
+                clearJwtToken()
+                btnClickListener.onClicked(true)
+                return@launch
+            }
+
+            logoutApi(accessToken, refreshToken).onSuccess {
                 clearJwtToken()
                 btnClickListener.onClicked(true)
             }.onError {  e ->

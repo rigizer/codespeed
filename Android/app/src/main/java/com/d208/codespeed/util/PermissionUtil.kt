@@ -3,7 +3,6 @@ package com.d208.codespeed.util
 import android.Manifest
 import android.os.Build.VERSION
 import android.os.Build.VERSION_CODES
-import com.d208.codespeed.R
 import com.gun0912.tedpermission.PermissionListener
 import com.gun0912.tedpermission.normal.TedPermission
 
@@ -16,19 +15,6 @@ object PermissionUtil {
                 Manifest.permission.CAMERA,
                 Manifest.permission.RECORD_AUDIO
             )
-            .check()
-    }
-
-    fun getGalleryPermission(listener: PermissionListener){
-        var permission = Manifest.permission.READ_EXTERNAL_STORAGE
-        if (VERSION.SDK_INT >= VERSION_CODES.TIRAMISU){
-            permission = Manifest.permission.READ_MEDIA_IMAGES
-        }
-
-        TedPermission.create()
-            .setPermissionListener(listener)
-            .setDeniedMessage(R.string.title_chk_storage_permission)
-            .setPermissions(permission)
             .check()
     }
 

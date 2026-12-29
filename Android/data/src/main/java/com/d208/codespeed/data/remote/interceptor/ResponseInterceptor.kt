@@ -15,7 +15,7 @@ internal class ResponseInterceptor: Interceptor{
         return if (response.code == 400 || response.code == 403 || response.code == 500) {
 //            Log.d("코드스피드", "intercept: ${response.body?.string()}")
             val requestUrl = request.url.toString()
-            val errorResponse = response.body?.string()?.let { createErrorResponse(it) }
+            val errorResponse = createErrorResponse(response.body.string())
             val errorException = createErrorException(requestUrl, response.code, errorResponse)
             Log.d("코드스피드", "intercept2: ${errorResponse?.code} ${response.code}")
             errorException?.let { throw it }

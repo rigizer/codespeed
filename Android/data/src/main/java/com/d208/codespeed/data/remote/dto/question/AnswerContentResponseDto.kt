@@ -10,6 +10,7 @@ data class AnswerContentResponseDto(
     val profileImg: String,
     val questionId: Int,
     val content: String,
+    @SerializedName("deleted")
     val isDeleted: Boolean,
     val likeCnt: Int,
     @SerializedName("like")
