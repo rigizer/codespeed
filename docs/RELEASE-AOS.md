@@ -58,7 +58,7 @@ base64 -i release.keystore | tr -d '\n' | gh secret set RELEASE_KEYSTORE_BASE64
 gh secret set RELEASE_STORE_PASSWORD   # 입력창에 값을 붙여넣는다.
 ```
 
-API 서버를 바꾸려면 같은 화면의 **Variables** 탭에 `API_BASE_URL`을 추가한다. `https://`로 시작하고 `/`로 끝나야 하며, 없으면 운영 서버를 쓴다.
+현재 공개 운영 중인 서버가 없으므로, 릴리스 APK를 쓰려면 같은 화면의 **Variables** 탭에 직접 운영하는 서버의 주소를 `API_BASE_URL`로 추가한다. `https://`로 시작하고 `/`로 끝나야 한다. 없으면 코드에 적힌 기존 주소로 빌드되어 서버에 연결할 수 없다.
 
 ## 서명 키 주의 사항
 

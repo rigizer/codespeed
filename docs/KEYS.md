@@ -352,7 +352,7 @@ kakao.native.key=<네이티브 앱 키>
 kakao.manifest.key=kakao<네이티브 앱 키>
 google.client.id=
 
-# API 서버 주소. 비우면 운영 서버. 환경변수 API_BASE_URL로 대체 가능
+# API 서버 주소. 직접 띄운 서버의 주소를 넣음. 환경변수 API_BASE_URL로 대체 가능
 api.base.url=
 
 # release 서명을 할 때만 필요
@@ -362,7 +362,7 @@ release.key.alias=
 release.key.password=
 ```
 
-앱은 기본으로 운영 서버에 접속합니다. 직접 띄운 서버를 쓰려면 `api.base.url`에 `http://` 또는 `https://`로 시작하고 `/`로 끝나는 주소를 넣고 다시 빌드합니다. PC에서 띄운 서버는 debug 빌드에서만 쓸 수 있습니다.
+현재 공개 운영 중인 서버가 없으므로 직접 띄운 서버의 주소를 설정해야 합니다. `api.base.url`에 `http://` 또는 `https://`로 시작하고 `/`로 끝나는 주소를 넣고 다시 빌드합니다. PC에서 띄운 서버는 debug 빌드에서만 쓸 수 있습니다.
 
 ```bash
 adb reverse tcp:8081 tcp:8081
