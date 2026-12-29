@@ -69,10 +69,10 @@ public class MemberServiceImpl implements MemberService {
         UserInfoDTO kakaoUserInfo = getKakaoUserInfo(loginRequestDTO);
         log.info("{} - kakaoUserInfo", kakaoUserInfo);
         // 2. 카카오ID로 회원가입 처리
-        Map<String, Object> resMap = signUpMemberIfNeed(kakaoUserInfo, loginRequestDTO);
+        SignUpResult signUpResult = signUpMemberIfNeed(kakaoUserInfo, loginRequestDTO);
 
-        member = (Member)resMap.get("member");
-        isLeft = (Boolean)resMap.get("isLeft");
+        member = signUpResult.member();
+        isLeft = signUpResult.isLeft();
 
         if (isLeft && !TimeUtils.hasNHoursElapsed(member.getUpdatedAt(), 1)) {
             // 재가입이 불가한 경우 (이미 탈퇴한 회원입니다. 탈퇴 후 1시간이 아직 안지난 경우)
@@ -91,11 +91,11 @@ public class MemberServiceImpl implements MemberService {
         if (isLeft && TimeUtils.hasNHoursElapsed(member.getUpdatedAt(), 1)) {
             member.setEmail(member.getEmail() + TimeUtils.toUnixTime(LocalDateTime.now()));
             memberRepository.save(member);
-            resMap = signUpMemberIfNeed(kakaoUserInfo, loginRequestDTO);
+            signUpResult = signUpMemberIfNeed(kakaoUserInfo, loginRequestDTO);
         }
 
-        member = (Member)resMap.get("member");
-        isExist = (Boolean)resMap.get("isExist");
+        member = signUpResult.member();
+        isExist = signUpResult.isExist();
 
         // 3. 강제 로그인 처리
         Authentication authentication = forceLogin(member);
@@ -119,16 +119,14 @@ public class MemberServiceImpl implements MemberService {
             if (googleUserInfo == null) {
                 throw new IOException("구글 계정 정보를 불러올 수 없습니다.");
             }
-        } catch (GeneralSecurityException e) {
-            log.error("{} - googleUserInfo : {}", e.getMessage(), googleUserInfo);
-        } catch (IOException e) {
+        } catch (GeneralSecurityException | IOException e) {
             log.error("{} - googleUserInfo : {}", e.getMessage(), googleUserInfo);
         }
 
-        Map<String, Object> resMap = signUpMemberIfNeed(googleUserInfo, loginRequestDTO);
+        SignUpResult signUpResult = signUpMemberIfNeed(googleUserInfo, loginRequestDTO);
 
-        member = (Member)resMap.get("member");
-        isLeft = (Boolean)resMap.get("isLeft");
+        member = signUpResult.member();
+        isLeft = signUpResult.isLeft();
 
         if (isLeft && !TimeUtils.hasNHoursElapsed(member.getUpdatedAt(), 1)) {
             // 재가입이 불가한 경우 (이미 탈퇴한 회원입니다. 탈퇴 후 1시간이 아직 안지난 경우)
@@ -147,11 +145,11 @@ public class MemberServiceImpl implements MemberService {
         if (isLeft && TimeUtils.hasNHoursElapsed(member.getUpdatedAt(), 1)) {
             member.setEmail(member.getEmail() + TimeUtils.toUnixTime(LocalDateTime.now()));
             memberRepository.save(member);
-            resMap = signUpMemberIfNeed(googleUserInfo, loginRequestDTO);
+            signUpResult = signUpMemberIfNeed(googleUserInfo, loginRequestDTO);
         }
 
-        member = (Member)resMap.get("member");
-        isExist = (Boolean)resMap.get("isExist");
+        member = signUpResult.member();
+        isExist = signUpResult.isExist();
 
         Authentication authentication = forceLogin(member);
         // 5. response Header에 JWT 토큰 추가
@@ -346,14 +344,16 @@ public class MemberServiceImpl implements MemberService {
                 .build();
     }
 
+    private record SignUpResult(Member member, boolean isExist, boolean isLeft) {
+    }
+
     /** 3. 카카오, google 계정 email 및 Provider로 회원가입 처리
      *     탈퇴한 유저라면 적절한 응답을 이곳에서 만들어서 반환한다.
      * @param memberInfo : 카카오로부터 받은 user info
-     * @return Map<String, Object> : member 정보와 기존에 존재하던 사용자인지 아닌지 여부 정보
+     * @return SignUpResult : member 정보와 기존에 존재하던 사용자인지 아닌지 여부 정보
      */
-    private Map<String, Object> signUpMemberIfNeed(UserInfoDTO memberInfo, LoginRequestDTO loginRequestDTO)
+    private SignUpResult signUpMemberIfNeed(UserInfoDTO memberInfo, LoginRequestDTO loginRequestDTO)
     {
-        Map<String, Object> resMap = new HashMap<>();
         boolean isExist = true;
         Member member = memberRepository.findByEmailAndProvider(memberInfo.getEmail(), memberInfo.getProvider())
                 .orElse(null);
@@ -376,12 +376,7 @@ public class MemberServiceImpl implements MemberService {
         member.setFcmToken(loginRequestDTO.getFcmToken());
         memberRepository.save(member);
 
-
-        resMap.put("member", member);
-        resMap.put("isExist", isExist);
-        resMap.put("isLeft", member.isLeave());
-
-        return resMap;
+        return new SignUpResult(member, isExist, member.isLeave());
     }
 
     /** 4. 강제 로그인 처리

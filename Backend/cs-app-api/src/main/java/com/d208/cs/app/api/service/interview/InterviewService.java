@@ -25,7 +25,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
-import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -45,7 +44,7 @@ public class InterviewService {
                         .questionId(i.getId())
                         .title(i.getTitle())
                         .build()
-                ).collect(Collectors.toList());
+                ).toList();
 
         if (interviewList.size() < 3) {
             throw new RuntimeException("데이터베이스에 인터뷰 문제 데이터가 부족해 랜덤 문제를 생성할 수 없습니다");
@@ -55,9 +54,7 @@ public class InterviewService {
     }
 
     public List<InterviewResultResponseDTO> interviewResult(Member member, List<InterviewResultRequestDTO> interviewData) {
-        memberRepository.findById(member.getId()).orElseThrow(() -> {
-            throw new NoSuchElementException("존재하지 않는 사용자입니다");
-        });
+        memberRepository.findById(member.getId()).orElseThrow(() -> new NoSuchElementException("존재하지 않는 사용자입니다"));
 
         InterviewPlayHistory interviewPlayHistory = new InterviewPlayHistory();
         interviewPlayHistory.setMember(member);
@@ -96,9 +93,7 @@ public class InterviewService {
     }
 
     public Interview getInterview(int interviewId) {
-        return interviewRepository.findById(interviewId).orElseThrow(() -> {
-            throw new NoSuchElementException("해당하는 인터뷰 질문을 찾을 수 없습니다");
-        });
+        return interviewRepository.findById(interviewId).orElseThrow(() -> new NoSuchElementException("해당하는 인터뷰 질문을 찾을 수 없습니다"));
     }
 
     private boolean getMemberAnswerIsCorrect(String interviewQuestion, String memberAnswer) {
@@ -125,9 +120,7 @@ public class InterviewService {
     }
 
     public Page<InterviewPlayResponseDTO> getInterviewHistory(Member member, int page, int rowPerPage) {
-        memberRepository.findById(member.getId()).orElseThrow(() -> {
-            throw new NoSuchElementException("존재하지 않는 사용자입니다");
-        });
+        memberRepository.findById(member.getId()).orElseThrow(() -> new NoSuchElementException("존재하지 않는 사용자입니다"));
 
         return interviewPlayHistoryRepository.findAllByMember(
                 member
@@ -152,6 +145,6 @@ public class InterviewService {
                         .facialScore(i.getFacialScore())
                         .isCorrect(i.isCorrect())
                         .build()
-                ).collect(Collectors.toList());
+                ).toList();
     }
 }

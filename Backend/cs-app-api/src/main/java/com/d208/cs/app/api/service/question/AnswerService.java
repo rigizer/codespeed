@@ -31,9 +31,7 @@ public class AnswerService implements BaseBoardService {
     private final QuestionRepository questionRepository;
 
     public Page<AnswerResponseDTO> getList(Member member, int questionId, int page, int rowPerPage) {
-        questionRepository.findById(questionId).orElseThrow(() -> {
-            throw new NullPointerException("존재하지 않는 게시물입니다");
-        });
+        questionRepository.findById(questionId).orElseThrow(() -> new NullPointerException("존재하지 않는 게시물입니다"));
 
         try {
             Page<Answer> answers = answerRepository.findAllByQuestion_Id(
@@ -69,9 +67,7 @@ public class AnswerService implements BaseBoardService {
 
     @Override
     public AnswerResponseDTO getDetail(Member member, int id) {
-        Answer answer = answerRepository.findById(id).orElseThrow(() -> {
-            throw new NullPointerException("존재하지 않는 게시물입니다");
-        });
+        Answer answer = answerRepository.findById(id).orElseThrow(() -> new NullPointerException("존재하지 않는 게시물입니다"));
 
         if (answer.isDeleted()) {
             throw new RuntimeException("삭제된 게시물입니다");
@@ -95,16 +91,12 @@ public class AnswerService implements BaseBoardService {
 
     @Override
     public <T> int insert(Member member, T board) {
-        if (board instanceof AnswerRequestDTO == false) {
+        if (!(board instanceof AnswerRequestDTO data)) {
             throw new TypeMismatchException("올바른 타입이(가) 아닙니다", AnswerRequestDTO.class);
         }
 
-        AnswerRequestDTO data = (AnswerRequestDTO) board;
-
         try {
-            Question question = questionRepository.findById(data.getQuestionId()).orElseThrow(() -> {
-               throw new NoSuchElementException("존재하지 않는 질문입니다");
-            });
+            Question question = questionRepository.findById(data.getQuestionId()).orElseThrow(() -> new NoSuchElementException("존재하지 않는 질문입니다"));
 
             Answer answer = new Answer();
             answer.setMember(member);
@@ -121,14 +113,10 @@ public class AnswerService implements BaseBoardService {
 
     @Override
     public <T> int update(Member member, T board) {
-        if (board instanceof AnswerRequestDTO == false) {
+        if (!(board instanceof AnswerRequestDTO data)) {
             throw new TypeMismatchException("올바른 타입이(가) 아닙니다", AnswerRequestDTO.class);
         }
-
-        AnswerRequestDTO data = (AnswerRequestDTO) board;
-        Answer answer = answerRepository.findById(data.getAnswerId()).orElseThrow(() -> {
-            throw new NullPointerException("존재하지 않는 게시물입니다");
-        });
+        Answer answer = answerRepository.findById(data.getAnswerId()).orElseThrow(() -> new NullPointerException("존재하지 않는 게시물입니다"));
         if (member.getId() != answer.getMember().getId()) {
             throw new RuntimeException("작성자가 아닙니다");
         }
@@ -146,9 +134,7 @@ public class AnswerService implements BaseBoardService {
 
     @Override
     public void delete(Member member, int id) {
-        Answer answer = answerRepository.findById(id).orElseThrow(() -> {
-            throw new NullPointerException("존재하지 않는 게시물입니다");
-        });
+        Answer answer = answerRepository.findById(id).orElseThrow(() -> new NullPointerException("존재하지 않는 게시물입니다"));
         if (member.getId() != answer.getMember().getId()) {
             throw new RuntimeException("작성자가 아닙니다");
         }
@@ -161,9 +147,7 @@ public class AnswerService implements BaseBoardService {
     }
 
     public AnswerResponseDTO bestAnswer(Member member, int questionId) {
-        questionRepository.findById(questionId).orElseThrow(() -> {
-            throw new NullPointerException("존재하지 않는 게시물입니다");
-        });
+        questionRepository.findById(questionId).orElseThrow(() -> new NullPointerException("존재하지 않는 게시물입니다"));
 
         Optional<Answer> answer = answerRepository.bestAnswer(questionId);
         if (answer.isPresent() == false) {
@@ -191,9 +175,7 @@ public class AnswerService implements BaseBoardService {
     }
 
     public boolean answerLike(Member member, int id) {
-        Answer answer = answerRepository.findById(id).orElseThrow(() -> {
-           throw new NullPointerException("존재하지 않는 게시물입니다");
-        });
+        Answer answer = answerRepository.findById(id).orElseThrow(() -> new NullPointerException("존재하지 않는 게시물입니다"));
 
         if (answer.isDeleted()) {
             throw new RuntimeException("삭제된 게시물입니다");

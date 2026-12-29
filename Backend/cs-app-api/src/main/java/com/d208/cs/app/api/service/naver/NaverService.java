@@ -14,10 +14,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.io.File;
-import java.io.FileOutputStream;
 import java.io.InputStream;
-import java.io.OutputStream;
-import java.util.Date;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
 import java.util.Optional;
 
 @Slf4j
@@ -88,21 +87,9 @@ public class NaverService {
     }
 
     private File getFile(InputStream is) {
-        try {
-            int read = 0;
-            byte[] bytes = new byte[1024];
-
-            String randomName = Long.valueOf(new Date().getTime()).toString();
-            File f = new File(randomName + ".mp3");
-            f.createNewFile();
-
-            OutputStream os = new FileOutputStream(f);
-            while ((read = is.read(bytes)) != -1) {
-                os.write(bytes, 0, read);
-            }
-
-            is.close();
-            os.close();
+        try (is) {
+            File f = new File(System.currentTimeMillis() + ".mp3");
+            Files.copy(is, f.toPath(), StandardCopyOption.REPLACE_EXISTING);
 
             return f;
         } catch (Exception e) {
