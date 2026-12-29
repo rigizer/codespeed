@@ -1,7 +1,6 @@
 package com.d208.codespeed.ui.interview
 
 import android.content.Context
-import android.content.Context.AUDIO_SERVICE
 import android.content.Intent
 import android.content.res.Configuration
 import android.media.AudioAttributes
@@ -16,6 +15,8 @@ import android.util.Log
 import android.view.View
 import androidx.appcompat.widget.Toolbar
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.navGraphViewModels
 import com.d208.codespeed.R
 import com.d208.codespeed.databinding.FragmentInterviewBinding
@@ -49,8 +50,7 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding, InterviewViewMo
     private lateinit var mainActivity: MainActivity
 
     private var mediaPlayer: MediaPlayer? = null
-    private lateinit var audioManager: AudioManager
-    private lateinit var audioFocusRequest: AudioFocusRequest
+    private var audioFocusRequest: AudioFocusRequest? = null
 
     // 구글 STT SpeechRecognizer
     private var speechRecognizer: SpeechRecognizer? = null
@@ -162,9 +162,12 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding, InterviewViewMo
 
         viewModel.voice.observe(viewLifecycleOwner) {
             if (it is UiState.Success) {
-                CoroutineScope(Dispatchers.Main).launch {
+                viewLifecycleOwner.lifecycleScope.launch {
                     delay(300)
-                    startVoice(it.data.voiceUrl)
+                    // 백그라운드에서는 재생과 오디오 포커스 요청이 제한됨
+                    if (lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) {
+                        startVoice(it.data.voiceUrl)
+                    }
                 }
             }
         }
@@ -305,12 +308,13 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding, InterviewViewMo
                 setOnPreparedListener {
                     it.start()
                 }
+                setOnCompletionListener {
+                    releaseVoice()
+                }
             }
         } catch (e: Exception) {
             Log.d(TAG, "재생 오류 발생: ${e.message}")
         }
-
-        audioManager = requireContext().getSystemService(AUDIO_SERVICE) as AudioManager
 
         // 오디오 포커스 요청
         val audioAttributes = AudioAttributes.Builder()
@@ -318,17 +322,22 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding, InterviewViewMo
             .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
             .build()
 
-        audioFocusRequest = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
+        val focusRequest = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
             .setAudioAttributes(audioAttributes)
             .setAcceptsDelayedFocusGain(true)
             .setOnAudioFocusChangeListener(this)
             .build()
 
-        audioManager.requestAudioFocus(audioFocusRequest)
+        audioFocusRequest = focusRequest
+        getAudioManager().requestAudioFocus(focusRequest)
     }
 
-    // MediaPlayer 해지
+    private fun getAudioManager() = requireContext().getSystemService(AudioManager::class.java)
+
+    // MediaPlayer와 오디오 포커스 해지
     private fun releaseVoice() {
+        audioFocusRequest?.let { getAudioManager().abandonAudioFocusRequest(it) }
+        audioFocusRequest = null
         if (mediaPlayer != null) {
             mediaPlayer!!.release()
             mediaPlayer = null
