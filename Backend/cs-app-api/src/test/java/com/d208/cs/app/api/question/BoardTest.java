@@ -86,6 +86,19 @@ class BoardTest extends ApiTest {
         send(HttpMethod.PATCH, "/answer", token, answer("가".repeat(201))).andExpect(status().isBadRequest());
     }
 
+    @Test
+    void 없거나_삭제된_질문에는_답변을_등록할_수_없다() throws Exception {
+        jdbc.update("UPDATE question SET is_deleted = TRUE WHERE id = 2");
+
+        for (int questionId : new int[]{999, 2}) {
+            send(HttpMethod.POST, "/answer", token, "{\"questionId\":" + questionId + ",\"content\":\"답변\"}")
+                    .andExpect(status().isNotFound())
+                    .andExpect(jsonPath("$.status").value(404))
+                    .andExpect(jsonPath("$.message").value("존재하지 않는 질문입니다"));
+        }
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM answer", Integer.class)).isEqualTo(1);
+    }
+
     private void duplicate(String table, String column) {
         jdbc.execute("ALTER TABLE " + table + " DROP CONSTRAINT IF EXISTS uk_" + table + "_member");
         jdbc.update("INSERT INTO " + table + " (member_id, " + column + ") VALUES (1, 1), (1, 1)");

@@ -98,9 +98,9 @@ public class AnswerService implements BaseBoardService {
             throw new TypeMismatchException("올바른 타입이(가) 아닙니다", AnswerRequestDTO.class);
         }
 
-        try {
-            Question question = questionRepository.findById(data.getQuestionId()).orElseThrow(() -> new ServiceException(HttpStatus.NOT_FOUND, "존재하지 않는 질문입니다"));
+        Question question = questionRepository.findById(data.getQuestionId()).orElseThrow(() -> new ServiceException(HttpStatus.NOT_FOUND, "존재하지 않는 질문입니다"));
 
+        try {
             Answer answer = new Answer();
             answer.setMember(member);
             answer.setQuestion(question);
