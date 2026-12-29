@@ -31,7 +31,7 @@ retrofit = "2.12.0"
 okhttp3 = "4.10.0"
 
 # kakao
-kakao_sdk_version = "2.11.2"
+kakao_sdk_version = "2.26.0"
 
 # gson
 gson_version = "2.9.1"
@@ -42,11 +42,9 @@ skydoves_balloon_version = "1.4.6"
 circle_image_view_version = "3.1.0"
 
 # google
-google_auth_version = "20.4.1"
-google_service_version = "4.4.4"
-firebase_version = "31.2.3"
-firebase_cloud_storage_version = "20.1.0"
-firebase_crashlytics_version = "18.3.5"
+google_auth_version = "21.6.0"
+google_service_version = "4.6.0"
+firebase_version = "35.3.0"
 firebase_crashlytics_gradle_version = "3.0.8"
 mlkit_version = "17.1.0"
 
@@ -78,13 +76,10 @@ paging_version = "3.5.3"
 [libraries]
 
 # Firebase (Firebase cloud message & Ananlytics & Crashlytics)
-google_firebase = { module = "com.google.firebase:firebase-bom", version.ref = "firebase_version" }
-google_firebase_analytics = { module = "com.google.firebase:firebase-analytics-ktx" }
-google_firebase_storage = { module = "com.google.firebase:firebase-storage-ktx", version.ref = "firebase_cloud_storage_version" }
-firebase_messaging = { module = "com.google.firebase:firebase-messaging-ktx" }
+firebase_messaging = { module = "com.google.firebase:firebase-messaging" }
 firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "firebase_version" }
-firebase-analytics = { module = "com.google.firebase:firebase-analytics-ktx" }
-firebase-crashlytics = { module = "com.google.firebase:firebase-crashlytics-ktx", version.ref = "firebase_crashlytics_version" }
+firebase-analytics = { module = "com.google.firebase:firebase-analytics" }
+firebase-crashlytics = { module = "com.google.firebase:firebase-crashlytics" }
 
 # android core (안드로이드 기본 제공 라이브러리)
 androidx_core = { module = "androidx.core:core-ktx", version.ref = "androidx-core" }
