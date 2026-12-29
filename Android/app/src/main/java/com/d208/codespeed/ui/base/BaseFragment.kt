@@ -137,6 +137,7 @@ abstract class BaseFragment<T : ViewDataBinding, R : BaseViewModel> : Fragment()
             }
         }
 
+        removeRestoredLoadingDialog()
         viewModel.loadingEvent.observe(viewLifecycleOwner) {
             if (it) showLoadingDialog()
             else dismissLoadingDialog()
@@ -189,6 +190,13 @@ abstract class BaseFragment<T : ViewDataBinding, R : BaseViewModel> : Fragment()
         if (!isLoadingDialogShown) return
         isLoadingDialogShown = false
         childFragmentManager.beginTransaction().remove(mLoadingDialog).commitAllowingStateLoss()
+    }
+
+    // 로딩 중 화면이 재생성되면 시스템이 복원한 다이얼로그는 닫을 주체가 없어 계속 남으므로 제거
+    private fun removeRestoredLoadingDialog() {
+        val restored = childFragmentManager.findFragmentByTag(LoadingDialogFragment.TAG) ?: return
+        isLoadingDialogShown = false
+        childFragmentManager.beginTransaction().remove(restored).commitAllowingStateLoss()
     }
 
     // Toast Message 관련 함수
