@@ -3,8 +3,6 @@ package com.d208.cs.common.util.board;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 
-import java.util.Arrays;
-import java.util.List;
 
 public class BoardUtils {
     public static final int ORDER_BY_ASC = 0;       // 오래된 순
@@ -25,21 +23,5 @@ public class BoardUtils {
         }
 
         return null;
-    }
-
-    /**
-     * 이미지 파일 확장자 검증
-     * @param fileExtension
-     * @return boolean
-     */
-    public static boolean checkImageFileExtension(String fileExtension) {
-        List<String> extensions = Arrays.asList("jpg", "jpeg", "png", "gif");
-        for (String extension: extensions) {
-            if (fileExtension.toLowerCase().equals(extension)) {
-                return true;
-            }
-        }
-
-        throw new RuntimeException("파일 확장자가 일치하지 않습니다");
     }
 }
