@@ -54,7 +54,7 @@ public class MemberTest {
 
     private Member getMember() {
         return Member.builder()
-                .email("test@kakao.com")
+                .email("tester3@example.com")
                 .fcmToken("")
                 .role(Role.ROLE_USER)
                 .nickname("test")

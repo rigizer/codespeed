@@ -51,7 +51,7 @@ spring:
     redis:
       host: redisdb
       port: 6379
-      password: codespeed208!
+      password: test-dummy-value
 
 #logging:
 #  config: classpath:log4j2.yml
