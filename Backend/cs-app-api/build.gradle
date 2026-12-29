@@ -1,8 +1,25 @@
-dependencies {
-    implementation 'org.springframework.boot:spring-boot-starter'
-    testImplementation 'org.springframework.boot:spring-boot-starter-test'
-}
+bootJar { enabled = true }
+jar { enabled = false }
 
-tasks.named('test') {
-    useJUnitPlatform()
+dependencies {
+    implementation project(':cs-common')
+
+    implementation 'org.springframework.boot:spring-boot-starter-security'
+    testImplementation 'org.springframework.security:spring-security-test'
+
+    // swagger-openapi
+    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.10.3'
+
+    // aws s3
+    implementation 'org.springframework.cloud:spring-cloud-starter-aws:2.2.6.RELEASE'
+
+    // apache-commons-io
+    implementation 'commons-io:commons-io:2.11.0'
+
+    // jwt
+    implementation 'io.jsonwebtoken:jjwt:0.9.1'
+    implementation 'javax.xml.bind:jaxb-api:2.3.1'
+
+    // google 소셜로그인
+    implementation 'com.google.api-client:google-api-client:1.31.2'
 }
