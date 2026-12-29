@@ -10,14 +10,16 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
+import org.hibernate.annotations.DynamicUpdate;
 import org.hibernate.annotations.SQLDelete;
 
 @Entity
-@Table(name = "MEMBER")
+@Table(name = "MEMBER", uniqueConstraints = @UniqueConstraint(name = "uk_member_email_provider", columnNames = {"email", "provider"}))
 @Getter
 @Setter
 @ToString(exclude = "fcmToken")
 @NoArgsConstructor
+@DynamicUpdate // 바꾼 값만 저장해 동시에 바뀐 다른 값을 덮어쓰지 않음
 @SQLDelete(sql = "UPDATE member SET IS_LEAVE = true WHERE ID = ?")
 public class Member extends BaseEntity {
     @Id

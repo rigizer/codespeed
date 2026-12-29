@@ -2,12 +2,12 @@ package com.d208.cs.app.api.controller.member;
 
 import com.d208.cs.app.api.dto.request.logout.LogoutRequestDTO;
 import com.d208.cs.app.api.service.jwt.JwtService;
+import com.d208.cs.app.api.config.jwt.BearerToken;
 import com.d208.cs.app.api.dto.DataResponseDTO;
 import com.d208.cs.app.api.dto.auth.MemberDetails;
 import com.d208.cs.app.api.dto.request.login.LoginRequestDTO;
 import com.d208.cs.app.api.dto.request.member.ProfileRequestDTO;
 import com.d208.cs.app.api.service.MemberService;
-import com.d208.cs.common.exception.RejoinNotAllowedException;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
@@ -21,15 +21,12 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.IOException;
-import java.security.GeneralSecurityException;
 
 @Slf4j
 @Tag(name = "Member", description = "멤버")
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/members")
-@ControllerAdvice
 public class MemberController {
 
     private final MemberService memberService;
@@ -42,13 +39,13 @@ public class MemberController {
     })
     @Operation(summary = "카카오 소셜 로그인", description = "카카오 계정을 이용하여 소셜 로그인을 진행합니다")
     @PostMapping("/kakao-login")
-    public DataResponseDTO<?> kakaoLogin(@Valid @RequestBody LoginRequestDTO loginRequestDTO) throws IOException, GeneralSecurityException, RejoinNotAllowedException {
+    public DataResponseDTO<?> kakaoLogin(@Valid @RequestBody LoginRequestDTO loginRequestDTO) {
         return memberService.kakaoLogin(loginRequestDTO);
     }
 
     @Operation(summary = "구글 소셜 로그인", description = "구글 계정을 이용하여 소셜 로그인을 진행합니다")
     @PostMapping("/google-login")
-    public DataResponseDTO<?> googleLogin(@Valid @RequestBody LoginRequestDTO loginRequestDTO) throws IOException, GeneralSecurityException, RejoinNotAllowedException {
+    public DataResponseDTO<?> googleLogin(@Valid @RequestBody LoginRequestDTO loginRequestDTO) {
         return memberService.googleLogin(loginRequestDTO);
     }
 
@@ -83,18 +80,20 @@ public class MemberController {
     @Operation(summary = "Access Token 재발급", description = "멤버의 액세스 토큰을 재발급합니다")
     @GetMapping("/reissue")
     public DataResponseDTO<?> reissue(
+            HttpServletRequest request,
             @AuthenticationPrincipal MemberDetails memberDetails
     ) {
-        return jwtService.reissueAtk(memberDetails.getMember());
+        return jwtService.reissueAtk(memberDetails.getMember(), BearerToken.from(request));
     }
 
     @Operation(summary = "로그아웃", description = "로그아웃")
     @PostMapping("/logout")
     public DataResponseDTO<?> logout(
+            HttpServletRequest request,
             @AuthenticationPrincipal MemberDetails memberDetails,
             @RequestBody LogoutRequestDTO logoutRequestDTO
             )  {
-        return memberService.logout(memberDetails.getMember(), logoutRequestDTO);
+        return memberService.logout(memberDetails.getMember(), BearerToken.from(request), logoutRequestDTO);
     }
 
     @Operation(description = "회원정보 조회 API")
@@ -106,7 +105,6 @@ public class MemberController {
     @Operation(description = "회원 탈퇴")
     @DeleteMapping("/withdrawal")
     public DataResponseDTO<?> withdrawal(HttpServletRequest httpServletRequest, @AuthenticationPrincipal MemberDetails memberDetails) {
-        String accessToken = httpServletRequest.getHeader("Authorization");
-        return memberService.withdrawal(memberDetails.getMember(), accessToken);
+        return memberService.withdrawal(memberDetails.getMember(), BearerToken.from(httpServletRequest));
     }
 }

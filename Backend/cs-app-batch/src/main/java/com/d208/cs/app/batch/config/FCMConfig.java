@@ -43,6 +43,8 @@ public class FCMConfig {
             try (InputStream serviceAccount = new FileInputStream(credentialsPath)) {
                 FirebaseOptions options = FirebaseOptions.builder()
                         .setCredentials(GoogleCredentials.fromStream(serviceAccount))
+                        .setConnectTimeout(5_000)
+                        .setReadTimeout(10_000)
                         .build();
 
                 firebaseApp = FirebaseApp.initializeApp(options);

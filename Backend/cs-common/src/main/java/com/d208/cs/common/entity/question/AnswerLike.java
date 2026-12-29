@@ -10,7 +10,7 @@ import lombok.Setter;
 import lombok.ToString;
 
 @Entity
-@Table(name = "ANSWER_LIKE")
+@Table(name = "ANSWER_LIKE", uniqueConstraints = @UniqueConstraint(name = "uk_answer_like_member", columnNames = {"member_id", "answer_id"}))
 @Getter
 @Setter
 @ToString

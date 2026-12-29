@@ -26,11 +26,11 @@ spring:
 
   jpa:
     hibernate:
-      ddl-auto: update
+      ddl-auto: ${DDL_AUTO:update} # 운영에서는 validate 권장
     properties:
       hibernate:
-        format_sql: true #To beautify or pretty print the SQL
-        show_sql: true #show sql
+        format_sql: ${SHOW_SQL:false} #To beautify or pretty print the SQL
+        show_sql: ${SHOW_SQL:false} #show sql
 
   batch:
     job:
@@ -48,4 +48,5 @@ custom:
     upload-images: '/var/lib/images'
 
 firebase:
+  send-threads: 8 # 동시에 보내는 알림 수
   credentials-path: ${FIREBASE_CREDENTIALS_PATH:} # 비어 있으면 알림 전송 비활성화

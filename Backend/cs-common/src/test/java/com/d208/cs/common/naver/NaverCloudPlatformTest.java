@@ -8,6 +8,7 @@ import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
@@ -48,7 +49,7 @@ public class NaverCloudPlatformTest {
                 throw new RuntimeException("통신 오류: " + post.getUrl());
             }
 
-            InputStream is = post.getResultInputStream();
+            InputStream is = new ByteArrayInputStream(post.getResultBytes());
             int read = 0;
             byte[] bytes = new byte[1024];
 

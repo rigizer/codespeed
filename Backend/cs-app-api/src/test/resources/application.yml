@@ -39,6 +39,7 @@ spring:
     properties:
       hibernate:
         format_sql: true #To beautify or pretty print the SQL
+        default_batch_fetch_size: 100
         type:
           preferred_uuid_jdbc_type: CHAR # UUID 타입을 CHAR 타입으로 매핑
         show_sql: true #show sql
@@ -67,6 +68,7 @@ openai:
     api-url: https://api.openai.com/v1/chat/completions
     api-key: test-dummy-value
     model: gpt-6-luna
+    max-completion-tokens: 2000
 
 cloud:
   aws:
@@ -88,7 +90,28 @@ cloud:
         client-id: test-dummy-value
         client-secret: test-dummy-value
 
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
+interview:
+  max-answers: 3
+  max-answer-length: 500
+
+rate-limit:
+  interview:
+    limit: 20
+    window: 1h
+  tts:
+    limit: 60
+    window: 1h
+
 login:
+  kakao:
+    api-url: http://127.0.0.1:1 # 실제 카카오 서버를 호출하지 않음
+    app-id: 12345
   google:
     client-id: test-dummy-value
 
