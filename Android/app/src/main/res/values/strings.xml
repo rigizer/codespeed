@@ -80,7 +80,7 @@
     <string name="title_app_info_opensource">오픈소스 정보</string>
     <string name="title_app_info_developer">개발자 정보</string>
     <string name="title_app_info_version_label">버전 정보</string>
-    <string name="title_app_info_version_content">V 1.4</string>
+    <string name="title_app_info_version_content">V %1$s</string>
     <string name="title_app_info_email">ssafy8th.gumi@gmail.com</string>
 
     <!-- 기술 면접 모아보기 -->

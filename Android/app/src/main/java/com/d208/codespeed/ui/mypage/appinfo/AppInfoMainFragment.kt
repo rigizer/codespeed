@@ -2,6 +2,7 @@ package com.d208.codespeed.ui.mypage.appinfo
 
 import androidx.appcompat.widget.Toolbar
 import androidx.fragment.app.viewModels
+import com.d208.codespeed.BuildConfig
 import com.d208.codespeed.R
 import com.d208.codespeed.databinding.FragmentAppInfoMainBinding
 import com.d208.codespeed.ui.base.BaseFragment
@@ -14,6 +15,7 @@ class AppInfoMainFragment : BaseFragment<FragmentAppInfoMainBinding, AppInfoMain
         with(binding){
             vm = viewModel
             onClickListener = viewModel
+            ivAppInfoVersion.text = getString(R.string.title_app_info_version_content, BuildConfig.VERSION_NAME)
         }
     }
 
