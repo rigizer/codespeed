@@ -1,13 +1,12 @@
 plugins {
     id 'com.android.application'
-    id 'org.jetbrains.kotlin.android'
     id 'com.google.dagger.hilt.android'
     id 'com.google.gms.google-services'
     id 'com.google.firebase.crashlytics'
     id 'androidx.navigation.safeargs.kotlin'
-    id 'kotlin-parcelize'
-    id 'kotlin-android'
-    id 'kotlin-kapt'
+    alias libs.plugins.kotlin.parcelize
+    alias libs.plugins.android.legacy.kapt // 데이터 바인딩의 @BindingAdapter 처리에 필요
+    alias libs.plugins.ksp
 }
 
 Properties properties = new Properties()
@@ -36,32 +35,37 @@ def hasReleaseSigning = releaseStoreFile && releaseStorePassword && releaseKeyAl
 def versionCodeOffset = (System.getenv('VERSION_CODE_OFFSET') ?: '0').toInteger()
 
 android {
-    namespace 'com.d208.codespeed'
-    compileSdk 33
+    namespace = 'com.d208.codespeed'
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 2
+        }
+    }
 
     signingConfigs {
         // 서명 정보가 모두 있을 때만 release 서명을 구성한다.
         if (hasReleaseSigning) {
             release {
-                storeFile file(releaseStoreFile) // 기준은 App 폴더 기준이다.
-                storePassword releaseStorePassword
-                keyAlias releaseKeyAlias
-                keyPassword releaseKeyPassword
+                storeFile = file(releaseStoreFile) // 기준은 App 폴더 기준이다.
+                storePassword = releaseStorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
             }
         }
     }
 
     defaultConfig {
-        applicationId "com.d208.codespeed"
-        minSdk 21
-        targetSdk 33
-        versionCode 14 + versionCodeOffset
-        versionName "1.5"
+        applicationId = "com.d208.codespeed"
+        minSdk = 26
+        targetSdk = 37
+        versionCode = 14 + versionCodeOffset
+        versionName = "1.5"
 
         resValue "string", "KAKAO_NATIVE_KEY", appKey('kakao.native.key')
-        resValue "string", "KAKAO_MANIFEST_KEY", appKey('kakao.manifest.key')
+        // 스킴이 비면 AuthCodeHandlerActivity의 인텐트 필터가 잘못되므로 키가 없을 때는 임시 값을 사용
+        resValue "string", "KAKAO_MANIFEST_KEY", appKey('kakao.manifest.key') ?: 'kakao-key-not-set'
         resValue "string", "GOOGLE_CLIENT_ID" , appKey('google.client.id')
-        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
 //        ndk {
 //            abiFilters 'arm64-v8a', 'armeabi-v7a'
@@ -71,24 +75,21 @@ android {
     buildTypes {
         release {
             if (hasReleaseSigning) {
-                signingConfig signingConfigs.release
+                signingConfig = signingConfigs.release
             }
-            minifyEnabled true
+            minifyEnabled = true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
     compileOptions {
-        sourceCompatibility JavaVersion.VERSION_1_8
-        targetCompatibility JavaVersion.VERSION_1_8
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
-    kotlinOptions {
-        jvmTarget = '1.8'
-    }
-    viewBinding{
-        enabled = true
-    }
-    dataBinding{
-        enabled = true
+    buildFeatures {
+        viewBinding = true
+        dataBinding = true
+        buildConfig = true
+        resValues = true
     }
 }
 
@@ -102,13 +103,12 @@ dependencies {
     implementation libs.bundles.navigation
     implementation libs.bundles.androidx
     implementation libs.android.material
-    implementation libs.databinding
 
     // kakao
     implementation libs.kakao.sdk
 
-    // google OAuth
-    implementation libs.google.auth
+    // 구글 로그인
+    implementation libs.bundles.google.login
 
     // firebase
     implementation platform(libs.firebase.bom)
@@ -119,13 +119,11 @@ dependencies {
 
     // official library (hilt,glide)
     implementation libs.hilt
-    kapt libs.hilt.compiler
+    ksp libs.hilt.compiler
     implementation libs.glide
-    kapt libs.glide.compiler
 
     // lottie
     implementation libs.lottie
-    implementation libs.lottie.dialog
 
     // Camera X
     implementation libs.bundles.camerax

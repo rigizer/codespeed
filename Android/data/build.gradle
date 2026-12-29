@@ -1,8 +1,7 @@
 plugins {
     id 'com.android.library'
-    id 'org.jetbrains.kotlin.android'
     id 'com.google.dagger.hilt.android'
-    id 'kotlin-kapt'
+    alias libs.plugins.ksp
 }
 
 Properties properties = new Properties()
@@ -18,31 +17,35 @@ if (!(apiBaseUrl ==~ /https?:\/\/[^\s"\\]+\//)) {
 }
 
 android {
-    namespace 'com.d208.codespeed.data'
-    compileSdk 33
+    namespace = 'com.d208.codespeed.data'
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 2
+        }
+    }
 
     defaultConfig {
-        minSdk 21
-        targetSdk 33
+        minSdk = 26
 
         buildConfigField "String", "API_BASE_URL", "\"${apiBaseUrl}\""
 
-        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         consumerProguardFiles "consumer-rules.pro"
+    }
+
+    buildFeatures {
+        buildConfig = true
     }
 
     buildTypes {
         release {
-            minifyEnabled false
+            minifyEnabled = false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
     compileOptions {
-        sourceCompatibility JavaVersion.VERSION_1_8
-        targetCompatibility JavaVersion.VERSION_1_8
-    }
-    kotlinOptions {
-        jvmTarget = '1.8'
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
 }
 
@@ -60,5 +63,5 @@ dependencies {
     androidTestImplementation libs.android.test.junit
     androidTestImplementation libs.android.test.espresso
 
-    kapt libs.hilt.compiler
+    ksp libs.hilt.compiler
 }
