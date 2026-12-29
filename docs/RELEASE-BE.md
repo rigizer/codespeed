@@ -31,11 +31,12 @@ GitHub의 "Latest" 표시는 안드로이드 릴리스에만 붙는다.
 값은 서버에서 실행할 때 환경변수로 넣는다. 전체 목록은 `Backend/.env.example`, 발급 방법은 `docs/KEYS.md`에 있다.
 
 ```bash
-# DB_HOST, DB_USERNAME, DB_PASSWORD, REDIS_HOST, REDIS_PASSWORD, JWT_KEY 등을 먼저 설정한다.
+# DB_HOST, DB_USERNAME, DB_PASSWORD, REDIS_HOST, REDIS_PASSWORD, JWT_KEY, KAKAO_APP_ID 등을 먼저 설정한다.
+# Java 25 이상이 필요하다. JWT_KEY가 32바이트보다 짧으면 서버가 뜨지 않고, KAKAO_APP_ID가 없으면 카카오 로그인이 거부된다.
 java -Duser.timezone=Asia/Seoul -jar cs-app-api-1.0-12.jar
 ```
 
-서버에 자동으로 배포하지는 않는다.
+서버에 자동으로 배포하지는 않는다. 기존 DB에 처음 적용할 때는 `Backend/db/unique-constraints.sql`을 먼저 실행한다.
 
 ## 버전 올리기
 
