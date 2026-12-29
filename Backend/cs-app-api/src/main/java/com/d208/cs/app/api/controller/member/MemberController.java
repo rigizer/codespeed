@@ -108,7 +108,6 @@ public class MemberController {
     @DeleteMapping("/withdrawal")
     public DataResponseDTO<?> withdrawal(HttpServletRequest httpServletRequest, @AuthenticationPrincipal MemberDetails memberDetails) {
         String accessToken = httpServletRequest.getHeader("Authorization");
-        log.info("accessToken : {}", accessToken);
         return memberService.withdrawal(memberDetails.getMember(), accessToken);
     }
 }
