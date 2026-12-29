@@ -1,10 +1,8 @@
 package com.d208.codespeed.data.preferences
 
-import android.os.Build
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
-import androidx.annotation.RequiresApi
 import java.security.KeyStore
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
@@ -13,9 +11,7 @@ import javax.crypto.spec.GCMParameterSpec
 
 /**
  * Android Keystore에 보관한 AES 키로 토큰을 암호화/복호화 (AES-GCM)
- * Keystore의 AES 키는 API 23부터 지원됨
  * */
-@RequiresApi(Build.VERSION_CODES.M)
 internal class KeystoreTokenCipher {
 
     /**

@@ -1,8 +1,9 @@
 package com.d208.codespeed.ui.interview.facedetect
 
-import android.annotation.SuppressLint
 import android.graphics.*
 import android.util.Log
+import androidx.annotation.OptIn
+import androidx.camera.core.ExperimentalGetImage
 import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.ImageProxy
 import androidx.fragment.app.Fragment
@@ -44,7 +45,7 @@ class InterviewImageAnalyzer : ImageAnalysis.Analyzer {
 //        Log.w(TAG, "Face Detector failed.$e")
     }
 
-    @SuppressLint("UnsafeExperimentalUsageError")
+    @OptIn(ExperimentalGetImage::class)
     override fun analyze(imageProxy: ImageProxy) {
         val mediaImage = imageProxy.image
         mediaImage?.let { it ->
