@@ -14,3 +14,7 @@
 .cxx
 local.properties
 deploymentTargetDropDown.xml
+# 서명 파일
+*.keystore
+*.jks
+*.pepk

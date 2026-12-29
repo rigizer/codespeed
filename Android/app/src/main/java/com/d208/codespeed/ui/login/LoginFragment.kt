@@ -128,6 +128,6 @@ class LoginFragment: BaseFragment<FragmentLoginBinding, LoginViewModel>() {
                 override fun handleOnBackPressed() {
                     requireActivity().finish()
                 }
-        })
+            })
     }
 }
