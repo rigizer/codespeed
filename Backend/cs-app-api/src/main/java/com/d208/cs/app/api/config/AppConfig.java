@@ -24,8 +24,8 @@ public class AppConfig {
     private final JwtService jwtService;
     private final MemberService memberService;
 
-    // security 설정 활성화
-    private static final String[] ALLOWED_ENDPOINT = {
+    // 로그인하지 않아도 되는 주소. API 문서의 자물쇠 표시에도 쓴다
+    public static final String[] ALLOWED_ENDPOINT = {
             "/members/kakao-login",
             "/members/google-login",
             "/test",

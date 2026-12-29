@@ -86,6 +86,10 @@ springdoc:
     enabled: ${SWAGGER_ENABLED:false}
   swagger-ui:
     enabled: ${SWAGGER_ENABLED:false}
+    tags-sorter: alpha
+  default-produces-media-type: application/json
+  default-consumes-media-type: application/json
+  override-with-generic-response: false # 오류 응답은 OpenApiConfig와 *Api 인터페이스에 적음
 
 interview:
   max-answers: 3 # 한 번에 채점하는 답변 수

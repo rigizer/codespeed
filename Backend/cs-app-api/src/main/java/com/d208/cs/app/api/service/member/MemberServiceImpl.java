@@ -50,16 +50,16 @@ public class MemberServiceImpl implements MemberService {
     private String BASIC_PROFILE_URL;
 
     @Override
-    public DataResponseDTO<?> kakaoLogin(LoginRequestDTO loginRequestDTO) {
+    public DataResponseDTO<LoginResponseDTO> kakaoLogin(LoginRequestDTO loginRequestDTO) {
         return login(kakaoLoginClient.getUserInfo(loginRequestDTO.getAccessToken()), loginRequestDTO.getFcmToken(), "카카오 로그인이 승인되었습니다.");
     }
 
     @Override
-    public DataResponseDTO<?> googleLogin(LoginRequestDTO loginRequestDTO) {
+    public DataResponseDTO<LoginResponseDTO> googleLogin(LoginRequestDTO loginRequestDTO) {
         return login(googleLoginClient.getUserInfo(loginRequestDTO.getAccessToken()), loginRequestDTO.getFcmToken(), "구글 로그인이 승인되었습니다.");
     }
 
-    private DataResponseDTO<?> login(UserInfoDTO userInfo, String fcmToken, String message) {
+    private DataResponseDTO<LoginResponseDTO> login(UserInfoDTO userInfo, String fcmToken, String message) {
         Optional<Member> found = memberRepository.findFirstByEmailAndProviderOrderById(userInfo.getEmail(), userInfo.getProvider());
 
         if (found.isPresent() && found.get().isLeave()) {
@@ -129,12 +129,12 @@ public class MemberServiceImpl implements MemberService {
     }
 
     @Override
-    public DataResponseDTO<?> checkNicknameDuplicate(String nickname) {
+    public DataResponseDTO<Boolean> checkNicknameDuplicate(String nickname) {
         return response(memberRepository.existsByNickname(nickname), "닉네임 중복검사가 성공적으로 완료됐습니다.");
     }
 
     @Override
-    public DataResponseDTO<?> changeProfile(Member member, MultipartFile profileImg, ProfileRequestDTO profileRequestDTO) {
+    public DataResponseDTO<Boolean> changeProfile(Member member, MultipartFile profileImg, ProfileRequestDTO profileRequestDTO) {
         // 앱은 사진만 바꿀 때도 기존 닉네임을 보내고, 가입할 때 서버가 만든 닉네임은 규칙과 다를 수 있다
         String nickname = profileRequestDTO.getNickname();
         boolean isNicknameChanged = nickname != null && !nickname.equals(member.getNickname());
@@ -179,7 +179,7 @@ public class MemberServiceImpl implements MemberService {
      * @return 멤버 정보를 조회해서 DTO로 변환후 리턴해준다. 추후 level 계산 로직이 추가될 예정.
      */
     @Override
-    public DataResponseDTO<?> getMemberInfo(Member member) {
+    public DataResponseDTO<MemberInfoResponseDTO> getMemberInfo(Member member) {
         return response(new MemberInfoResponseDTO(getMember(member.getId())), "회원정보가 정상 조회됐습니다.");
     }
 
@@ -188,7 +188,7 @@ public class MemberServiceImpl implements MemberService {
     }
 
     @Override
-    public DataResponseDTO<?> withdrawal(Member member, String accessToken) {
+    public DataResponseDTO<Integer> withdrawal(Member member, String accessToken) {
         transactionTemplate.executeWithoutResult(status -> {
             Member current = getMember(member.getId());
             current.setLeave(true);
@@ -204,7 +204,7 @@ public class MemberServiceImpl implements MemberService {
     }
 
     @Override
-    public DataResponseDTO<?> logout(Member member, String accessToken, LogoutRequestDTO logoutReqDto) {
+    public DataResponseDTO<Boolean> logout(Member member, String accessToken, LogoutRequestDTO logoutReqDto) {
         blockTokens(member, accessToken);
         // 요청 직전에 재발급되었으면 본문에는 이전 토큰이 들어 있다
         jwtService.block(logoutReqDto.getAccessToken());
@@ -216,8 +216,8 @@ public class MemberServiceImpl implements MemberService {
         jwtService.block(accessToken);
     }
 
-    private static DataResponseDTO<?> response(Object data, String message) {
-        return DataResponseDTO.builder()
+    private static <T> DataResponseDTO<T> response(T data, String message) {
+        return DataResponseDTO.<T>builder()
                 .data(data)
                 .message(message)
                 .statusName(HttpStatus.OK.name())
