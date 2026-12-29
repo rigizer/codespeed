@@ -13,6 +13,8 @@ x-app-environment: &app-environment
   REDIS_HOST: redisdb
   REDIS_PORT: 6379
   REDIS_PASSWORD: ${REDIS_PASSWORD:?.env에 REDIS_PASSWORD가 필요합니다}
+  DDL_AUTO: ${DDL_AUTO:-update}
+  SHOW_SQL: ${SHOW_SQL:-false}
 
 services:
   coredb:
@@ -77,6 +79,10 @@ services:
       NAVER_CLOVA_CLIENT_ID: ${NAVER_CLOVA_CLIENT_ID:-}
       NAVER_CLOVA_CLIENT_SECRET: ${NAVER_CLOVA_CLIENT_SECRET:-}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      KAKAO_APP_ID: ${KAKAO_APP_ID:-}
+      SWAGGER_ENABLED: ${SWAGGER_ENABLED:-false}
+      INTERVIEW_HOURLY_LIMIT: ${INTERVIEW_HOURLY_LIMIT:-20}
+      TTS_HOURLY_LIMIT: ${TTS_HOURLY_LIMIT:-60}
     ports:
       - "${API_PUBLISH_PORT:-8081}:8081"
     healthcheck:
@@ -97,8 +103,6 @@ services:
     environment:
       <<: *app-environment
       FIREBASE_CREDENTIALS_PATH: /run/secrets/firebase.json
-    ports:
-      - "127.0.0.1:${BATCH_PUBLISH_PORT:-8082}:8082" # 알림 발송 API에 인증이 없어 외부에 공개하지 않음
     volumes:
       - ${FIREBASE_CREDENTIALS_FILE:-/dev/null}:/run/secrets/firebase.json:ro
     healthcheck:

@@ -6,6 +6,7 @@ dependencies {
 
     implementation 'org.springframework.boot:spring-boot-starter-security'
     testImplementation 'org.springframework.boot:spring-boot-starter-security-test'
+    testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
 
     // swagger-openapi
     implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.3.1'
@@ -13,9 +14,6 @@ dependencies {
     // aws s3
     implementation platform('software.amazon.awssdk:bom:2.61.8')
     implementation 'software.amazon.awssdk:s3'
-
-    // apache-commons-io
-    implementation 'commons-io:commons-io:2.22.0'
 
     // jwt
     implementation 'io.jsonwebtoken:jjwt-api:0.13.0'

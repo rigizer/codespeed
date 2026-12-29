@@ -10,6 +10,8 @@ import software.amazon.awssdk.auth.credentials.StaticCredentialsProvider;
 import software.amazon.awssdk.regions.Region;
 import software.amazon.awssdk.services.s3.S3Client;
 
+import java.time.Duration;
+
 @Configuration
 public class AWSS3Config {
     @Value("${cloud.aws.credentials.access-key}")
@@ -24,6 +26,9 @@ public class AWSS3Config {
         return S3Client.builder()
                 .region(Region.of(REGION))
                 .credentialsProvider(credentialsProvider())
+                .overrideConfiguration(config -> config
+                        .apiCallAttemptTimeout(Duration.ofSeconds(20))
+                        .apiCallTimeout(Duration.ofSeconds(40)))
                 .build();
     }
 

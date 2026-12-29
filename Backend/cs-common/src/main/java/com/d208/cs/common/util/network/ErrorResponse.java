@@ -2,11 +2,9 @@ package com.d208.cs.common.util.network;
 
 import lombok.Builder;
 import lombok.Getter;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
-@Slf4j
 @Getter
 @Builder
 public class ErrorResponse {
@@ -15,18 +13,15 @@ public class ErrorResponse {
     private final String error;
     private final String message;
 
-    public static ResponseEntity<ErrorResponse> toResponseEntity(HttpStatus httpStatus, Exception e) {
-        ResponseEntity<ErrorResponse> responseEntity = ResponseEntity
+    public static ResponseEntity<ErrorResponse> toResponseEntity(HttpStatus httpStatus, String message) {
+        return ResponseEntity
                 .status(httpStatus)
                 .body(ErrorResponse.builder()
                         .status(httpStatus.value())
                         .error(httpStatus.name())
-                        .message(e.getMessage())
+                        .message(message)
                         .build()
                 );
-
-        log.warn("ResponseEntity : {} - toResponseEntity", responseEntity);
-        return responseEntity;
     }
 
     @Override
