@@ -32,6 +32,9 @@ def releaseKeyAlias = properties.getProperty('release.key.alias') ?: System.gete
 def releaseKeyPassword = properties.getProperty('release.key.password') ?: System.getenv('RELEASE_KEY_PASSWORD')
 def hasReleaseSigning = releaseStoreFile && releaseStorePassword && releaseKeyAlias && releaseKeyPassword
 
+// 자동 릴리스는 실행 번호를 더해 versionCode를 매번 높인다. 로컬 빌드는 0을 더한다.
+def versionCodeOffset = (System.getenv('VERSION_CODE_OFFSET') ?: '0').toInteger()
+
 android {
     namespace 'com.d208.codespeed'
     compileSdk 33
@@ -52,7 +55,7 @@ android {
         applicationId "com.d208.codespeed"
         minSdk 21
         targetSdk 33
-        versionCode 14
+        versionCode 14 + versionCodeOffset
         versionName "1.5"
 
         resValue "string", "KAKAO_NATIVE_KEY", appKey('kakao.native.key')
