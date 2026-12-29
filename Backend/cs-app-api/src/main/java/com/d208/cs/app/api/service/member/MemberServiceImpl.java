@@ -14,11 +14,9 @@ import com.d208.cs.common.entity.member.Member;
 import com.d208.cs.common.exception.RejoinNotAllowedException;
 import com.d208.cs.common.exception.ServiceException;
 import com.d208.cs.common.repository.member.MemberRepository;
-import com.d208.cs.common.repository.redis.RedisDao;
 import com.d208.cs.common.type.Provider;
 import com.d208.cs.common.type.Role;
 import com.d208.cs.common.util.TimeUtils;
-import com.d208.cs.common.util.member.MemberUtils;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import com.google.api.client.googleapis.auth.oauth2.GoogleIdToken;
@@ -36,6 +34,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -43,7 +42,6 @@ import java.io.IOException;
 import java.security.GeneralSecurityException;
 import java.time.LocalDateTime;
 import java.util.*;
-import java.util.concurrent.TimeUnit;
 
 @RequiredArgsConstructor
 @Service
@@ -52,8 +50,9 @@ public class MemberServiceImpl implements MemberService {
 
     private final MemberRepository memberRepository;
     private final JwtService jwtService;
-    private final RedisDao redisDao;
     private final AWSService awsService;
+    private final TransactionTemplate transactionTemplate;
+
     @Value("${login.google.client-id}")
     private String GOOGLE_CLIENT_ID;
 
@@ -194,9 +193,10 @@ public class MemberServiceImpl implements MemberService {
     @Override
     public UserDetails loadUserByUsername(String email, Provider provider) throws UsernameNotFoundException
     {
-        Member member = memberRepository.findByEmailAndProvider(email, provider).orElseThrow
-                (() -> new UsernameNotFoundException("사용자를 찾을 수 없습니다."));
-        return new MemberDetails(member);
+        return memberRepository.findByEmailAndProvider(email, provider)
+                .filter(member -> !member.isLeave())
+                .map(MemberDetails::new)
+                .orElseThrow(() -> new UsernameNotFoundException("사용자를 찾을 수 없습니다."));
     }
 
     @Override
@@ -281,43 +281,31 @@ public class MemberServiceImpl implements MemberService {
 
     @Override
     public DataResponseDTO<?> withdrawal(Member member, String accessToken) {
-        WithdrawalStatus withdrawalStatus = WithdrawalStatus.FAIL;
+        transactionTemplate.executeWithoutResult(status -> {
+            Member current = memberRepository.findById(member.getId()).orElseThrow();
+            current.setLeave(true);
+            current.setFcmToken(null);
+        });
+        blockTokens(member, accessToken);
 
-        if (member.isLeave()) {
-            return DataResponseDTO.builder()
-                    .data(withdrawalStatus.ordinal())
-                    .message("이미 탈퇴한 회원입니다.")
-                    .statusName(HttpStatus.OK.name())
-                    .status(HttpStatus.OK.value())
-                    .build();
-        }
-
-        if (member.getProvider() == Provider.KAKAO)
-            withdrawalStatus = WithdrawalStatus.KAKAO;
-        if (member.getProvider() == Provider.GOOGLE)
-            withdrawalStatus = WithdrawalStatus.GOOGLE;
-
-        setBlackList(member, accessToken);
-        member.setLeave(true);
-        memberRepository.save(member);
-
-        return DataResponseDTO.builder()
-                .data(withdrawalStatus.ordinal())
-                .message("정상적으로 탈퇴되었습니다.")
-                .statusName(HttpStatus.OK.name())
-                .status(HttpStatus.OK.value())
-                .build();
+        WithdrawalStatus withdrawalStatus = switch (member.getProvider()) {
+            case KAKAO -> WithdrawalStatus.KAKAO;
+            case GOOGLE -> WithdrawalStatus.GOOGLE;
+        };
+        return response(withdrawalStatus.ordinal(), "정상적으로 탈퇴되었습니다.");
     }
 
     @Override
-    public DataResponseDTO<?> logout(Member member, LogoutRequestDTO logoutReqDto) {
-        setBlackList(member, logoutReqDto.getAccessToken());
-        return DataResponseDTO.builder()
-                .message("로그아웃되었습니다.")
-                .data(true)
-                .statusName(HttpStatus.OK.name())
-                .status(HttpStatus.OK.value())
-                .build();
+    public DataResponseDTO<?> logout(Member member, String accessToken, LogoutRequestDTO logoutReqDto) {
+        blockTokens(member, accessToken);
+        // 요청 직전에 재발급되었으면 본문에는 이전 토큰이 들어 있다
+        jwtService.block(logoutReqDto.getAccessToken());
+        return response(true, "로그아웃되었습니다.");
+    }
+
+    private void blockTokens(Member member, String accessToken) {
+        jwtService.deleteRefreshToken(member);
+        jwtService.block(accessToken);
     }
 
     private UserInfoDTO getKakaoUserInfo(LoginRequestDTO loginRequestDTO)
@@ -416,19 +404,12 @@ public class MemberServiceImpl implements MemberService {
         return nickname;
     }
 
-    private void setBlackList(Member member, String accessToken) {
-        // refresh token 삭제
-        if(redisDao.getValues(MemberUtils.getRedisKeyForMember(member)) != null) {
-            redisDao.deleteValues(MemberUtils.getRedisKeyForMember(member));
-        }
-
-        // 해당 Access Token 유효시간 가지고 와서 BlackList 로 저장하기
-        Long expiration = jwtService.getExpiration(accessToken);
-
-        // 이미 accessToken은 만료된 상태이기 때문에 별도 블랙리스트 처리 x
-        if (expiration == null)
-            return;
-
-        redisDao.setValues(accessToken, "logout", expiration, TimeUnit.MILLISECONDS);
+    private static DataResponseDTO<?> response(Object data, String message) {
+        return DataResponseDTO.builder()
+                .data(data)
+                .message(message)
+                .statusName(HttpStatus.OK.name())
+                .status(HttpStatus.OK.value())
+                .build();
     }
 }

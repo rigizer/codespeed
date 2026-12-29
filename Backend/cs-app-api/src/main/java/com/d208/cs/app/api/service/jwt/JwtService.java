@@ -7,14 +7,11 @@ import com.d208.cs.common.entity.member.Member;
 import com.d208.cs.common.repository.redis.RedisDao;
 import com.d208.cs.common.util.member.MemberUtils;
 import tools.jackson.databind.ObjectMapper;
-import io.jsonwebtoken.Claims;
-import io.jsonwebtoken.Jws;
+import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
-import io.jsonwebtoken.security.SignatureException;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
@@ -22,12 +19,12 @@ import javax.crypto.SecretKey;
 import java.time.Duration;
 import java.util.Base64;
 import java.util.Date;
-import java.util.Objects;
+import java.util.UUID;
+import java.util.concurrent.TimeUnit;
 
 
 @Component
 @RequiredArgsConstructor
-@Slf4j
 public class JwtService {
     private static final int MIN_KEY_LENGTH = 32;
 
@@ -74,6 +71,7 @@ public class JwtService {
         String subjectString = objectMapper.writeValueAsString(subject);
         Date date = new Date();
         return Jwts.builder()
+                .id(UUID.randomUUID().toString()) // 같은 초에 다시 로그인해도 차단된 이전 토큰과 달라야 한다
                 .subject(subjectString)
                 .issuedAt(date)
                 .expiration(new Date(date.getTime() + tokenLive))
@@ -91,10 +89,11 @@ public class JwtService {
         return objectMapper.readValue(subjectStr, Subject.class);
     }
 
-    public DataResponseDTO<?> reissueAtk(Member member) {
+    /** 요청에 쓰인 refresh token이 저장된 값과 같을 때만 access token을 다시 발급한다. 앱이 access token만 저장하므로 refresh token은 바꾸지 않는다. */
+    public DataResponseDTO<?> reissueAtk(Member member, String rtk) {
         String rtkInRedis = redisDao.getValues(MemberUtils.getRedisKeyForMember(member));
         LoginResponseDTO tokenResDto;
-        if (Objects.isNull(rtkInRedis)){
+        if (rtkInRedis == null || !rtkInRedis.equals(rtk)) {
             tokenResDto = LoginResponseDTO.builder().isExist(true).build();
             return DataResponseDTO.builder()
                     .data(tokenResDto)
@@ -115,23 +114,25 @@ public class JwtService {
                 .build();
     }
 
-    public Long getExpiration(String atk) {
+    /** 토큰의 남은 시간만큼 사용을 차단한다. 만료되었거나 이 서버가 발급하지 않은 토큰은 이미 쓸 수 없으므로 무시한다. */
+    public void block(String token) {
+        long remaining;
         try {
-            Jws<Claims> claimsJws = Jwts.parser().verifyWith(signingKey).build().parseSignedClaims(atk);
-            Date expiration = claimsJws.getPayload().getExpiration();
-            return expiration.getTime() - new Date().getTime();
-        } catch (SignatureException e) {
-            // 서명 검증 실패
-            // 예외 처리 또는 오류 메시지 출력
-            log.warn("{} - accessToken : {}", e.getMessage(), atk);
-            return null; // 또는 적절한 오류 처리 방식을 선택하여 반환
-        } catch (NullPointerException e) {
-            log.warn("{} - accessToken : {}", e.getMessage(), atk);
-            return null;
-        } catch (Exception e) {
-            // 예외 처리 또는 오류 메시지 출력
-            log.warn("{} - accessToken : {}", e.getMessage(), atk);
-            return null; // 또는 적절한 오류 처리 방식을 선택하여 반환
+            Date expiration = Jwts.parser().verifyWith(signingKey).build().parseSignedClaims(token).getPayload().getExpiration();
+            remaining = expiration.getTime() - System.currentTimeMillis();
+        } catch (JwtException | IllegalArgumentException e) {
+            return;
         }
+        if (remaining > 0) {
+            redisDao.setValues(token, "logout", remaining, TimeUnit.MILLISECONDS);
+        }
+    }
+
+    public boolean isBlocked(String token) {
+        return redisDao.getValues(token) != null;
+    }
+
+    public void deleteRefreshToken(Member member) {
+        redisDao.deleteValues(MemberUtils.getRedisKeyForMember(member));
     }
 }

@@ -2,6 +2,7 @@ package com.d208.cs.app.api.controller.member;
 
 import com.d208.cs.app.api.dto.request.logout.LogoutRequestDTO;
 import com.d208.cs.app.api.service.jwt.JwtService;
+import com.d208.cs.app.api.config.jwt.BearerToken;
 import com.d208.cs.app.api.dto.DataResponseDTO;
 import com.d208.cs.app.api.dto.auth.MemberDetails;
 import com.d208.cs.app.api.dto.request.login.LoginRequestDTO;
@@ -29,7 +30,6 @@ import java.security.GeneralSecurityException;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/members")
-@ControllerAdvice
 public class MemberController {
 
     private final MemberService memberService;
@@ -83,18 +83,20 @@ public class MemberController {
     @Operation(summary = "Access Token 재발급", description = "멤버의 액세스 토큰을 재발급합니다")
     @GetMapping("/reissue")
     public DataResponseDTO<?> reissue(
+            HttpServletRequest request,
             @AuthenticationPrincipal MemberDetails memberDetails
     ) {
-        return jwtService.reissueAtk(memberDetails.getMember());
+        return jwtService.reissueAtk(memberDetails.getMember(), BearerToken.from(request));
     }
 
     @Operation(summary = "로그아웃", description = "로그아웃")
     @PostMapping("/logout")
     public DataResponseDTO<?> logout(
+            HttpServletRequest request,
             @AuthenticationPrincipal MemberDetails memberDetails,
             @RequestBody LogoutRequestDTO logoutRequestDTO
             )  {
-        return memberService.logout(memberDetails.getMember(), logoutRequestDTO);
+        return memberService.logout(memberDetails.getMember(), BearerToken.from(request), logoutRequestDTO);
     }
 
     @Operation(description = "회원정보 조회 API")
@@ -106,7 +108,6 @@ public class MemberController {
     @Operation(description = "회원 탈퇴")
     @DeleteMapping("/withdrawal")
     public DataResponseDTO<?> withdrawal(HttpServletRequest httpServletRequest, @AuthenticationPrincipal MemberDetails memberDetails) {
-        String accessToken = httpServletRequest.getHeader("Authorization");
-        return memberService.withdrawal(memberDetails.getMember(), accessToken);
+        return memberService.withdrawal(memberDetails.getMember(), BearerToken.from(httpServletRequest));
     }
 }

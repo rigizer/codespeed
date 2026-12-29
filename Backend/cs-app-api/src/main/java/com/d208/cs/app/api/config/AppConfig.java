@@ -4,7 +4,6 @@ package com.d208.cs.app.api.config;
 import com.d208.cs.app.api.config.jwt.CustomAuthenticationEntryPoint;
 import com.d208.cs.app.api.service.jwt.JwtService;
 import com.d208.cs.app.api.service.MemberService;
-import com.d208.cs.common.repository.redis.RedisDao;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -29,7 +28,6 @@ public class AppConfig {
     private final CustomAuthenticationEntryPoint customAuthenticationEntryPoint;
     private final JwtService jwtService;
     private final MemberService memberService;
-    private final RedisDao redisDao;
 
     // security 설정 활성화
     private static final String[] ALLOWED_ENDPOINT = {
@@ -57,7 +55,7 @@ public class AppConfig {
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers(ALLOWED_ENDPOINT).permitAll()
                         .anyRequest().authenticated())
-                .addFilterBefore(new JwtAuthenticationFilter(jwtService, memberService, redisDao),
+                .addFilterBefore(new JwtAuthenticationFilter(jwtService, memberService),
                             UsernamePasswordAuthenticationFilter.class);
         return http.build();
     }

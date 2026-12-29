@@ -1,65 +1,63 @@
 package com.d208.cs.app.api.config;
 
-
-import com.d208.cs.app.api.service.jwt.JwtService;
+import com.d208.cs.app.api.config.jwt.BearerToken;
 import com.d208.cs.app.api.dto.auth.Subject;
 import com.d208.cs.app.api.service.MemberService;
-import com.d208.cs.common.repository.redis.RedisDao;
+import com.d208.cs.app.api.service.jwt.JwtService;
+import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.util.ObjectUtils;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.web.filter.OncePerRequestFilter;
-import java.io.IOException;
-import java.util.Objects;
+import tools.jackson.core.JacksonException;
 
+import java.io.IOException;
+
+/** 토큰이 유효하면 인증 정보를 설정한다. 유효하지 않으면 그대로 넘겨 인증이 필요한 주소에서 401로 응답하게 한다. */
 @RequiredArgsConstructor
-@Slf4j
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
+    private static final String REISSUE_PATH = "/members/reissue";
+
     private final JwtService jwtService;
     private final MemberService memberService;
-    private final RedisDao redisDao;
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
-        String authorization = request.getHeader("Authorization"); // 헤더에서 Authentication 추출
-        if (!Objects.isNull(authorization)) { // 헤더가 존재하는 경우 JWT 토큰 추출
-
-            String atk = authorization.substring(7);
-            /** 블랙리스트 관리 로직
-             *  1. 리프레시 토큰은 클라이언트에서 항상 reissue API로 요청하기 떄문에 잘돗된 경로 필터링
-             *  2. 로그아웃 시 redis에 로그아웃한 access token을 access token 유효시간 만큼 저장
-             *  3. 로그아웃 후 access token을 삭제하지 않고 재사용 시 블랙리스트 필터링 처리
-             */
+        String token = BearerToken.from(request);
+        if (token != null) {
             try {
-                Subject subject = jwtService.extractSubjectFromAtk(atk); // JWT 토큰에서 Subject 객체를 추출
-                String requestURI = request.getRequestURI();
-                // refresh token을 담아서 요청보냈을 때 재발급 url로 접근하지 않는 경우 예외 처리
-                if (subject.getType().equals("RTK") && !requestURI.equals("/api/v1/members/reissue")) {
-                    throw new JwtException("refresh 토큰으로 접근할 수 없는 URI입니다.");
-                }
-                String isLogout = redisDao.getValues(atk);
-                // redis에 토큰이 없는 경우 정상 처리
-                if (ObjectUtils.isEmpty(isLogout)) {
-                    UserDetails userDetails = memberService.loadUserByUsername(subject.getEmail(), subject.getProvider());
-                    Authentication token = new UsernamePasswordAuthenticationToken(userDetails, "", userDetails.getAuthorities());
-                    SecurityContextHolder.getContext().setAuthentication(token);
-                }
-                // redis에 토큰이 있는 경우 블랙리스트 예외 처리
-                else throw new JwtException("유효하지 않은 access 토큰입니다.");
-
-            } catch (JwtException e) {
-                request.setAttribute("exception", e.getMessage());
+                authenticate(request, token);
+            } catch (ExpiredJwtException e) {
+                request.setAttribute("exception", "만료된 토큰입니다.");
+            } catch (JwtException | IllegalArgumentException | JacksonException | UsernameNotFoundException e) {
+                request.setAttribute("exception", "유효하지 않은 토큰입니다.");
             }
         }
         filterChain.doFilter(request, response);
+    }
+
+    private void authenticate(HttpServletRequest request, String token) {
+        Subject subject = jwtService.extractSubjectFromAtk(token);
+
+        // refresh token은 재발급에만, access token은 그 밖의 주소에만 쓸 수 있다
+        boolean isReissue = request.getRequestURI().equals(request.getContextPath() + REISSUE_PATH);
+        if (isReissue != "RTK".equals(subject.getType())) {
+            throw new JwtException("토큰 종류가 맞지 않습니다.");
+        }
+        // 로그아웃하거나 탈퇴할 때 차단한 토큰
+        if (jwtService.isBlocked(token)) {
+            throw new JwtException("차단된 토큰입니다.");
+        }
+
+        UserDetails userDetails = memberService.loadUserByUsername(subject.getEmail(), subject.getProvider());
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(userDetails, "", userDetails.getAuthorities()));
     }
 }
