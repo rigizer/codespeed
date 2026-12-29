@@ -18,7 +18,7 @@ public interface MemberService {
 
     DataResponseDTO<?> kakaoLogin(LoginRequestDTO loginRequestDTO) throws GeneralSecurityException, IOException, RejoinNotAllowedException;
     DataResponseDTO<?> googleLogin(LoginRequestDTO loginRequestDTO) throws GeneralSecurityException, IOException, RejoinNotAllowedException;
-    DataResponseDTO<?> logout(Member member, LogoutRequestDTO logoutReqDto);
+    DataResponseDTO<?> logout(Member member, String accessToken, LogoutRequestDTO logoutReqDto);
     UserDetails loadUserByUsername(String email, Provider provider) throws UsernameNotFoundException;
     DataResponseDTO<?> signup(ProfileRequestDTO profileReqDto, Member member) throws Exception;
     DataResponseDTO<?> checkNicknameDuplicate(String nickname);
