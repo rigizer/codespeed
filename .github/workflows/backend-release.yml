@@ -1,0 +1,199 @@
+# main의 Backend가 바뀔 때마다 jar를 빌드해 GitHub Release에 올린다. 설명: docs/RELEASE-BE.md
+name: Backend Release
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'Backend/**'
+      - '.github/workflows/backend-release.yml'
+  pull_request:
+    paths:
+      - 'Backend/**'
+      - '.github/workflows/backend-release.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# PR은 이전 실행을 취소하고, main는 진행 중인 릴리스가 끝난 뒤 실행한다.
+concurrency:
+  group: backend-release-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: 테스트 및 빌드
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: Backend
+    env:
+      TZ: Asia/Seoul # 시간 계산 테스트가 한국 시간을 기준으로 함
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      tag: ${{ steps.version.outputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version-file: Backend/.java-version
+          cache: gradle
+
+      - name: 버전 확인
+        id: version
+        run: |
+          version="$(sh ./gradlew -q --no-daemon :cs-app-api:properties | sed -n 's/^version: //p')"
+          version="${version%-SNAPSHOT}"
+          if ! [[ "$version" =~ ^[0-9A-Za-z][0-9A-Za-z.-]*$ ]]; then
+            echo "::error::Backend/build.gradle의 version을 읽을 수 없습니다."
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=be-v$version-$GITHUB_RUN_NUMBER" >> "$GITHUB_OUTPUT"
+
+      # 외부 API 테스트는 EXTERNAL_API_TEST=true 일 때만 실행되므로 여기서는 제외된다.
+      - name: 테스트 및 jar 빌드
+        run: sh ./gradlew --no-daemon test :cs-app-api:bootJar :cs-app-batch:bootJar
+
+      - name: 릴리스 파일 준비
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/release"
+          for module in cs-app-api cs-app-batch; do
+            shopt -s nullglob
+            jars=()
+            for jar in "$module"/build/libs/*.jar; do
+              [[ "$jar" == *-plain.jar ]] || jars+=("$jar")
+            done
+            if [ "${#jars[@]}" -ne 1 ]; then
+              echo "::error::$module 실행 jar가 1개가 아닙니다: ${jars[*]}"
+              exit 1
+            fi
+            if ! unzip -p "${jars[0]}" META-INF/MANIFEST.MF | grep '^Start-Class:' > /dev/null; then
+              echo "::error::$module jar에 Start-Class가 없어 실행할 수 없습니다."
+              exit 1
+            fi
+            cp "${jars[0]}" "$RUNNER_TEMP/release/$module-$VERSION-$GITHUB_RUN_NUMBER.jar"
+          done
+
+      - name: jar에 비밀 값이 없는지 검사
+        run: |
+          failed=0
+          for jar in "$RUNNER_TEMP"/release/*.jar; do
+            dir="$(mktemp -d)"
+            # 외부 라이브러리는 제외하고 프로젝트 코드와 설정만 검사한다.
+            unzip -q "$jar" -d "$dir"
+            for common in "$dir"/BOOT-INF/lib/cs-common*.jar; do
+              unzip -q "$common" -d "$dir/BOOT-INF/classes/cs-common"
+            done
+            classes="$dir/BOOT-INF/classes"
+
+            files="$(find "$classes" -type f \( -name '.env*' -o -name '*firebase*.json' -o -name '*.pem' -o -name '*.key' -o -name '*.p12' -o -name '*.jks' -o -name '*.keystore' -o -name '*.pepk' \))"
+            # 값은 로그에 남기지 않고 파일 이름만 출력한다.
+            keys="$(grep -rlaE -e '-----BEGIN [A-Z ]*PRIVATE KEY-----|AKIA[0-9A-Z]{16}|sk-[A-Za-z0-9_-]{20,}|AIza[0-9A-Za-z_-]{35}' "$classes" || true)"
+            # 설정 파일의 비밀 값은 비어 있거나 ${환경변수} 형태여야 한다. 기본값도 허용하지 않는다.
+            settings="$(find "$classes" -type f \( -name '*.yml' -o -name '*.yaml' -o -name '*.properties' \) -exec \
+              awk 'tolower($0) ~ /^[ \t]*([a-z0-9_.-]*[.-])?(password|secret|key|api-key|access-key|secret-key|client-secret)[ \t]*[:=]/ {
+                value = $0; sub(/^[^:=]*[:=][ \t]*/, "", value); sub(/[ \t]+#.*$/, "", value); sub(/[ \t\r]+$/, "", value)
+                gsub(/["\047]/, "", value)
+                if (value != "" && value !~ /^#/ && value !~ /^\$\{[A-Z0-9_]+:?\}$/) print FILENAME ":" FNR
+              }' {} +)"
+            for found in $files $keys $settings; do
+              echo "::error::$(basename "$jar"): 비밀 값으로 의심되는 파일 ${found#"$dir"/}"
+              failed=1
+            done
+            rm -rf "$dir"
+          done
+          exit "$failed"
+
+      - name: 체크섬 생성
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          cd "$RUNNER_TEMP/release"
+          sha256sum -- *.jar > "backend-$VERSION-$GITHUB_RUN_NUMBER-SHA256SUMS.txt"
+          cat ./*-SHA256SUMS.txt
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: backend-release
+          path: ${{ runner.temp }}/release/
+          if-no-files-found: error
+          retention-days: 7
+
+  release:
+    name: GitHub Release 등록
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: backend-release
+          path: ${{ runner.temp }}/release
+
+      - name: 변경 내역 작성
+        env:
+          TAG: ${{ needs.build.outputs.tag }}
+        run: |
+          # 안드로이드 릴리스와 섞이지 않도록 be-v 태그와 Backend 폴더만 본다.
+          previous="$(git describe --tags --abbrev=0 --match 'be-v*' --exclude "$TAG" HEAD 2>/dev/null || true)"
+          if [ -n "$previous" ]; then
+            range=("$previous..HEAD")
+          else
+            range=(-n 30 HEAD)
+          fi
+          # 커밋 제목의 @아이디가 멘션 알림을 보내지 않도록 코드로 표시한다.
+          changes="$(git log --no-merges --format='%h %s' "${range[@]}" -- Backend .github/workflows/backend-release.yml \
+            | tr -d '`' | sed -E 's/^([0-9a-f]+) (.*)$/- \1 `\2`/')"
+          {
+            echo "- 커밋: $GITHUB_SHA"
+            echo "- 이전 릴리스: ${previous:-없음 (최근 커밋 최대 30개 표시)}"
+            echo "- 실행에 필요한 Java: $(cat Backend/.java-version) 이상"
+            echo
+            echo "## 변경 내역"
+            echo "${changes:-- Backend 변경 없음 (수동 실행)}"
+            echo
+            echo "## SHA-256"
+            echo '```'
+            cat "$RUNNER_TEMP"/release/*-SHA256SUMS.txt
+            echo '```'
+          } > "$RUNNER_TEMP/notes.md"
+
+      - name: 릴리스 등록
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.build.outputs.tag }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          # 같은 실행을 다시 돌린 경우에는 기존 릴리스에 파일만 다시 올린다.
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" "$RUNNER_TEMP"/release/* --clobber
+            gh release edit "$TAG" --draft=false --notes-file "$RUNNER_TEMP/notes.md"
+          else
+            gh release create "$TAG" "$RUNNER_TEMP"/release/* \
+              --target "$GITHUB_SHA" \
+              --title "Backend $VERSION ($GITHUB_RUN_NUMBER)" \
+              --notes-file "$RUNNER_TEMP/notes.md" \
+              --latest=false
+          fi
