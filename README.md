@@ -6,6 +6,7 @@ CS 지식을 익히고, 퀴즈로 확인하고, AI 모의 면접으로 연습하
 ## 목차
 
 - [주요 기능](#주요-기능)
+- [화면](#화면)
 - [시스템 구성](#시스템-구성)
 - [저장소 구조](#저장소-구조)
 - [백엔드 실행](#백엔드-실행)
@@ -28,6 +29,61 @@ CS 지식을 익히고, 퀴즈로 확인하고, AI 모의 면접으로 연습하
 | 푸시 알림 | 매일 21시에 학습 알림 발송 |
 
 로그인은 카카오 계정으로 합니다. 구글 로그인도 구현되어 있지만 앱 1.5에서는 버튼을 숨겨 두었습니다.
+
+## 화면
+
+가상 데이터로 Android 에뮬레이터에서 찍은 화면입니다. 면접 결과의 표정 점수는 카메라에 얼굴이 인식되지 않으면 0점으로 나옵니다.
+
+<table>
+  <tr>
+    <td align="center" valign="top">
+      <img src="docs/images/01-login.png" width="240" alt="로그인 화면: 카카오 계정으로 로그인"><br>
+      <b>로그인</b><br>카카오 계정으로 로그인
+    </td>
+    <td align="center" valign="top">
+      <img src="docs/images/02-home.png" width="240" alt="홈 화면: 학습 메뉴와 카테고리별 Best 질문"><br>
+      <b>홈</b><br>학습 메뉴와 카테고리별 Best 질문
+    </td>
+    <td align="center" valign="top">
+      <img src="docs/images/03-archive.png" width="240" alt="기술 면접 모아보기 화면: 카테고리별 질문과 답 학습"><br>
+      <b>기술 면접 모아보기</b><br>카테고리별 질문과 답 학습
+    </td>
+  </tr>
+  <tr>
+    <td align="center" valign="top">
+      <img src="docs/images/04-question-board.png" width="240" alt="예상 질문 목록 화면: 카테고리 필터와 정렬, 질문 작성"><br>
+      <b>예상 질문 목록</b><br>카테고리 필터와 정렬, 질문 작성
+    </td>
+    <td align="center" valign="top">
+      <img src="docs/images/05-question-detail.png" width="240" alt="예상 질문 상세 화면: 추천, 스크랩과 Best 답변"><br>
+      <b>예상 질문 상세</b><br>추천, 스크랩과 Best 답변
+    </td>
+    <td align="center" valign="top">
+      <img src="docs/images/06-interview.png" width="240" alt="모의 면접 화면: 질문을 듣고 답변 시작"><br>
+      <b>모의 면접</b><br>질문을 듣고 답변 시작
+    </td>
+  </tr>
+  <tr>
+    <td align="center" valign="top">
+      <img src="docs/images/07-interview-result.png" width="240" alt="면접 결과 화면: 표정 점수와 AI 채점 결과"><br>
+      <b>면접 결과</b><br>표정 점수와 AI 채점 결과
+    </td>
+    <td align="center" valign="top">
+      <img src="docs/images/08-quiz.png" width="240" alt="OX 퀴즈 화면: 제한 시간 60초 안에 O 또는 X 선택"><br>
+      <b>OX 퀴즈</b><br>제한 시간 60초 안에 O 또는 X 선택
+    </td>
+    <td align="center" valign="top">
+      <img src="docs/images/09-quiz-result.png" width="240" alt="퀴즈 결과 화면: 맞힌 문제 수와 얻은 경험치"><br>
+      <b>퀴즈 결과</b><br>맞힌 문제 수와 얻은 경험치
+    </td>
+  </tr>
+  <tr>
+    <td align="center" valign="top">
+      <img src="docs/images/10-mypage.png" width="240" alt="마이페이지 화면: 레벨, 학습 내역, 알림과 회원 정보 설정"><br>
+      <b>마이페이지</b><br>레벨, 학습 내역, 알림과 회원 정보 설정
+    </td>
+  </tr>
+</table>
 
 ## 시스템 구성
 
@@ -79,7 +135,7 @@ flowchart LR
 │   ├── cs-common/      엔티티, 저장소, 공통 유틸
 │   ├── db/             기존 DB에 적용할 SQL
 │   └── docker/         MariaDB, Redis 설정
-├── docs/               키 발급, 릴리스 문서
+├── docs/               키 발급, 릴리스, 안드로이드 버전 대응 문서
 └── .github/workflows/  릴리스 자동화
 ```
 
@@ -120,7 +176,7 @@ Docker와 Docker Compose가 필요합니다. Java는 컨테이너 안에서 쓰�
 
 ## Android 앱 빌드
 
-JDK 17과 Android SDK 37.2(API 37, 마이너 버전 2)가 필요합니다. 앱은 Android 8.0(API 26) 이상에서 설치할 수 있습니다.
+JDK 17과 Android SDK 37.2(API 37, 마이너 버전 2)가 필요합니다. 앱은 Android 8.0(API 26) 이상에서 설치할 수 있습니다. 버전별로 바뀐 동작과 확인 범위는 [안드로이드 버전별 대응](docs/ANDROID-SDK.md)에 있습니다.
 
 1. 설정 파일을 만들고 카카오 키를 채웁니다. Android SDK 경로는 `sdk.dir` 또는 `ANDROID_HOME`으로 지정합니다.
 
@@ -230,3 +286,4 @@ Android 릴리스에는 GitHub Secrets 등록이 필요합니다. 서버에 자�
 - [키 발급 가이드](docs/KEYS.md): 외부 서비스 키 발급, 앱 서명, 유출된 키 교체
 - [백엔드 릴리스](docs/RELEASE-BE.md)
 - [Android 릴리스](docs/RELEASE-AOS.md)
+- [안드로이드 버전별 대응](docs/ANDROID-SDK.md)
