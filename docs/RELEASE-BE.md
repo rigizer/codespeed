@@ -36,7 +36,7 @@ GitHub의 "Latest" 표시는 안드로이드 릴리스에만 붙는다.
 java -Duser.timezone=Asia/Seoul -jar cs-app-api-1.0-12.jar
 ```
 
-서버에 자동으로 배포하지는 않는다. 기존 DB에 처음 적용할 때는 `Backend/db/unique-constraints.sql`을 먼저 실행한다.
+서버에 자동으로 배포하지는 않는다. 기존 DB에 처음 적용할 때는 `Backend/db/unique-constraints.sql`의 안내에 따라 단계별로 먼저 실행한다. 중복된 행이 없어도 `member.fcm_token`을 바꾸는 2단계는 필요하다.
 
 ## 버전 올리기
 
