@@ -1,29 +1,25 @@
 package com.d208.codespeed.ui.mypage.update_user
 
-import android.app.Activity
 import android.app.AlertDialog
-import android.content.Intent
 import android.content.res.ColorStateList
 import android.net.Uri
-import android.provider.MediaStore.Images
-import android.util.Log
 import android.view.View
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.widget.Toolbar
 import androidx.core.content.ContextCompat
 import androidx.core.widget.addTextChangedListener
 import androidx.fragment.app.viewModels
-import androidx.loader.content.CursorLoader
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.navArgs
 import com.d208.codespeed.R
 import com.d208.codespeed.databinding.FragmentUpdateUserBinding
 import com.d208.codespeed.ui.base.BaseFragment
-import com.d208.codespeed.util.PermissionUtil
-import com.d208.codespeed.util.gallery.FileSize
-import com.gun0912.tedpermission.PermissionListener
+import com.d208.codespeed.util.gallery.ProfileImageFile
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.*
 import java.io.File
+import java.io.IOException
 
 private const val TAG = "코스_UpdateUserFragment"
 
@@ -36,16 +32,7 @@ class UpdateUserFragment: BaseFragment<FragmentUpdateUserBinding, UpdateUserView
 
     private val args: UpdateUserFragmentArgs by navArgs()
 
-    companion object{
-        private var instance: UpdateUserFragment? = null
-        fun getInstance(): UpdateUserFragment? {
-            return instance
-        }
-    }
-
     override fun initStartView() {
-        instance = this
-
         with(binding){
             vm = viewModel
             onClickListener = viewModel
@@ -130,17 +117,6 @@ class UpdateUserFragment: BaseFragment<FragmentUpdateUserBinding, UpdateUserView
         }
     }
 
-    // 이미지 절대경로 가져오기
-    private fun getPath(uri: Uri): String{
-        val data = arrayOf(Images.Media.DATA)
-        val cursorLoader = CursorLoader(requireContext(), uri, data, null, null, null)
-        val cursor = cursorLoader.loadInBackground()!!
-        val idx = cursor.getColumnIndexOrThrow(Images.Media.DATA)
-        cursor.moveToFirst()
-
-        return cursor.getString(idx)
-    }
-
     // 닉네임 중복체크 완료한 상태라면 버튼 활성화
     private fun changeBtnState(){
         viewModel.nicknameState.observe(viewLifecycleOwner){
@@ -221,7 +197,7 @@ class UpdateUserFragment: BaseFragment<FragmentUpdateUserBinding, UpdateUserView
         dialog.apply {
             setItems(menuItems) { dialogInterface, dialogPos ->
                 if (dialogPos != 0) {  // 프로필 수정
-                    requestPermission()
+                    openGallery()
                 } else {  // 기본으로 변경
                     viewModel.apply {
                         if(
@@ -240,57 +216,38 @@ class UpdateUserFragment: BaseFragment<FragmentUpdateUserBinding, UpdateUserView
         }
     }
 
-    // 갤러리 불러오기
+    // 사진 선택기 열기 (저장소 권한 필요 없음)
     private fun openGallery(){
-        val intent = Intent(Intent.ACTION_PICK)
-        intent.setDataAndType(Images.Media.EXTERNAL_CONTENT_URI, "image/*")
-        result.launch(intent)
+        pickImage.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
     }
 
     // 이미지 uri 받아오기
-    private val result = registerForActivityResult(
-        ActivityResultContracts.StartActivityForResult()
-    ){
-        if (it.resultCode == Activity.RESULT_OK){
-            val uri = it.data!!.data
-            if (uri != null){
-                viewModel.setBasicProfileState(false)
-                setImg(uri)
-                chkNicknameStateAndChangeBtn()
-            }
+    private val pickImage = registerForActivityResult(
+        ActivityResultContracts.PickVisualMedia()
+    ){ uri ->
+        if (uri != null){
+            setImg(uri)
         }
     }
 
     // 이미지뷰에 이미지 띄우기
     private fun setImg(uri: Uri){
-        //val fileSize = FileSize
-        if (!FileSize.getFileSize(uri)){
-            viewModel.setProfileImg(null)
-            toastMessage(
-                resources.getString(
-                    R.string.title_big_img_size
-                )
-            )
-        } else{
+        viewLifecycleOwner.lifecycleScope.launch {
+            val image = try {
+                ProfileImageFile.copyFrom(requireContext(), uri)
+            } catch (e: IOException) {
+                toastMessage(resources.getString(R.string.title_again))
+                return@launch
+            }
+
             viewModel.apply {
-                setProfileImg(
-                    File(getPath(uri))
-                )
-                setOriginalProfileImg(null)
+                setBasicProfileState(false)
+                setProfileImg(image)
+                if (image != null) setOriginalProfileImg(null)
             }
+            if (image == null) toastMessage(resources.getString(R.string.title_big_img_size))
+            chkNicknameStateAndChangeBtn()
         }
-    }
-
-    // 미디어 접근권한
-    private fun requestPermission(){
-        PermissionUtil.getGalleryPermission(object : PermissionListener {
-            override fun onPermissionGranted() {
-                openGallery()
-            }
-
-            override fun onPermissionDenied(deniedPermissions: MutableList<String>?) {
-            }
-        })
     }
 
     // toolBar 설정
