@@ -22,7 +22,7 @@ android {
     compileSdk 33
 
     defaultConfig {
-        minSdk 21
+        minSdk 26
         targetSdk 33
 
         buildConfigField "String", "API_BASE_URL", "\"${apiBaseUrl}\""
