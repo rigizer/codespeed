@@ -102,11 +102,11 @@ CREATE TABLE IF NOT EXISTS "member"
 INSERT INTO "member" ("id", "profile_img", "created_at", "updated_at", "email", "exp"
                      , "fcm_token", "is_leave", "level", "nickname"
                      , "provider", "role")
-VALUES (1, 'https://s3.profileimage.com', 1681949307, 1681949307, 'rigizer@gmail.com', 50
-       , 'fIJP1A4CSMqznr9F3l0l8t:APA91bHxFF6uVqxzeVOnDjJkamMHsPIp8LF', 0, 2, '코드스피드'
+VALUES (1, 'https://s3.profileimage.com', 1681949307, 1681949307, 'tester1@example.com', 50
+       , 'test-fcm-token', 0, 2, '코드스피드'
        , 1, 0),
-       (2, 'https://s3.profileimage.com', 1681949307, 1681949307, 'ssafy8th.gumi@gmail.com', 50
-       , 'fIJP1A4CSMqznr9F3l0l8t:APA91bHxFF6uVqxzeVOnDjJkamMHsPIp8LF', 0, 2, '싸피'
+       (2, 'https://s3.profileimage.com', 1681949307, 1681949307, 'tester2@example.com', 50
+       , 'test-fcm-token', 0, 2, '싸피'
        , 0, 0);
 -- 테이블 coredb.question 구조 내보내기
 CREATE TABLE IF NOT EXISTS "question"

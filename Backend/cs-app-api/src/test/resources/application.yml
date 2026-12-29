@@ -3,7 +3,7 @@ server:
 
 spring:
   jwt:
-    key: REMOVED
+    key: test-dummy-value
     live:
       atk: 12096000000 # 2WN
       rtk: 12096000000  #2주
@@ -57,7 +57,7 @@ spring:
     redis:
       host: redisdb
       port: 6379
-      password: REMOVED
+      password: test-dummy-value
 
 #logging:
 #  config: classpath:log4j2.yml
@@ -69,17 +69,17 @@ custom:
 openai:
   chatgpt:
     api-url: https://api.openai.com/v1/chat/completions
-    api-key: REMOVED
+    api-key: test-dummy-value
     model: gpt-3.5-turbo
 
 cloud:
   aws:
     s3:
-      bucket: codespeed
-      base-url: https://codespeed.s3.ap-northeast-2.amazonaws.com/
+      bucket: test-bucket
+      base-url: https://test-bucket.s3.ap-northeast-2.amazonaws.com/
     credentials:
-      access-key: REMOVED
-      secret-key: REMOVED
+      access-key: test-dummy-value
+      secret-key: test-dummy-value
     region:
       static: ap-northeast-2
       auto: false
@@ -89,9 +89,9 @@ cloud:
     clova:
       api-url: https://naveropenapi.apigw.ntruss.com/tts-premium/v1/tts
       credentials:
-        client-id: REMOVED
-        client-secret: REMOVED
+        client-id: test-dummy-value
+        client-secret: test-dummy-value
 
 login:
   google:
-    client-id: 621081073614-aoelt536phk3cbmjg1iko08k7god1fln.apps.googleusercontent.com
+    client-id: test-dummy-value
