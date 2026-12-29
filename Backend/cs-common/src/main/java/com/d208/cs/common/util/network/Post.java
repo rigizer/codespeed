@@ -2,7 +2,6 @@ package com.d208.cs.common.util.network;
 
 import org.apache.hc.client5.http.classic.methods.HttpPost;
 import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
-import org.apache.hc.client5.http.impl.classic.HttpClients;
 import org.apache.hc.core5.http.HttpEntity;
 import org.apache.hc.client5.http.entity.UrlEncodedFormEntity;
 import org.apache.hc.core5.http.HttpStatus;
@@ -80,7 +79,7 @@ public class Post {
         }
 
         // 응답을 모두 읽은 뒤 연결을 닫는다
-        try (CloseableHttpClient httpclient = HttpClients.createDefault()) {
+        try (CloseableHttpClient httpclient = HttpClientFactory.create()) {
             httpclient.execute(httpPost, response -> {
                 HttpEntity entity = response.getEntity();
                 this.responseCode = response.getCode();
