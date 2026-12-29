@@ -19,7 +19,7 @@ import org.slf4j.LoggerFactory;
 public class PostRequestTest {
     private final Logger logger = LoggerFactory.getLogger(this.getClass());
 
-    private final String MODEL = "gpt-3.5-turbo";
+    private final String MODEL = "gpt-6-luna";
 
     private final String API_KEY = System.getenv("OPENAI_API_KEY");
     private final String content = "안녕";
