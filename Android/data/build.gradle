@@ -2,7 +2,7 @@ plugins {
     id 'com.android.library'
     id 'org.jetbrains.kotlin.android'
     id 'com.google.dagger.hilt.android'
-    id 'kotlin-kapt'
+    alias libs.plugins.ksp
 }
 
 Properties properties = new Properties()
@@ -67,5 +67,5 @@ dependencies {
     androidTestImplementation libs.android.test.junit
     androidTestImplementation libs.android.test.espresso
 
-    kapt libs.hilt.compiler
+    ksp libs.hilt.compiler
 }

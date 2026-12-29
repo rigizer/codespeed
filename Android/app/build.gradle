@@ -6,7 +6,8 @@ plugins {
     id 'com.google.firebase.crashlytics'
     id 'androidx.navigation.safeargs.kotlin'
     id 'kotlin-parcelize'
-    id 'kotlin-kapt'
+    id 'kotlin-kapt' // 데이터 바인딩의 @BindingAdapter 처리에 필요
+    alias libs.plugins.ksp
 }
 
 Properties properties = new Properties()
@@ -118,9 +119,8 @@ dependencies {
 
     // official library (hilt,glide)
     implementation libs.hilt
-    kapt libs.hilt.compiler
+    ksp libs.hilt.compiler
     implementation libs.glide
-    kapt libs.glide.compiler
 
     // lottie
     implementation libs.lottie
