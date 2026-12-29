@@ -28,29 +28,19 @@ public class FCMNotificationService {
         memberRepository.findAll().forEach(member -> {
             log.info("[Message Send] {} / {}", member.getEmail(), member.getNickname());
 
-            new Thread(new Runnable() {
-                private Member member;
-
-                public Runnable init(Member member) {
-                    this.member = member;
-                    return this;
+            new Thread(() -> {
+                try {
+                    sendNotificationByToken(
+                        FCMNotificationRequestDTO.builder()
+                            .member(member)
+                            .title(title)
+                            .body(body)
+                            .build()
+                    );
+                } catch (RuntimeException e){
+                    log.error(e.getMessage());
                 }
-
-                @Override
-                public void run() {
-                    try {
-                        sendNotificationByToken(
-                            FCMNotificationRequestDTO.builder()
-                                .member(member)
-                                .title(title)
-                                .body(body)
-                                .build()
-                        );
-                    } catch (RuntimeException e){
-                        log.error(e.getMessage());
-                    }
-                }
-            }.init(member)).start();
+            }).start();
         });
 
         log.info("커스텀 알림 전송 종료");
@@ -62,9 +52,7 @@ public class FCMNotificationService {
             throw new IllegalStateException("Firebase 서비스 계정 키가 설정되지 않아 알림을 보낼 수 없습니다.");
         }
 
-        Member member = memberRepository.findById(requestDTO.getMember().getId()).orElseThrow(() -> {
-            throw new NoSuchElementException("해당 유저가 존재하지 않습니다.");
-        });
+        Member member = memberRepository.findById(requestDTO.getMember().getId()).orElseThrow(() -> new NoSuchElementException("해당 유저가 존재하지 않습니다."));
 
         if (StringUtils.isNotNullOrEmpty(member.getFcmToken().trim())) {
             Notification notification = Notification.builder()
