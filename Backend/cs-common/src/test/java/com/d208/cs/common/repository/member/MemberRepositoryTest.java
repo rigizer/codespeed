@@ -26,11 +26,11 @@ public class MemberRepositoryTest {
     @Test
     public void test() {
         Member member = new Member();
-        member.setEmail("ssafy8th.gumi@gmail.com");
+        member.setEmail("tester2@example.com");
         member.setProvider(Provider.GOOGLE);
         member.setRole(Role.ROLE_USER);
         member.setNickname("코드스피드");
-        member.setFcmToken("fIJP1A4CSMqznr9F3l0l8t:APA91bHxFF6uVqxzeVOnDjJkamMHsPIp8LF");
+        member.setFcmToken("test-fcm-token");
         member.setProfileImg("");
 
         member = memberRepository.save(member);
@@ -40,6 +40,6 @@ public class MemberRepositoryTest {
         });
         logger.debug("member: {}", findMember);
 
-        assertEquals(findMember.getEmail(), "ssafy8th.gumi@gmail.com");
+        assertEquals(findMember.getEmail(), "tester2@example.com");
     }
 }

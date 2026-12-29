@@ -10,6 +10,7 @@ import com.google.firebase.messaging.Message;
 import com.google.firebase.messaging.Notification;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Service;
 
 import java.util.NoSuchElementException;
@@ -18,7 +19,7 @@ import java.util.NoSuchElementException;
 @Service
 @RequiredArgsConstructor
 public class FCMNotificationService {
-    private final FirebaseMessaging firebaseMessaging;
+    private final ObjectProvider<FirebaseMessaging> firebaseMessagingProvider;
     private final MemberRepository memberRepository;
 
     public void sendAllNotificationByToken(String title, String body) {
@@ -56,6 +57,11 @@ public class FCMNotificationService {
     }
 
     public String sendNotificationByToken(FCMNotificationRequestDTO requestDTO) {
+        FirebaseMessaging firebaseMessaging = firebaseMessagingProvider.getIfAvailable();
+        if (firebaseMessaging == null) {
+            throw new IllegalStateException("Firebase 서비스 계정 키가 설정되지 않아 알림을 보낼 수 없습니다.");
+        }
+
         Member member = memberRepository.findById(requestDTO.getMember().getId()).orElseThrow(() -> {
             throw new NoSuchElementException("해당 유저가 존재하지 않습니다.");
         });
