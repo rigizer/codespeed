@@ -309,7 +309,12 @@ root 계정으로는 access key를 만들지 마세요.
 
 **앱 1.5에서는 구글 로그인 버튼이 숨겨져 있습니다.** 버튼을 다시 켜거나 서버의 구글 로그인 API를 시험할 때만 진행하세요.
 
-같은 Google Cloud 프로젝트에 클라이언트 두 개를 만듭니다. 6장의 Firebase 프로젝트를 그대로 써도 됩니다.
+앱은 Credential Manager로 구글 계정을 고르고, 받은 ID 토큰을 서버가 확인합니다. **같은 Google Cloud 프로젝트**에 클라이언트 두 종류가 모두 필요합니다. 6장의 Firebase 프로젝트를 그대로 써도 됩니다.
+
+| 종류 | 역할 | 등록할 값 |
+|---|---|---|
+| Web application | ID 토큰을 받을 대상. 앱과 서버에 이 클라이언트 ID를 넣음 | 이름만 입력 |
+| Android | 요청한 앱이 우리 앱인지 패키지 이름과 서명으로 확인 | 패키지 이름, 서명 키의 SHA-1 |
 
 1. Google Cloud 콘솔의 **Google Auth Platform** 에서 **GET STARTED** 를 누르고 앱 이름, 지원 이메일, **Audience**, 연락처를 입력합니다. 일반 구글 계정으로 로그인하려면 **External** 을 고릅니다.
 2. **Clients > CREATE CLIENT** 에서 **Web application** 을 만듭니다. 리디렉션 URI는 입력하지 않아도 됩니다.
@@ -319,13 +324,19 @@ root 계정으로는 access key를 만들지 마세요.
    keytool -list -v -alias androiddebugkey -keystore ~/.android/debug.keystore
    ```
 
-디버그 키는 PC마다 다르므로 SHA-1도 개발자마다 등록하고, release 키는 Android 클라이언트를 따로 만듭니다. 이름, 이메일, 프로필만 요청하므로 테스트 사용자를 등록할 필요는 없습니다.
+Android 클라이언트는 서명 키마다 따로 만듭니다.
+
+- **디버그 키**: PC마다 다르므로 개발자마다 등록합니다.
+- **release 키**: [9장](#9-android-앱-설정과-release-서명)에서 만든 키스토어의 SHA-1을 등록합니다. `keytool -list -v -alias upload -keystore release.jks`로 확인합니다.
+- **Play 앱 서명 키**: Play에서 받은 앱은 Google이 관리하는 키로 서명됩니다. Play Console의 앱 서명 화면에 있는 **앱 서명 키 인증서** 의 SHA-1도 등록합니다.
+
+이름, 이메일, 프로필만 요청하므로 테스트 사용자를 등록할 필요는 없습니다.
 
 **넣는 위치**: **웹 클라이언트 ID** 를 백엔드의 `GOOGLE_CLIENT_ID`와 앱의 `google.client.id`에 똑같이 넣습니다. Android 클라이언트 ID와 웹 클라이언트의 Client Secret은 어디에도 넣지 않습니다.
 
-앱이 쓰는 Google Sign-In for Android는 지원이 중단되었고 `play-services-auth` 22.0.0에서 제거되었습니다. 버튼을 다시 켤 때는 [Credential Manager](https://developer.android.com/identity/sign-in/legacy-gsi-migration)로 옮기는 것이 좋습니다.
+`google.client.id`가 비어 있거나 Android 클라이언트의 패키지 이름, SHA-1이 앱과 다르면 구글 로그인에 실패합니다. 버튼은 `Android/app/src/main/res/layout/fragment_login.xml`에 주석으로 남아 있습니다.
 
-문서: [클라이언트 관리](https://support.google.com/cloud/answer/15549257), [테스트 사용자 기준](https://support.google.com/cloud/answer/15549945), [SHA-1 확인](https://developers.google.com/android/guides/client-auth)
+문서: [Credential Manager로 구글 로그인 구현](https://developer.android.com/identity/sign-in/credential-manager-siwg-implementation), [클라이언트 만들기 실습](https://codelabs.developers.google.com/sign-in-with-google-android), [클라이언트 관리](https://support.google.com/cloud/answer/15549257), [테스트 사용자 기준](https://support.google.com/cloud/answer/15549945), [SHA-1 확인](https://developers.google.com/android/guides/client-auth)
 
 ## 9. Android 앱 설정과 release 서명
 
