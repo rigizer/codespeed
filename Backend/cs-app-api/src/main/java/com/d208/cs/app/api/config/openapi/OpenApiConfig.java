@@ -32,7 +32,6 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 /**
  * API 문서의 공통 부분. API마다 다른 내용은 컨트롤러가 구현하는 {@code *Api} 인터페이스에 적는다.
@@ -48,7 +47,6 @@ public class OpenApiConfig {
     private static final String ERROR_RESPONSE = "ErrorResponse";
     private static final String UNAUTHORIZED = "Unauthorized";
     private static final String JSON = org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
-    private static final String MULTIPART = org.springframework.http.MediaType.MULTIPART_FORM_DATA_VALUE;
     private static final long TIMESTAMP = 1767000000000L;
 
     @Bean
@@ -81,10 +79,6 @@ public class OpenApiConfig {
 
     private static void customize(Operation operation, boolean isPublic) {
         ApiResponses responses = operation.getResponses();
-        if (operation.getRequestBody() != null && operation.getRequestBody().getContent().containsKey(MULTIPART)) {
-            // 주소는 JSON도 받게 되어 있지만 파트를 읽으므로 실제로는 multipart만 처리한다
-            operation.getRequestBody().getContent().keySet().retainAll(Set.of(MULTIPART));
-        }
         if (hasTypedInput(operation)) {
             addMessage(responses, HttpStatus.BAD_REQUEST, "요청 형식이 올바르지 않습니다");
         }

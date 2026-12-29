@@ -52,6 +52,7 @@ public interface MemberApi {
     @ApiResponse(responseCode = "400", description = "닉네임은 한글, 영문, 숫자로 8자까지 쓸 수 있습니다 / 지원하지 않는 이미지 형식입니다")
     @ApiResponse(responseCode = "404", description = "회원정보를 찾을 수 없습니다.")
     @ApiResponse(responseCode = "409", description = "이미 사용 중인 닉네임입니다")
+    @ApiResponse(responseCode = "415", description = "지원하지 않는 요청 형식입니다")
     @ApiResponse(responseCode = "500", description = "파일 업로드에 실패했습니다 / 파일을 처리할 수 없습니다. 파일 크기를 확인해 주세요")
     DataResponseDTO<Boolean> changeProfile(
             @Parameter(hidden = true) MemberDetails memberDetails,
