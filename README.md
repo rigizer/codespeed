@@ -170,9 +170,22 @@ Docker와 Docker Compose가 필요합니다. Java는 컨테이너 안에서 쓰�
    ```
 
 - 외부 서비스 키는 비워 두어도 서버가 뜨고, 해당 기능만 동작하지 않습니다. 앱에서 로그인하려면 `KAKAO_APP_ID`가 필요합니다. 발급 방법은 [키 발급 가이드](docs/KEYS.md)에 있습니다.
-- API 문서는 `.env`에 `SWAGGER_ENABLED=true`를 넣고 `docker compose up -d`를 다시 실행하면 <http://localhost:8081/api/v1/swagger-ui/index.html>에서 볼 수 있습니다. 운영에서는 켜지 마세요.
+- API 문서(Swagger)는 기본으로 꺼져 있습니다. 보는 방법은 [API 문서](#api-문서)에 있습니다.
 - 새 DB에는 면접 질문과 퀴즈가 들어 있지 않습니다. 모의 면접과 퀴즈를 쓰려면 데이터를 직접 넣어야 합니다.
 - 이미 데이터가 있는 DB에 적용할 때는 [`Backend/db/unique-constraints.sql`](Backend/db/unique-constraints.sql)의 안내를 먼저 따르세요.
+
+### API 문서
+
+1. `.env`에 `SWAGGER_ENABLED=true`를 넣고 `Backend`에서 다시 실행합니다.
+
+   ```bash
+   docker compose up -d
+   ```
+
+2. <http://localhost:8081/api/v1/swagger-ui/index.html>을 엽니다.
+3. 자물쇠가 있는 API를 호출하려면 **Authorize** 를 누르고 `accessToken` 칸에 토큰을 넣습니다. `Bearer`는 붙이지 않습니다. 토큰은 로그인 API(`/members/kakao-login`) 응답의 `accessToken`이며 30분 뒤 만료됩니다.
+
+토큰을 재발급하는 `/members/reissue`만 `refreshToken` 칸의 값을 씁니다. 운영 서버에서는 API 문서를 켜지 마세요.
 
 ## Android 앱 빌드
 
