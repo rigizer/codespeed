@@ -13,6 +13,7 @@ import com.d208.cs.common.exception.ServiceException;
 import com.d208.cs.common.repository.category.CategoryRepository;
 import com.d208.cs.common.repository.member.MemberRepository;
 import com.d208.cs.common.repository.question.AnswerRepository;
+import com.d208.cs.common.repository.question.IdCount;
 import com.d208.cs.common.repository.question.QuestionBookmarkRepository;
 import com.d208.cs.common.repository.question.QuestionLikeRepository;
 import com.d208.cs.common.repository.question.QuestionRepository;
@@ -22,6 +23,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.TypeMismatchException;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -29,7 +31,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Arrays;
 import java.util.List;
-import java.util.Optional;
+import java.util.Map;
+import java.util.Set;
 
 @Slf4j
 @Service
@@ -77,30 +80,7 @@ public class QuestionService implements BoardServiceWithFilter {
                 );
             }
 
-            return questions.map(question -> {
-                int likeCnt = Long.valueOf(questionLikeRepository.countByQuestion(question)).intValue();
-                Optional<QuestionLike> questionLike = questionLikeRepository.findByQuestionAndMember(question, member);
-
-                int bookmarkCnt = Long.valueOf(questionBookmarkRepository.countByQuestion(question)).intValue();
-                Optional<QuestionBookmark> questionBookmark = questionBookmarkRepository.findByQuestionAndMember(question, member);
-
-                int answerCnt = answerRepository.countByQuestion(question);
-
-                return QuestionResponseDTO.builder()
-                        .id(question.getId())
-                        .isWriter(question.getMember().getId() == member.getId())
-                        .memberNickname(question.getMember().getNickname())
-                        .profileImg(question.getMember().getProfileImg())
-                        .categoryId(question.getCategory().getId())
-                        .title(question.getTitle())
-                        .isDeleted(question.isDeleted())
-                        .likeCnt(likeCnt)
-                        .isLike(questionLike.isPresent())
-                        .bookmarkCnt(bookmarkCnt)
-                        .isBookmark(questionBookmark.isPresent())
-                        .answerCnt(answerCnt)
-                        .build();
-            });
+            return toResponses(questions, member);
         } catch (RuntimeException e) {
             throw new ServiceException("글 목록 조회이(가) 실패했습니다", e);
         }
@@ -109,7 +89,7 @@ public class QuestionService implements BoardServiceWithFilter {
     public Page<QuestionResponseDTO> getBookmarkHistory(Member member, int page, int rowPerPage) {
         memberRepository.findById(member.getId()).orElseThrow(() -> new ServiceException(HttpStatus.NOT_FOUND, "해당하는 사용자를 찾을 수 없습니다"));
 
-        return questionRepository.findAllByBookmark(
+        return toResponses(questionRepository.findAllByBookmark(
             member
             ,BoardUtils.pageRequestInit(
                 page
@@ -117,30 +97,40 @@ public class QuestionService implements BoardServiceWithFilter {
                 ,BoardUtils.SORT_BY_ID
                 ,BoardUtils.ORDER_BY_DESC
             )
-        ).map(question -> {
-            int likeCnt = Long.valueOf(questionLikeRepository.countByQuestion(question)).intValue();
-            Optional<QuestionLike> questionLike = questionLikeRepository.findByQuestionAndMember(question, member);
+        ), member);
+    }
 
-            int bookmarkCnt = Long.valueOf(questionBookmarkRepository.countByQuestion(question)).intValue();
-            Optional<QuestionBookmark> questionBookmark = questionBookmarkRepository.findByQuestionAndMember(question, member);
+    private Page<QuestionResponseDTO> toResponses(Page<Question> questions, Member member) {
+        return new PageImpl<>(toResponses(questions.getContent(), member), questions.getPageable(), questions.getTotalElements());
+    }
 
-            int answerCnt = answerRepository.countByQuestion(question);
+    /** 글마다 따로 조회하지 않도록 좋아요, 북마크, 답변 수를 한 번에 가져온다. */
+    private List<QuestionResponseDTO> toResponses(List<Question> questions, Member member) {
+        if (questions.isEmpty()) {
+            return List.of();
+        }
+        Map<Integer, Integer> likeCounts = IdCount.toMap(questionLikeRepository.countByQuestions(questions));
+        Map<Integer, Integer> bookmarkCounts = IdCount.toMap(questionBookmarkRepository.countByQuestions(questions));
+        Map<Integer, Integer> answerCounts = IdCount.toMap(answerRepository.countByQuestions(questions));
+        Set<Integer> liked = questionLikeRepository.findQuestionIdsByMember(questions, member);
+        Set<Integer> bookmarked = questionBookmarkRepository.findQuestionIdsByMember(questions, member);
 
-            return QuestionResponseDTO.builder()
-                    .id(question.getId())
-                    .isWriter(question.getMember().getId() == member.getId())
-                    .memberNickname(question.getMember().getNickname())
-                    .profileImg(question.getMember().getProfileImg())
-                    .categoryId(question.getCategory().getId())
-                    .title(question.getTitle())
-                    .isDeleted(question.isDeleted())
-                    .likeCnt(likeCnt)
-                    .isLike(questionLike.isPresent())
-                    .bookmarkCnt(bookmarkCnt)
-                    .isBookmark(questionBookmark.isPresent())
-                    .answerCnt(answerCnt)
-                    .build();
-        });
+        return questions.stream()
+                .map(question -> QuestionResponseDTO.builder()
+                        .id(question.getId())
+                        .isWriter(question.getMember().getId() == member.getId())
+                        .memberNickname(question.getMember().getNickname())
+                        .profileImg(question.getMember().getProfileImg())
+                        .categoryId(question.getCategory().getId())
+                        .title(question.getTitle())
+                        .isDeleted(question.isDeleted())
+                        .likeCnt(likeCounts.getOrDefault(question.getId(), 0))
+                        .isLike(liked.contains(question.getId()))
+                        .bookmarkCnt(bookmarkCounts.getOrDefault(question.getId(), 0))
+                        .isBookmark(bookmarked.contains(question.getId()))
+                        .answerCnt(answerCounts.getOrDefault(question.getId(), 0))
+                        .build())
+                .toList();
     }
 
     private String setOrderBy(int orderBy) {
@@ -159,28 +149,7 @@ public class QuestionService implements BoardServiceWithFilter {
             throw new ServiceException("삭제된 게시물입니다");
         }
 
-        int likeCnt = Long.valueOf(questionLikeRepository.countByQuestion(question)).intValue();
-        Optional<QuestionLike> questionLike = questionLikeRepository.findByQuestionAndMember(question, member);
-
-        int bookmarkCnt = Long.valueOf(questionBookmarkRepository.countByQuestion(question)).intValue();
-        Optional<QuestionBookmark> questionBookmark = questionBookmarkRepository.findByQuestionAndMember(question, member);
-
-        int answerCnt = answerRepository.countByQuestion(question);
-
-        return QuestionResponseDTO.builder()
-                .id(question.getId())
-                .isWriter(question.getMember().getId() == member.getId())
-                .memberNickname((question.getMember().getNickname()))
-                .profileImg(question.getMember().getProfileImg())
-                .categoryId(question.getCategory().getId())
-                .title(question.getTitle())
-                .isDeleted(question.isDeleted())
-                .likeCnt(likeCnt)
-                .isLike(questionLike.isPresent())
-                .bookmarkCnt(bookmarkCnt)
-                .isBookmark(questionBookmark.isPresent())
-                .answerCnt(answerCnt)
-                .build();
+        return toResponses(List.of(question), member).getFirst();
     }
 
     @Override
@@ -263,15 +232,16 @@ public class QuestionService implements BoardServiceWithFilter {
     }
 
     public boolean questionLike(Member member, int id) {
+        memberRepository.findByIdForUpdate(member.getId()); // 연속으로 눌러도 중복 저장되지 않도록 차례로 처리
         Question question = questionRepository.findById(id).orElseThrow(() -> new ServiceException("존재하지 않는 게시물입니다"));
 
         if (question.isDeleted()) {
             throw new ServiceException("삭제된 게시물입니다");
         }
 
-        Optional<QuestionLike> like = questionLikeRepository.findByQuestionAndMember(question, member);
-        if (like.isPresent()) {
-            questionLikeRepository.delete(like.get());
+        List<QuestionLike> likes = questionLikeRepository.findAllByQuestionAndMember(question, member);
+        if (!likes.isEmpty()) {
+            questionLikeRepository.deleteAll(likes);
 
             return false;
         } else {
@@ -285,15 +255,16 @@ public class QuestionService implements BoardServiceWithFilter {
     }
 
     public boolean questionBookmark(Member member, int id) {
+        memberRepository.findByIdForUpdate(member.getId()); // 연속으로 눌러도 중복 저장되지 않도록 차례로 처리
         Question question = questionRepository.findById(id).orElseThrow(() -> new ServiceException("존재하지 않는 게시물입니다"));
 
         if (question.isDeleted()) {
             throw new ServiceException("삭제된 게시물입니다");
         }
 
-        Optional<QuestionBookmark> bookmark = questionBookmarkRepository.findByQuestionAndMember(question, member);
-        if (bookmark.isPresent()) {
-            questionBookmarkRepository.delete(bookmark.get());
+        List<QuestionBookmark> bookmarks = questionBookmarkRepository.findAllByQuestionAndMember(question, member);
+        if (!bookmarks.isEmpty()) {
+            questionBookmarkRepository.deleteAll(bookmarks);
 
             return false;
         } else {
