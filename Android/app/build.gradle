@@ -11,7 +11,19 @@ plugins {
 }
 
 Properties properties = new Properties()
-properties.load(project.rootProject.file('local.properties').newDataInputStream())
+def localPropertiesFile = project.rootProject.file('local.properties')
+if (localPropertiesFile.exists()) {
+    localPropertiesFile.withInputStream { properties.load(it) }
+}
+
+// 앱 키가 없으면 빈 값으로 빌드하고 경고를 출력한다. (해당 소셜 로그인은 동작하지 않음)
+def appKey = { String name ->
+    def value = properties.getProperty(name)
+    if (!value) {
+        logger.warn("local.properties에 ${name} 값이 없습니다. local.properties.example을 참고하세요.")
+    }
+    return value ?: ''
+}
 
 // release 서명 정보는 local.properties 또는 환경변수에서 읽는다.
 def releaseStoreFile = properties.getProperty('release.store.file') ?: System.getenv('RELEASE_STORE_FILE')
@@ -43,9 +55,9 @@ android {
         versionCode 14
         versionName "1.5"
 
-        resValue "string", "KAKAO_NATIVE_KEY", properties['kakao.native.key']
-        resValue "string", "KAKAO_MANIFEST_KEY", properties['kakao.manifest.key']
-        resValue "string", "GOOGLE_CLIENT_ID" , properties['google.client.id']
+        resValue "string", "KAKAO_NATIVE_KEY", appKey('kakao.native.key')
+        resValue "string", "KAKAO_MANIFEST_KEY", appKey('kakao.manifest.key')
+        resValue "string", "GOOGLE_CLIENT_ID" , appKey('google.client.id')
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
 //        ndk {
