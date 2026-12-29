@@ -30,10 +30,12 @@ public class Member extends BaseEntity {
 
     @NotNull
     @Enumerated(EnumType.STRING)
+    @Column(columnDefinition = "varchar(255)") // 기존 컬럼 타입 유지 (Hibernate 6.2부터 enum 타입으로 생성됨)
     private Provider provider;
 
     @NotNull
     @Enumerated(EnumType.STRING)
+    @Column(columnDefinition = "varchar(255)") // 기존 컬럼 타입 유지 (Hibernate 6.2부터 enum 타입으로 생성됨)
     private Role role;
 
     @Column(length = 500)

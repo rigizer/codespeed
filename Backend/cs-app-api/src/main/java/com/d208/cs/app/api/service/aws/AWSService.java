@@ -1,7 +1,5 @@
 package com.d208.cs.app.api.service.aws;
 
-import com.amazonaws.services.s3.AmazonS3Client;
-import com.amazonaws.services.s3.model.ObjectMetadata;
 import com.d208.cs.app.api.dto.response.amazon.AudioResponseDTO;
 import com.d208.cs.app.api.dto.response.amazon.ImageResponseDTO;
 import com.d208.cs.app.api.dto.response.naver.VoiceResponseDTO;
@@ -14,6 +12,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
+import software.amazon.awssdk.core.sync.RequestBody;
+import software.amazon.awssdk.services.s3.S3Client;
 
 import java.io.File;
 import java.util.UUID;
@@ -23,7 +23,7 @@ import java.util.UUID;
 @Transactional
 @RequiredArgsConstructor
 public class AWSService {
-    private final AmazonS3Client amazonS3Client;
+    private final S3Client s3Client;
     private final AWSS3HistoryRepository awss3HistoryRepository;
 
     @Value("${cloud.aws.s3.bucket}")
@@ -70,13 +70,9 @@ public class AWSService {
             String contentType = "audio/mp3";
             Long size = file.length();
 
-            ObjectMetadata metadata = new ObjectMetadata();
-            metadata.setContentType(contentType);
-            metadata.setContentLength(size);
-            // metadata.setContentLength(file.getInputStream().available());
-
-            amazonS3Client.putObject(bucket, directory + "/" + s3FileName, file);
-            String fileUrl = amazonS3Client.getUrl(bucket, directory + "/" + s3FileName).toString();
+            // 저장 객체의 형식은 SDK 1.x가 mp3 확장자로 추론하던 값을 유지
+            putObject(directory + "/" + s3FileName, "audio/mpeg", RequestBody.fromFile(file));
+            String fileUrl = getUrl(directory + "/" + s3FileName);
 
             historyLog(fileUrl, contentType, size, s3FileName, fileExtension);
 
@@ -101,13 +97,8 @@ public class AWSService {
             String contentType = file.getContentType();
             Long size = file.getSize();
 
-            ObjectMetadata metadata = new ObjectMetadata();
-            metadata.setContentType(contentType);
-            metadata.setContentLength(size);
-            // metadata.setContentLength(file.getInputStream().available());
-
-            amazonS3Client.putObject(bucket, directory + "/" + s3FileName, file.getInputStream(), metadata);
-            String fileUrl = amazonS3Client.getUrl(bucket, directory + "/" + s3FileName).toString();
+            putObject(directory + "/" + s3FileName, contentType, RequestBody.fromInputStream(file.getInputStream(), size));
+            String fileUrl = getUrl(directory + "/" + s3FileName);
 
             historyLog(fileUrl, contentType, size, s3FileName, fileExtension);
 
@@ -116,6 +107,14 @@ public class AWSService {
             e.printStackTrace();
             throw new RuntimeException("AWS S3 파일 업로드 실패");
         }
+    }
+
+    private void putObject(String key, String contentType, RequestBody requestBody) {
+        s3Client.putObject(request -> request.bucket(bucket).key(key).contentType(contentType), requestBody);
+    }
+
+    private String getUrl(String key) {
+        return s3Client.utilities().getUrl(request -> request.bucket(bucket).key(key)).toString();
     }
 
     private void historyLog(String fileUrl, String contentType, Long size, String name, String extensions) {

@@ -3,7 +3,7 @@ package com.d208.cs.common.network;
 import com.d208.cs.common.util.HTTPUtils;
 import com.d208.cs.common.util.network.Get;
 import com.d208.cs.common.util.network.Header;
-import org.apache.http.HttpStatus;
+import org.apache.hc.core5.http.HttpStatus;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.slf4j.Logger;

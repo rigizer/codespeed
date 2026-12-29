@@ -3,15 +3,13 @@ server:
 
   servlet:
     context-path: /api/v1
+
+spring:
+  servlet:
     encoding:
       charset: UTF-8
       enabled: true
       force: true
-
-spring:
-  mvc:
-    pathmatch:
-      matching-strategy: ant_path_matcher
 
   datasource:
     driver-class-name: org.mariadb.jdbc.Driver
@@ -22,6 +20,9 @@ spring:
     batchdb:
       url: jdbc:mariadb://${DB_HOST:localhost}:${DB_PORT:3306}/batchdb
 
+
+  jackson:
+    use-jackson2-defaults: true # 업그레이드 전과 같은 JSON 변환 규칙 유지
 
   jpa:
     hibernate:
