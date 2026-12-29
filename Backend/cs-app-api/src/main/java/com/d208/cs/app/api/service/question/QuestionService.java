@@ -9,6 +9,7 @@ import com.d208.cs.common.entity.member.Member;
 import com.d208.cs.common.entity.question.Question;
 import com.d208.cs.common.entity.question.QuestionBookmark;
 import com.d208.cs.common.entity.question.QuestionLike;
+import com.d208.cs.common.exception.ServiceException;
 import com.d208.cs.common.repository.category.CategoryRepository;
 import com.d208.cs.common.repository.member.MemberRepository;
 import com.d208.cs.common.repository.question.AnswerRepository;
@@ -22,12 +23,12 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.TypeMismatchException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Arrays;
 import java.util.List;
-import java.util.NoSuchElementException;
 import java.util.Optional;
 
 @Slf4j
@@ -101,12 +102,12 @@ public class QuestionService implements BoardServiceWithFilter {
                         .build();
             });
         } catch (RuntimeException e) {
-            throw new RuntimeException("글 목록 조회이(가) 실패했습니다");
+            throw new ServiceException("글 목록 조회이(가) 실패했습니다", e);
         }
     }
 
     public Page<QuestionResponseDTO> getBookmarkHistory(Member member, int page, int rowPerPage) {
-        memberRepository.findById(member.getId()).orElseThrow(() -> new NoSuchElementException("해당하는 사용자를 찾을 수 없습니다"));
+        memberRepository.findById(member.getId()).orElseThrow(() -> new ServiceException(HttpStatus.NOT_FOUND, "해당하는 사용자를 찾을 수 없습니다"));
 
         return questionRepository.findAllByBookmark(
             member
@@ -152,10 +153,10 @@ public class QuestionService implements BoardServiceWithFilter {
 
     @Override
     public QuestionResponseDTO getDetail(Member member, int id) {
-        Question question = questionRepository.findById(id).orElseThrow(() -> new NullPointerException("존재하지 않는 게시물입니다"));
+        Question question = questionRepository.findById(id).orElseThrow(() -> new ServiceException("존재하지 않는 게시물입니다"));
 
         if (question.isDeleted()) {
-            throw new RuntimeException("삭제된 게시물입니다");
+            throw new ServiceException("삭제된 게시물입니다");
         }
 
         int likeCnt = Long.valueOf(questionLikeRepository.countByQuestion(question)).intValue();
@@ -187,7 +188,7 @@ public class QuestionService implements BoardServiceWithFilter {
         if (!(board instanceof QuestionRequestDTO data)) {
             throw new TypeMismatchException("올바른 타입이(가) 아닙니다", QuestionRequestDTO.class);
         }
-        Category category = categoryRepository.findById(data.getCategoryId()).orElseThrow(() -> new NullPointerException("존재하지 않는 카테고리입니다"));
+        Category category = categoryRepository.findById(data.getCategoryId()).orElseThrow(() -> new ServiceException("존재하지 않는 카테고리입니다"));
 
         try {
             Question question = new Question();
@@ -199,7 +200,7 @@ public class QuestionService implements BoardServiceWithFilter {
 
             return question.getId();
         } catch (RuntimeException e) {
-            throw new RuntimeException("글 저장이(가) 실패했습니다");
+            throw new ServiceException("글 저장이(가) 실패했습니다", e);
         }
     }
 
@@ -208,10 +209,10 @@ public class QuestionService implements BoardServiceWithFilter {
         if (!(board instanceof QuestionRequestDTO data)) {
             throw new TypeMismatchException("올바른 타입이(가) 아닙니다", QuestionRequestDTO.class);
         }
-        Category category = categoryRepository.findById(data.getCategoryId()).orElseThrow(() -> new NullPointerException("존재하지 않는 카테고리입니다"));
-        Question question = questionRepository.findById(data.getQuestionId()).orElseThrow(() -> new NullPointerException("존재하지 않는 게시물입니다"));
+        Category category = categoryRepository.findById(data.getCategoryId()).orElseThrow(() -> new ServiceException("존재하지 않는 카테고리입니다"));
+        Question question = questionRepository.findById(data.getQuestionId()).orElseThrow(() -> new ServiceException("존재하지 않는 게시물입니다"));
         if (member.getId() != question.getMember().getId()) {
-            throw new RuntimeException("작성자가 아닙니다");
+            throw new ServiceException("작성자가 아닙니다");
         }
 
         try {
@@ -222,21 +223,21 @@ public class QuestionService implements BoardServiceWithFilter {
 
             return question.getId();
         } catch (RuntimeException e) {
-            throw new RuntimeException("글 수정이(가) 실패했습니다");
+            throw new ServiceException("글 수정이(가) 실패했습니다", e);
         }
     }
 
     @Override
     public void delete(Member member, int id) {
-        Question question = questionRepository.findById(id).orElseThrow(() -> new NullPointerException("존재하지 않는 게시물입니다"));
+        Question question = questionRepository.findById(id).orElseThrow(() -> new ServiceException("존재하지 않는 게시물입니다"));
         if (member.getId() != question.getMember().getId()) {
-            throw new RuntimeException("작성자가 아닙니다");
+            throw new ServiceException("작성자가 아닙니다");
         }
 
         try {
             questionRepository.delete(question);
         } catch (RuntimeException e) {
-            throw new RuntimeException("글 삭제이(가) 실패했습니다");
+            throw new ServiceException("글 삭제이(가) 실패했습니다", e);
         }
     }
 
@@ -245,12 +246,12 @@ public class QuestionService implements BoardServiceWithFilter {
         try {
             categories = categoryRepository.findAll(Sort.by(Sort.Direction.ASC, "id"));
         } catch (RuntimeException e) {
-            throw new RuntimeException("카테고리 조회 중 오류가 발생했습니다");
+            throw new ServiceException("카테고리 조회 중 오류가 발생했습니다", e);
         }
 
         return categories.stream()
                 .map(category -> {
-                    Question question = questionRepository.bestQuestionByCategoryId(category.getId()).orElseThrow(() -> new RuntimeException("카테고리별 베스트 질문 조회 중 오류가 발생했습니다"));
+                    Question question = questionRepository.bestQuestionByCategoryId(category.getId()).orElseThrow(() -> new ServiceException("카테고리별 베스트 질문 조회 중 오류가 발생했습니다"));
 
                     return BestQuestionResponseDTO.builder()
                             .questionId(question.getId())
@@ -262,10 +263,10 @@ public class QuestionService implements BoardServiceWithFilter {
     }
 
     public boolean questionLike(Member member, int id) {
-        Question question = questionRepository.findById(id).orElseThrow(() -> new NullPointerException("존재하지 않는 게시물입니다"));
+        Question question = questionRepository.findById(id).orElseThrow(() -> new ServiceException("존재하지 않는 게시물입니다"));
 
         if (question.isDeleted()) {
-            throw new RuntimeException("삭제된 게시물입니다");
+            throw new ServiceException("삭제된 게시물입니다");
         }
 
         Optional<QuestionLike> like = questionLikeRepository.findByQuestionAndMember(question, member);
@@ -284,10 +285,10 @@ public class QuestionService implements BoardServiceWithFilter {
     }
 
     public boolean questionBookmark(Member member, int id) {
-        Question question = questionRepository.findById(id).orElseThrow(() -> new NullPointerException("존재하지 않는 게시물입니다"));
+        Question question = questionRepository.findById(id).orElseThrow(() -> new ServiceException("존재하지 않는 게시물입니다"));
 
         if (question.isDeleted()) {
-            throw new RuntimeException("삭제된 게시물입니다");
+            throw new ServiceException("삭제된 게시물입니다");
         }
 
         Optional<QuestionBookmark> bookmark = questionBookmarkRepository.findByQuestionAndMember(question, member);

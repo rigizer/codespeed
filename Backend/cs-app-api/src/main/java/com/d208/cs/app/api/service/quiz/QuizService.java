@@ -7,6 +7,7 @@ import com.d208.cs.common.entity.member.Member;
 import com.d208.cs.common.entity.quiz.Quiz;
 import com.d208.cs.common.entity.quiz.QuizPlayHistory;
 import com.d208.cs.common.entity.quiz.QuizSolveHistory;
+import com.d208.cs.common.exception.ServiceException;
 import com.d208.cs.common.repository.member.MemberRepository;
 import com.d208.cs.common.repository.quiz.QuizPlayHistoryRepository;
 import com.d208.cs.common.repository.quiz.QuizRepository;
@@ -14,12 +15,12 @@ import com.d208.cs.common.repository.quiz.QuizSolveHistoryRepository;
 import com.d208.cs.common.util.member.MemberUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.NoSuchElementException;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -48,7 +49,7 @@ public class QuizService {
                 ).toList();
 
         if (quizList.size() < 10) {
-            throw new RuntimeException("데이터베이스에 퀴즈 데이터가 부족해 랜덤 문제를 생성할 수 없습니다");
+            throw new ServiceException("데이터베이스에 퀴즈 데이터가 부족해 랜덤 문제를 생성할 수 없습니다");
         }
 
         return quizList;
@@ -68,7 +69,7 @@ public class QuizService {
         for (QuizRequestDTO q: quizData) {
             int memberAnswer = q.getMemberAnswer();
 
-            Quiz quiz = quizRepository.findById(q.getQuizId()).orElseThrow(() -> new NoSuchElementException("퀴즈 ID에 해당하는 데이터를 찾을 수 없습니다"));
+            Quiz quiz = quizRepository.findById(q.getQuizId()).orElseThrow(() -> new ServiceException(HttpStatus.NOT_FOUND, "퀴즈 ID에 해당하는 데이터를 찾을 수 없습니다"));
 
             boolean isCorrect = quiz.isAnswer() == (memberAnswer == 1 ? true : false);
             if (isCorrect) {

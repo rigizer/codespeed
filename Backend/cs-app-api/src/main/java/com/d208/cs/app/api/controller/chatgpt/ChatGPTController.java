@@ -3,6 +3,7 @@ package com.d208.cs.app.api.controller.chatgpt;
 import com.d208.cs.app.api.dto.DataResponseDTO;
 import com.d208.cs.app.api.dto.response.chatgpt.ChatGPTResponseDTO;
 import com.d208.cs.app.api.service.chatgpt.ChatGPTService;
+import com.d208.cs.common.exception.ServiceException;
 import com.d208.cs.common.util.StringUtils;
 import com.d208.cs.common.util.network.BaseResponse;
 import io.swagger.v3.oas.annotations.Operation;
@@ -34,7 +35,7 @@ public class ChatGPTController {
     })
     public DataResponseDTO<?> chatgpt(@PathVariable(name = "content") String content) {
         if (StringUtils.isNullOrEmpty(content.trim())) {
-            throw new RuntimeException("질의문이 없습니다");
+            throw new ServiceException("질의문이 없습니다");
         }
 
         String comment = chatGPTService.chatgpt(content);

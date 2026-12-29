@@ -3,6 +3,7 @@ package com.d208.cs.app.api.controller.naver;
 import com.d208.cs.app.api.dto.DataResponseDTO;
 import com.d208.cs.app.api.dto.response.naver.VoiceResponseDTO;
 import com.d208.cs.app.api.service.naver.NaverService;
+import com.d208.cs.common.exception.ServiceException;
 import com.d208.cs.common.util.StringUtils;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -31,7 +32,7 @@ public class NaverController {
     })
     public DataResponseDTO<?> clovaVoice(@PathVariable(name = "content") String content) {
         if (StringUtils.isNullOrEmpty(content.trim())) {
-            throw new RuntimeException("음성 생성 문구이(가) 없습니다");
+            throw new ServiceException("음성 생성 문구이(가) 없습니다");
         }
 
         VoiceResponseDTO voice = naverService.clovaVoice(content);

@@ -8,10 +8,10 @@ import lombok.*;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class LoginRequestDTO {
 
-    @NotNull
+    @NotNull(message = "로그인 정보가 없습니다")
     private String accessToken;
 
-    @NotNull
+    @NotNull(message = "알림 토큰이 없습니다")
     private String fcmToken;
 
     @Builder

@@ -12,6 +12,7 @@ import com.d208.cs.app.api.service.MemberService;
 import com.d208.cs.app.api.service.aws.AWSService;
 import com.d208.cs.common.entity.member.Member;
 import com.d208.cs.common.exception.RejoinNotAllowedException;
+import com.d208.cs.common.exception.ServiceException;
 import com.d208.cs.common.repository.member.MemberRepository;
 import com.d208.cs.common.repository.redis.RedisDao;
 import com.d208.cs.common.type.Provider;
@@ -268,7 +269,7 @@ public class MemberServiceImpl implements MemberService {
      */
     @Override
     public DataResponseDTO<?> getMemberInfo(Member member) {
-        Member foundMember = memberRepository.findById(member.getId()).orElseThrow(() -> new NoSuchElementException("회원정보를 찾을 수 없습니다."));
+        Member foundMember = memberRepository.findById(member.getId()).orElseThrow(() -> new ServiceException(HttpStatus.NOT_FOUND, "회원정보를 찾을 수 없습니다."));
         MemberInfoResponseDTO memberInfoResponseDTO = new MemberInfoResponseDTO(foundMember);
         return DataResponseDTO.builder()
                 .data(memberInfoResponseDTO)
