@@ -63,8 +63,8 @@
   </tr>
   <tr>
     <td align="center" valign="top">
-      <img src="docs/images/07-interview-result.png" width="240" alt="면접 결과 화면: 표정 점수와 AI 채점 결과"><br>
-      <b>면접 결과</b><br>표정 점수와 AI 채점 결과
+      <img src="docs/images/07-interview-history.png" width="240" alt="모의 면접 내역 화면: 날짜별 표정 점수와 AI 채점 결과"><br>
+      <b>모의 면접 내역</b><br>날짜별 표정 점수와 AI 채점 결과
     </td>
     <td align="center" valign="top">
       <img src="docs/images/08-quiz.png" width="240" alt="OX 퀴즈 화면: 제한 시간 60초 안에 O 또는 X 선택"><br>
