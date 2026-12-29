@@ -1,7 +1,8 @@
 ## 라이브러리 버전
 [versions]
 
-kotlin = "1.8.0"
+kotlin = "2.3.21"
+ksp = "2.3.16"
 
 # androidx
 androidx-core = "1.7.0"
@@ -12,22 +13,22 @@ androidx-test-espresso = "3.5.0"
 androidx_navigation_version = "2.5.0"
 androidx_fragment_version = "1.5.0"
 androidx_lifecycle_extension_version = "2.2.0"
-navigation_safe_args_version = "2.4.2"
-databinding = "7.3.1"
+navigation_safe_args_version = "2.9.8"
+databinding = "8.13.2"
 
 # android
 android-material = "1.7.0"
-android-library = "7.3.0"
-android-application = "7.3.0"
+android-library = "8.13.2"
+android-application = "8.13.2"
 
 # junit
 junit = "4.13.2"
 
 # hilt
-hilt = "2.44"
+hilt = "2.58"
 
 # retrofit
-retrofit = "2.9.0"
+retrofit = "2.12.0"
 okhttp3 = "4.10.0"
 
 # kakao
@@ -43,11 +44,11 @@ circle_image_view_version = "3.1.0"
 
 # google
 google_auth_version = "20.4.1"
-google_service_version = "4.3.15"
+google_service_version = "4.4.4"
 firebase_version = "31.2.3"
 firebase_cloud_storage_version = "20.1.0"
 firebase_crashlytics_version = "18.3.5"
-firebase_crashlytics_gradle_version = "2.9.4"
+firebase_crashlytics_gradle_version = "3.0.8"
 mlkit_version = "17.1.0"
 
 # glide
@@ -55,7 +56,6 @@ glide_version = "4.13.0"
 
 # lottie
 lottie_version = "5.2.0"
-lottie_dialog_version = "v1.0.2"
 
 # CameraX
 camerax_version = "1.1.0-beta01"
@@ -147,14 +147,12 @@ google-gson = { module = "com.google.code.gson:gson", version.ref = "gson_versio
 
 # Glide (이미지 프로세스 라이브러리)
 glide = { module = "com.github.bumptech.glide:glide", version.ref = "glide_version" }
-glide-compiler = { module = "com.github.bumptech.glide:compiler", version.ref = "glide_version" }
 
 # MLKit (파이어베이스 얼굴 인식)
 mlkit = { module = "com.google.android.gms:play-services-mlkit-face-detection", version.ref = "mlkit_version" }
 
 # lottie
 lottie = { module = "com.airbnb.android:lottie", version.ref = "lottie_version" }
-lottie-dialog = { module = "com.github.LordSaac:ProgressLottieIGB", version.ref = "lottie_dialog_version" }
 
 # MPAndroidChart
 mp-chart = { module = "com.github.PhilJay:MPAndroidChart", version.ref = "mp_chart_version" }
@@ -191,6 +189,7 @@ camerax = ["camera-core", "camera-camera2", "camera-lifecycle", "camera-video", 
 
 ## 안드로이드 플러그인 (프로젝트 단위의 gradle에 적용)
 [plugins]
+ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 kotlin = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 android_library = { id = "com.android.library", version.ref = "android-library" }
 android_application = { id = "com.android.application", version.ref = "android-application" }
