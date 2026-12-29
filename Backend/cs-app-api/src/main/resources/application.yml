@@ -3,42 +3,49 @@ server:
 
   servlet:
     context-path: /api/v1
-    encoding:
-      charset: UTF-8
-      enabled: true
-      force: true
 
 spring:
-  #  빈 정의를 덮어쓰도록 허용하는 방법
-  #  임시 대책이기 때문에 근본대책 필요
-  profiles:
-    active: local # 기본 환경을 prod로 셋팅 local 개발할때는 local로 바꾸세요.
+  datasource:
+    driver-class-name: org.mariadb.jdbc.Driver
+    url: jdbc:mariadb://${DB_HOST:localhost}:${DB_PORT:3306}/coredb
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD}
 
   jwt:
-    key: REMOVED
+    key: ${JWT_KEY}
     live:
       atk : 1800000 # 30분
       rtk : 1209600000  #2주
+  jackson:
+    use-jackson2-defaults: true # 업그레이드 전과 같은 JSON 변환 규칙 유지
   jpa:
     open-in-view: false # Lazy loading을 사용하기 위해 Session을 Controller까지 유지하는 옵션
     hibernate:
-      ddl-auto: update
+      ddl-auto: ${DDL_AUTO:update} # 운영에서는 validate 권장
     properties:
       hibernate:
-        format_sql: true #To beautify or pretty print the SQL
+        format_sql: ${SHOW_SQL:false} #To beautify or pretty print the SQL
+        default_batch_fetch_size: 100 # 목록의 작성자 등을 한 번에 조회
         type:
           preferred_uuid_jdbc_type: CHAR # UUID 타입을 CHAR 타입으로 매핑
-        show_sql: true #show sql
+        show_sql: ${SHOW_SQL:false} #show sql
     # 어플리케이션 실행 시점에서 데이터베이스 연결이 아직 준비되지 않았더라도 예외가 발생 안함. 어플리케이션 안전성과 신뢰성 높임
     defer-datasource-initialization: true
-  mvc:
-    pathmatch:
-      matching-strategy: ant_path_matcher
   sql:
     init:
       mode: always
 
   servlet:
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
     multipart:
       max-file-size: 10MB
       max-request-size: 10MB
@@ -50,19 +57,20 @@ logging:
 openai:
   chatgpt:
     api-url: https://api.openai.com/v1/chat/completions
-    api-key: REMOVED
-    model: gpt-3.5-turbo
+    api-key: ${OPENAI_API_KEY:}
+    model: ${OPENAI_MODEL:gpt-6-luna}
+    max-completion-tokens: 2000 # 추론 토큰 포함. 답은 한 단어지만 너무 낮으면 추론 중에 끊겨 답이 비게 됨
 
 cloud:
   aws:
     s3:
-      bucket: codespeed
-      base-url: https://codespeed.s3.ap-northeast-2.amazonaws.com/
+      bucket: ${AWS_S3_BUCKET:}
+      base-url: https://${cloud.aws.s3.bucket}.s3.${cloud.aws.region.static}.amazonaws.com/
     credentials:
-      access-key: REMOVED
-      secret-key: REMOVED
+      access-key: ${AWS_S3_ACCESS_KEY:}
+      secret-key: ${AWS_S3_SECRET_KEY:}
     region:
-      static: ap-northeast-2
+      static: ${AWS_S3_REGION:ap-northeast-2}
       auto: false
     stack:
       auto: false
@@ -70,12 +78,38 @@ cloud:
     clova:
       api-url: https://naveropenapi.apigw.ntruss.com/tts-premium/v1/tts
       credentials:
-        client-id: REMOVED
-        client-secret: REMOVED
+        client-id: ${NAVER_CLOVA_CLIENT_ID:}
+        client-secret: ${NAVER_CLOVA_CLIENT_SECRET:}
+
+springdoc:
+  api-docs:
+    enabled: ${SWAGGER_ENABLED:false}
+  swagger-ui:
+    enabled: ${SWAGGER_ENABLED:false}
+    tags-sorter: alpha
+  default-produces-media-type: application/json
+  default-consumes-media-type: application/json
+  override-with-generic-response: false # 오류 응답은 OpenApiConfig와 *Api 인터페이스에 적음
+
+interview:
+  max-answers: 3 # 한 번에 채점하는 답변 수
+  max-answer-length: 500 # 이보다 긴 답변은 잘라서 채점하고 저장
+
+# 회원별 외부 API 호출 제한
+rate-limit:
+  interview: # 면접 결과 제출
+    limit: ${INTERVIEW_HOURLY_LIMIT:20}
+    window: 1h
+  tts: # 새 음성 생성. 이미 만든 음성은 세지 않음
+    limit: ${TTS_HOURLY_LIMIT:60}
+    window: 1h
 
 login:
+  kakao:
+    api-url: https://kapi.kakao.com
+    app-id: ${KAKAO_APP_ID:} # 비어 있으면 카카오 로그인을 거부
   google:
-    client-id: 621081073614-aoelt536phk3cbmjg1iko08k7god1fln.apps.googleusercontent.com
+    client-id: ${GOOGLE_CLIENT_ID:}
 
 member:
-  basic-profile-url: https://codespeed.s3.ap-northeast-2.amazonaws.com/image/ic_profile_default.png
+  basic-profile-url: ${cloud.aws.s3.base-url}image/ic_profile_default.png

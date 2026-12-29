@@ -13,26 +13,20 @@ import java.util.Optional;
 
 @Repository
 public interface QuestionRepository extends JpaRepository<Question, Integer>, QuestionQRepository {
+    // 목록의 좋아요순(QuestionQRepositoryImpl.likeCount)과 같은 기준. 좋아요 수가 같으면 최신 글을 고른다.
     @Query(value = """
         SELECT
             q.*
         FROM question AS q
-        WHERE q.id = (
+        WHERE q.is_deleted = false
+            AND q.category_id = :categoryId
+        ORDER BY (
             SELECT
-                t.id
-            FROM (
-                SELECT
-                    q.id, q.created_at
-                FROM question AS q
-                LEFT JOIN question_like AS ql
-                    ON q.id = ql.question_id
-                WHERE q.is_deleted = false
-                    AND q.category_id = :categoryId
-                GROUP BY q.id
-            ) AS t
-            ORDER BY t.created_at DESC, t.id DESC
-            LIMIT 1
-        )
+                COUNT(DISTINCT ql.member_id)
+            FROM question_like AS ql
+            WHERE ql.question_id = q.id
+        ) DESC, q.id DESC
+        LIMIT 1
     """
     ,nativeQuery = true)
     Optional<Question> bestQuestionByCategoryId(int categoryId);

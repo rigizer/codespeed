@@ -3,11 +3,14 @@ package com.d208.cs.common.network;
 import com.d208.cs.common.util.HTTPUtils;
 import com.d208.cs.common.util.network.Get;
 import com.d208.cs.common.util.network.Header;
-import org.apache.http.HttpStatus;
+import org.apache.hc.core5.http.HttpStatus;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+// 외부 API를 호출하므로 EXTERNAL_API_TEST=true 일 때만 실행
+@EnabledIfEnvironmentVariable(named = "EXTERNAL_API_TEST", matches = "true")
 public class GetRequestTest {
     private final Logger logger = LoggerFactory.getLogger(this.getClass());
 

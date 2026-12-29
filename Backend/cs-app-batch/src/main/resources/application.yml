@@ -3,35 +3,34 @@ server:
 
   servlet:
     context-path: /api/v1
+
+spring:
+  servlet:
     encoding:
       charset: UTF-8
       enabled: true
       force: true
 
-spring:
-  mvc:
-    pathmatch:
-      matching-strategy: ant_path_matcher
-
   datasource:
     driver-class-name: org.mariadb.jdbc.Driver
-    url: jdbc:mariadb://localhost:3306/coredb
-    username: root
-    password: REMOVED
+    url: jdbc:mariadb://${DB_HOST:localhost}:${DB_PORT:3306}/coredb
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
 
     batchdb:
-      url: jdbc:mariadb://localhost:3306/batchdb
+      url: jdbc:mariadb://${DB_HOST:localhost}:${DB_PORT:3306}/batchdb
 
-  profiles:
-    active: local # 기본 환경을 prod로 셋팅 local 개발할때는 local로 바꾸세요.
+
+  jackson:
+    use-jackson2-defaults: true # 업그레이드 전과 같은 JSON 변환 규칙 유지
 
   jpa:
     hibernate:
-      ddl-auto: update
+      ddl-auto: ${DDL_AUTO:update} # 운영에서는 validate 권장
     properties:
       hibernate:
-        format_sql: true #To beautify or pretty print the SQL
-        show_sql: true #show sql
+        format_sql: ${SHOW_SQL:false} #To beautify or pretty print the SQL
+        show_sql: ${SHOW_SQL:false} #show sql
 
   batch:
     job:
@@ -40,11 +39,14 @@ spring:
       isolation-level-for-create: default
   data:
     redis:
-      host: localhost
-      port: 6379
-      password: REMOVED
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD}
 
 custom:
   path:
     upload-images: '/var/lib/images'
 
+firebase:
+  send-threads: 8 # 동시에 보내는 알림 수
+  credentials-path: ${FIREBASE_CREDENTIALS_PATH:} # 비어 있으면 알림 전송 비활성화

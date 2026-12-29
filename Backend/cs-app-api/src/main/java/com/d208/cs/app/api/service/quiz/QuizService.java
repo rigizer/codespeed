@@ -7,6 +7,7 @@ import com.d208.cs.common.entity.member.Member;
 import com.d208.cs.common.entity.quiz.Quiz;
 import com.d208.cs.common.entity.quiz.QuizPlayHistory;
 import com.d208.cs.common.entity.quiz.QuizSolveHistory;
+import com.d208.cs.common.exception.ServiceException;
 import com.d208.cs.common.repository.member.MemberRepository;
 import com.d208.cs.common.repository.quiz.QuizPlayHistoryRepository;
 import com.d208.cs.common.repository.quiz.QuizRepository;
@@ -14,15 +15,12 @@ import com.d208.cs.common.repository.quiz.QuizSolveHistoryRepository;
 import com.d208.cs.common.util.member.MemberUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.NoSuchElementException;
-import java.util.concurrent.atomic.AtomicInteger;
-import java.util.concurrent.atomic.AtomicReference;
-import java.util.stream.Collectors;
 
 import static com.d208.cs.common.util.member.MemberUtils.QUIZ_EXP;
 
@@ -31,6 +29,8 @@ import static com.d208.cs.common.util.member.MemberUtils.QUIZ_EXP;
 @Transactional
 @RequiredArgsConstructor
 public class QuizService {
+    private static final int QUIZ_COUNT = 10; // 한 번에 출제하는 문제 수
+
     private final QuizRepository quizRepository;
     private final QuizPlayHistoryRepository quizPlayHistoryRepository;
     private final QuizSolveHistoryRepository quizSolveHistoryRepository;
@@ -46,16 +46,24 @@ public class QuizService {
                         .answer(i.isAnswer() ? 1 : 0)
                         .comment(i.getComment())
                         .build()
-                ).collect(Collectors.toList());
+                ).toList();
 
-        if (quizList.size() < 10) {
-            throw new RuntimeException("데이터베이스에 퀴즈 데이터가 부족해 랜덤 문제를 생성할 수 없습니다");
+        if (quizList.size() < QUIZ_COUNT) {
+            throw new ServiceException("데이터베이스에 퀴즈 데이터가 부족해 랜덤 문제를 생성할 수 없습니다");
         }
 
         return quizList;
     }
 
     public QuizResultResponseDTO quizResult(Member member, List<QuizRequestDTO> quizData) {
+        long distinctQuizzes = quizData.stream().map(QuizRequestDTO::getQuizId).distinct().count();
+        if (quizData.size() > QUIZ_COUNT || distinctQuizzes != quizData.size()) {
+            throw new ServiceException(HttpStatus.BAD_REQUEST, "퀴즈 결과가 올바르지 않습니다");
+        }
+
+        // 동시에 제출해도 경험치가 유실되지 않도록 최신 회원 정보를 잠그고 바꾼다
+        member = memberRepository.findByIdForUpdate(member.getId())
+                .orElseThrow(() -> new ServiceException(HttpStatus.NOT_FOUND, "회원정보를 찾을 수 없습니다."));
         int currentLevel = member.getLevel();
         int currentExp = member.getExp();
 
@@ -69,9 +77,7 @@ public class QuizService {
         for (QuizRequestDTO q: quizData) {
             int memberAnswer = q.getMemberAnswer();
 
-            Quiz quiz = quizRepository.findById(q.getQuizId()).orElseThrow(() -> {
-                throw new NoSuchElementException("퀴즈 ID에 해당하는 데이터를 찾을 수 없습니다");
-            });
+            Quiz quiz = quizRepository.findById(q.getQuizId()).orElseThrow(() -> new ServiceException(HttpStatus.NOT_FOUND, "퀴즈 ID에 해당하는 데이터를 찾을 수 없습니다"));
 
             boolean isCorrect = quiz.isAnswer() == (memberAnswer == 1 ? true : false);
             if (isCorrect) {
@@ -87,7 +93,6 @@ public class QuizService {
         }
 
         MemberUtils.setIncreasedExp(member, correctCnt * QUIZ_EXP);
-        memberRepository.save(member);
 
         return QuizResultResponseDTO.builder()
                 .correctCnt(correctCnt)
