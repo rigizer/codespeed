@@ -4,6 +4,7 @@ import com.d208.cs.app.api.dto.response.amazon.AudioResponseDTO;
 import com.d208.cs.app.api.dto.response.amazon.ImageResponseDTO;
 import com.d208.cs.app.api.dto.response.naver.VoiceResponseDTO;
 import com.d208.cs.common.entity.amazon.AWSS3History;
+import com.d208.cs.common.exception.ServiceException;
 import com.d208.cs.common.repository.amazon.AWSS3HistoryRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -59,7 +60,7 @@ public class AWSService {
     // File Upload
     private String fileUpload(String directory, File file) {
         if (file == null) {
-            throw new NullPointerException("정상적인 파일 형태가 아닙니다");
+            throw new ServiceException("정상적인 파일 형태가 아닙니다");
         }
 
         try {
@@ -78,15 +79,14 @@ public class AWSService {
 
             return fileUrl;
         } catch (Exception e) {
-            e.printStackTrace();
-            throw new RuntimeException("AWS S3 파일 업로드 실패");
+            throw new ServiceException("AWS S3 파일 업로드 실패", e);
         }
     }
 
     // Multipart Upload
     private String fileUpload(String directory, MultipartFile file) {
         if (file == null) {
-            throw new NullPointerException("정상적인 파일 형태가 아닙니다");
+            throw new ServiceException("정상적인 파일 형태가 아닙니다");
         }
 
         try {
@@ -104,8 +104,7 @@ public class AWSService {
 
             return fileUrl;
         } catch (Exception e) {
-            e.printStackTrace();
-            throw new RuntimeException("AWS S3 파일 업로드 실패");
+            throw new ServiceException("AWS S3 파일 업로드 실패", e);
         }
     }
 

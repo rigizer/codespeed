@@ -3,6 +3,7 @@ package com.d208.cs.app.api.service.naver;
 import com.d208.cs.app.api.dto.response.naver.VoiceResponseDTO;
 import com.d208.cs.app.api.service.aws.AWSService;
 import com.d208.cs.common.entity.naver.NaverClovaHistory;
+import com.d208.cs.common.exception.ServiceException;
 import com.d208.cs.common.repository.naver.NaverClovaHistoryRepository;
 import com.d208.cs.common.util.network.Header;
 import com.d208.cs.common.util.network.Post;
@@ -77,12 +78,12 @@ public class NaverService {
                 System.out.println(post.getResponseCode());
                 System.out.println(post.getReasonPhrase());
 
-                throw new RuntimeException("알 수 없는 통신 오류");
+                throw new ServiceException("알 수 없는 통신 오류");
             }
 
             return getFile(post.getResultInputStream());
         } catch (Exception e) {
-            throw new RuntimeException("통신 오류");
+            throw new ServiceException("통신 오류", e);
         }
     }
 
@@ -93,7 +94,7 @@ public class NaverService {
 
             return f;
         } catch (Exception e) {
-            throw new RuntimeException("파일 생성중 오류가 발생했습니다");
+            throw new ServiceException("파일 생성중 오류가 발생했습니다", e);
         }
     }
 

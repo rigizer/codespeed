@@ -10,6 +10,7 @@ import com.d208.cs.common.entity.interview.Interview;
 import com.d208.cs.common.entity.interview.InterviewPlayHistory;
 import com.d208.cs.common.entity.interview.InterviewSolveHistory;
 import com.d208.cs.common.entity.member.Member;
+import com.d208.cs.common.exception.ServiceException;
 import com.d208.cs.common.repository.interview.InterviewPlayHistoryRepository;
 import com.d208.cs.common.repository.interview.InterviewRepository;
 import com.d208.cs.common.repository.interview.InterviewSolveHistoryRepository;
@@ -19,12 +20,12 @@ import com.d208.cs.common.util.board.BoardUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.NoSuchElementException;
 
 @Slf4j
 @Service
@@ -47,14 +48,14 @@ public class InterviewService {
                 ).toList();
 
         if (interviewList.size() < 3) {
-            throw new RuntimeException("데이터베이스에 인터뷰 문제 데이터가 부족해 랜덤 문제를 생성할 수 없습니다");
+            throw new ServiceException("데이터베이스에 인터뷰 문제 데이터가 부족해 랜덤 문제를 생성할 수 없습니다");
         }
 
         return interviewList;
     }
 
     public List<InterviewResultResponseDTO> interviewResult(Member member, List<InterviewResultRequestDTO> interviewData) {
-        memberRepository.findById(member.getId()).orElseThrow(() -> new NoSuchElementException("존재하지 않는 사용자입니다"));
+        memberRepository.findById(member.getId()).orElseThrow(() -> new ServiceException(HttpStatus.NOT_FOUND, "존재하지 않는 사용자입니다"));
 
         InterviewPlayHistory interviewPlayHistory = new InterviewPlayHistory();
         interviewPlayHistory.setMember(member);
@@ -93,7 +94,7 @@ public class InterviewService {
     }
 
     public Interview getInterview(int interviewId) {
-        return interviewRepository.findById(interviewId).orElseThrow(() -> new NoSuchElementException("해당하는 인터뷰 질문을 찾을 수 없습니다"));
+        return interviewRepository.findById(interviewId).orElseThrow(() -> new ServiceException(HttpStatus.NOT_FOUND, "해당하는 인터뷰 질문을 찾을 수 없습니다"));
     }
 
     private boolean getMemberAnswerIsCorrect(String interviewQuestion, String memberAnswer) {
@@ -120,7 +121,7 @@ public class InterviewService {
     }
 
     public Page<InterviewPlayResponseDTO> getInterviewHistory(Member member, int page, int rowPerPage) {
-        memberRepository.findById(member.getId()).orElseThrow(() -> new NoSuchElementException("존재하지 않는 사용자입니다"));
+        memberRepository.findById(member.getId()).orElseThrow(() -> new ServiceException(HttpStatus.NOT_FOUND, "존재하지 않는 사용자입니다"));
 
         return interviewPlayHistoryRepository.findAllByMember(
                 member
