@@ -73,7 +73,8 @@ API 서버를 바꾸려면 같은 화면의 **Variables** 탭에 `API_BASE_URL`�
 - **versionCode**: 파일에 적힌 값에 실행번호를 더해 자동으로 높인다. 예: `14 + 12 = 26`. 로컬 빌드는 파일의 값을 그대로 쓴다.
   - 파일의 값을 낮추지 않는다. 워크플로 파일의 이름을 바꾸면 실행번호가 1부터 다시 시작하므로, 그때는 파일의 값을 마지막 릴리스의 versionCode 이상으로 올린다.
   - Play Console에 로컬 빌드를 직접 올릴 때는 이미 올린 값보다 크게 `VERSION_CODE_OFFSET` 환경변수를 지정한다.
-- **빌드용 JDK**: `Android/.java-version`. Android Gradle Plugin을 올려 필요한 JDK가 바뀌면 함께 바꾼다.
+- **빌드용 JDK**: `Android/.java-version`(현재 17). Android Gradle Plugin을 올려 필요한 JDK가 바뀌면 함께 바꾼다.
+- **Android SDK**: 필요한 SDK 플랫폼(`platforms;android-37.2`)과 Build Tools(`36.0.0`)가 없으면 빌드 중에 Android Gradle Plugin이 자동으로 받는다. `compileSdk`를 올려도 워크플로는 고치지 않아도 된다.
 
 ## 실패했을 때
 

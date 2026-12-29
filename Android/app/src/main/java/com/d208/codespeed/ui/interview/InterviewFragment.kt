@@ -71,7 +71,7 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding, InterviewViewMo
 
     override fun onStop() {
         super.onStop()
-        speechRecognizer?.destroy()
+        releaseSpeech()
         releaseVoice()
     }
 
@@ -209,7 +209,7 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding, InterviewViewMo
         CoroutineScope(Dispatchers.Main).launch {
             withContext(Dispatchers.Main) {
                 Log.d(TAG, "setQuestionMode: $speechRecognizer")
-                speechRecognizer?.destroy()
+                releaseSpeech()
                 speechSb.setLength(0) // STT 문자열 초기화
                 binding.apply {
                     val questionNum = viewModel.questionNum.plus(1)
@@ -281,7 +281,7 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding, InterviewViewMo
                         cameraManager!!.stopCamera()
                     }
                     viewInterviewBlack.visibility = View.VISIBLE
-                    speechRecognizer?.destroy()
+                    releaseSpeech()
                     toastMessage("답변 시간이 종료되었습니다.\n계속해서 다음 문제를 진행해주세요.")
                 }
             }.start()
@@ -369,6 +369,13 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding, InterviewViewMo
 
     // 음성인식 초기화 (SpeechRecognizer)
     private fun initSpeech() {
+        releaseSpeech()
+        // 음성 인식 서비스가 없는 기기에서는 연결과 해제 모두 실패하므로 만들지 않음
+        if (!SpeechRecognizer.isRecognitionAvailable(requireContext())) {
+            toastMessage(getString(R.string.content_error_recognition_unavailable))
+            return
+        }
+
         speechIntent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
         speechIntent.putExtra(
             RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM
@@ -381,6 +388,11 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding, InterviewViewMo
         speechRecognizer = SpeechRecognizer.createSpeechRecognizer(requireContext())
         speechRecognizer?.setRecognitionListener(recognitionListener)
         speechRecognizer?.startListening(speechIntent)
+    }
+
+    private fun releaseSpeech() {
+        speechRecognizer?.destroy()
+        speechRecognizer = null
     }
 
     // 음성 인식 리스너 등록

@@ -210,8 +210,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="20dp"
-                android:text="@string/title_app_info_version_content"
-                android:textColor="@color/emerald_400"/>
+                android:textColor="@color/emerald_400"
+                tools:text="V 1.0" />
         </LinearLayout>
 
         <View
