@@ -9,6 +9,8 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 
 import java.util.List;
 
@@ -27,5 +29,5 @@ public interface QuizApi {
     @ApiResponse(responseCode = "404", description = "퀴즈 ID에 해당하는 데이터를 찾을 수 없습니다 / 회원정보를 찾을 수 없습니다.")
     DataResponseDTO<QuizResultResponseDTO> quizResult(
             @Parameter(hidden = true) MemberDetails memberDetails,
-            List<QuizRequestDTO> quizData);
+            List<@NotNull(message = "퀴즈 결과가 올바르지 않습니다") @Valid QuizRequestDTO> quizData);
 }
