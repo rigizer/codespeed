@@ -14,9 +14,7 @@ import software.amazon.awssdk.core.exception.SdkException;
 import software.amazon.awssdk.core.sync.RequestBody;
 import software.amazon.awssdk.services.s3.S3Client;
 
-import java.io.File;
 import java.io.IOException;
-import java.nio.file.Files;
 import java.util.UUID;
 
 @Service
@@ -43,13 +41,7 @@ public class AWSService {
                 .build();
     }
 
-    public VoiceResponseDTO voiceUpload(File file) {
-        byte[] mp3;
-        try {
-            mp3 = Files.readAllBytes(file.toPath());
-        } catch (IOException e) {
-            throw new ServiceException("파일 업로드에 실패했습니다", e);
-        }
+    public VoiceResponseDTO voiceUpload(byte[] mp3) {
         return VoiceResponseDTO.builder()
                 .voiceUrl(upload("audio", mp3, "mp3", "audio/mpeg"))
                 .build();

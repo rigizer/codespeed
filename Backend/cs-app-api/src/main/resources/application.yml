@@ -58,6 +58,7 @@ openai:
     api-url: https://api.openai.com/v1/chat/completions
     api-key: ${OPENAI_API_KEY:}
     model: ${OPENAI_MODEL:gpt-6-luna}
+    max-completion-tokens: 2000 # 추론 토큰 포함. 답은 한 단어지만 너무 낮으면 추론 중에 끊겨 답이 비게 됨
 
 cloud:
   aws:
@@ -78,6 +79,19 @@ cloud:
       credentials:
         client-id: ${NAVER_CLOVA_CLIENT_ID:}
         client-secret: ${NAVER_CLOVA_CLIENT_SECRET:}
+
+interview:
+  max-answers: 3 # 한 번에 채점하는 답변 수
+  max-answer-length: 500 # 이보다 긴 답변은 잘라서 채점하고 저장
+
+# 회원별 외부 API 호출 제한
+rate-limit:
+  interview: # 면접 결과 제출
+    limit: ${INTERVIEW_HOURLY_LIMIT:20}
+    window: 1h
+  tts: # 새 음성 생성. 이미 만든 음성은 세지 않음
+    limit: ${TTS_HOURLY_LIMIT:60}
+    window: 1h
 
 login:
   kakao:
