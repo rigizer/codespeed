@@ -429,7 +429,6 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding, InterviewViewMo
 
                 speechSb.append("${matches[0]} ")
                 speechRecognizer?.startListening(speechIntent)
-                Log.d(TAG, "onResults: $speechSb")
             }
 
             override fun onPartialResults(partialResults: Bundle?) {
