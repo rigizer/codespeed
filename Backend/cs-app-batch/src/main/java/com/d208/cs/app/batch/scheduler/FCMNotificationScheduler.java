@@ -39,29 +39,19 @@ public class FCMNotificationScheduler {
         memberRepository.findAll().forEach(member -> {
             log.info("[Message Send] {} / {}", member.getEmail(), member.getNickname());
 
-            new Thread(new Runnable() {
-                private Member member;
-
-                public Runnable init(Member member) {
-                    this.member = member;
-                    return this;
+            new Thread(() -> {
+                try {
+                    fcmNotificationService.sendNotificationByToken(
+                        FCMNotificationRequestDTO.builder()
+                            .member(member)
+                            .title(title)
+                            .body(body)
+                            .build()
+                    );
+                } catch (RuntimeException e){
+                    log.error(e.getMessage());
                 }
-
-                @Override
-                public void run() {
-                    try {
-                        fcmNotificationService.sendNotificationByToken(
-                            FCMNotificationRequestDTO.builder()
-                                .member(member)
-                                .title(title)
-                                .body(body)
-                                .build()
-                        );
-                    } catch (RuntimeException e){
-                        log.error(e.getMessage());
-                    }
-                }
-            }.init(member)).start();
+            }).start();
         });
 
         log.info("오후 9시 정기 알림 전송 종료");

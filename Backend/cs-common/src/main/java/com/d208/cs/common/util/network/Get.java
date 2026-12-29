@@ -5,16 +5,11 @@ import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
 import org.apache.hc.client5.http.impl.classic.HttpClients;
 import org.apache.hc.core5.http.HttpEntity;
 import org.apache.hc.core5.http.io.entity.EntityUtils;
-import lombok.extern.slf4j.Slf4j;
 
-import java.io.BufferedReader;
-import java.io.ByteArrayInputStream;
 import java.io.IOException;
-import java.io.InputStreamReader;
 import java.nio.charset.Charset;
 import java.util.List;
 
-@Slf4j
 public class Get {
     HttpGet httpGet;
     int responseCode;
@@ -77,19 +72,6 @@ public class Get {
     }
 
     public String getResult() {
-        try(BufferedReader in = new BufferedReader(new InputStreamReader(new ByteArrayInputStream(this.responseBody), charset))) {
-            String inputLine;
-            StringBuffer sb = new StringBuffer();
-
-            while ((inputLine = in.readLine()) != null) {
-                sb.append(inputLine);
-            }
-
-            return sb.toString();
-        } catch (Exception e) {
-            e.printStackTrace();
-            log.error(e.getMessage());
-            throw new RuntimeException();
-        }
+        return new String(this.responseBody, charset);
     }
 }
