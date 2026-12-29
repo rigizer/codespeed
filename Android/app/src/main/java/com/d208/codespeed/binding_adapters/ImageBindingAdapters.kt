@@ -75,7 +75,7 @@ object ImageBindingAdapters {
     @BindingAdapter("app:profileImage")
     fun ImageView.bindProfileImage(result: UiState<HomeUserInfoUiModel>){
         when(result){
-            is UiState.Success -> Glide.with(this.context).load(result.data.profileImage.toHttpsUrl()).circleCrop().into(this)
+            is UiState.Success -> Glide.with(this.context).load(result.data.profileImage.toHttpsUrl()).placeholder(R.drawable.ic_profile_default).circleCrop().into(this)
             is UiState.Error -> Glide.with(this.context).load(R.drawable.ic_profile_default).into(this)
             else -> {}
         }
@@ -104,7 +104,7 @@ object ImageBindingAdapters {
     @BindingAdapter("app:myPageProfileImage")
     fun ImageView.bindMyPageProfileImage(result: UiState<MyPageUiModel>?){
         when(result){
-            is UiState.Success -> Glide.with(this.context).load(result.data.profileImage.toHttpsUrl()).circleCrop().into(this)
+            is UiState.Success -> Glide.with(this.context).load(result.data.profileImage.toHttpsUrl()).placeholder(R.drawable.ic_profile_default).circleCrop().into(this)
             is UiState.Error -> Glide.with(this.context).load(R.drawable.ic_profile_default).into(this)
             else -> {}
         }
