@@ -10,6 +10,8 @@ import com.d208.cs.app.api.dto.response.interview.InterviewResultResponseDTO;
 import com.d208.cs.app.api.service.csstudy.CSStudyService;
 import com.d208.cs.app.api.service.interview.InterviewService;
 import com.d208.cs.common.entity.interview.Interview;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -80,7 +82,7 @@ public class InterviewController implements InterviewApi {
     @PostMapping("/result")
     public DataResponseDTO<List<InterviewResultResponseDTO>> interviewResult(
             @AuthenticationPrincipal MemberDetails memberDetails
-            ,@RequestBody List<InterviewResultRequestDTO> interviewResult
+            ,@RequestBody List<@NotNull(message = "면접 결과가 올바르지 않습니다") @Valid InterviewResultRequestDTO> interviewResult
             ) {
         List<InterviewResultResponseDTO> interviewResultResponseDTO = interviewService.interviewResult(memberDetails.getMember(), interviewResult);
 

@@ -9,10 +9,10 @@ import lombok.Setter;
 @Setter
 public class QuizRequestDTO {
     @Schema(description = "퀴즈 ID", example = "1", requiredMode = Schema.RequiredMode.REQUIRED)
-    @NotNull
-    private int quizId;
+    @NotNull(message = "퀴즈 결과가 올바르지 않습니다")
+    private Integer quizId;
 
     @Schema(description = "고른 답 (1: O, 그 밖의 값: X)", example = "1", requiredMode = Schema.RequiredMode.REQUIRED)
-    @NotNull
-    private int memberAnswer;
+    @NotNull(message = "퀴즈 결과가 올바르지 않습니다")
+    private Integer memberAnswer;
 }

@@ -3,6 +3,7 @@ package com.d208.cs.app.api.handler;
 import com.d208.cs.common.exception.ServiceException;
 import com.d208.cs.common.util.network.ErrorResponse;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.MessageSourceResolvable;
 import org.springframework.context.support.DefaultMessageSourceResolvable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -13,6 +14,7 @@ import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.multipart.MultipartException;
 import org.springframework.web.multipart.support.MissingServletRequestPartException;
@@ -55,6 +57,16 @@ public class GlobalControllerExceptionHandler {
         // 메시지는 DTO의 검증 어노테이션에 적은 문구
         String message = e.getBindingResult().getAllErrors().stream()
                 .map(DefaultMessageSourceResolvable::getDefaultMessage)
+                .findFirst()
+                .orElse("요청 값이 올바르지 않습니다");
+        return respond(HttpStatus.BAD_REQUEST, message, e);
+    }
+
+    /** 목록으로 받는 본문은 항목마다 검증하며 예외의 종류가 다르다. */
+    @ExceptionHandler(HandlerMethodValidationException.class)
+    public ResponseEntity<ErrorResponse> handlerMethodValidationException(HandlerMethodValidationException e) {
+        String message = e.getAllErrors().stream()
+                .map(MessageSourceResolvable::getDefaultMessage)
                 .findFirst()
                 .orElse("요청 값이 올바르지 않습니다");
         return respond(HttpStatus.BAD_REQUEST, message, e);
