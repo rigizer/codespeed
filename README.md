@@ -1,7 +1,7 @@
 # 코드스피드 (CodeSpeed)
 
-CS 지식을 익히고, 퀴즈로 확인하고, AI 모의 면접으로 연습하는 기술 면접 준비 Android 앱입니다.
-2023년 4월부터 개발한 팀 프로젝트(S08P31D208)이며, Android 앱과 Spring Boot 서버로 이루어져 있습니다.
+2023년 4월에 팀 프로젝트로 시작한 기술 면접 준비 Android 앱입니다.
+면접 질문에 말로 답하면 AI가 채점하고, CS 지식은 OX 퀴즈로 다질 수 있습니다.
 
 ## 목차
 
@@ -23,16 +23,14 @@ CS 지식을 익히고, 퀴즈로 확인하고, AI 모의 면접으로 연습하
 |---|---|
 | 기술 면접 모아보기 | 네트워크, 운영체제, 데이터베이스, 자료구조, 디자인패턴, 프로그래밍언어 중 하나를 골라 질문과 답을 학습 |
 | 기술 면접 예상 질문 | 질문과 답변을 작성하고 좋아요와 스크랩을 남기는 게시판. 카테고리 필터, 정렬, Best 질문과 Best 답변 제공 |
-| AI 모의 면접 | 무작위 질문 3개를 음성으로 듣고 1분 안에 말로 답변. 답변은 글로 바꿔 AI가 채점하고, 카메라로 표정(웃는 정도)을 분석해 결과를 그래프로 표시 |
+| AI 모의 면접 | 무작위 질문 3개를 음성으로 듣고 1분 안에 말로 답변. AI 채점 결과와 카메라로 분석한 표정(웃는 정도) 점수 제공 |
 | OX 퀴즈 | 무작위 10문제를 풀고 맞힌 만큼 경험치를 얻어 레벨 상승 |
 | 마이페이지 | 레벨과 경험치, 모의 면접 내역, 스크랩 내역, 프로필 수정, 알림 설정 |
 | 푸시 알림 | 매일 21시에 학습 알림 발송 |
 
-로그인은 카카오 계정으로 합니다. 구글 로그인도 구현되어 있지만 앱 1.5에서는 버튼을 숨겨 두었습니다.
+카카오 계정으로 로그인합니다. 앱 1.5에서는 구글 로그인 버튼을 숨겼습니다.
 
 ## 화면
-
-가상 데이터로 Android 에뮬레이터에서 찍은 화면입니다. 면접 결과의 표정 점수는 카메라에 얼굴이 인식되지 않으면 0점으로 나옵니다.
 
 <table>
   <tr>
@@ -141,7 +139,7 @@ flowchart LR
 
 ## 백엔드 실행
 
-Docker와 Docker Compose가 필요합니다. Java는 컨테이너 안에서 쓰므로 따로 설치하지 않아도 됩니다.
+Docker와 Docker Compose가 필요합니다. Java는 설치하지 않아도 됩니다.
 
 1. 설정 파일을 만듭니다.
 
@@ -169,12 +167,13 @@ Docker와 Docker Compose가 필요합니다. Java는 컨테이너 안에서 쓰�
    curl http://localhost:8081/api/v1/test
    ```
 
-- 외부 서비스 키는 비워 두어도 서버가 뜨고, 해당 기능만 동작하지 않습니다. 앱에서 로그인하려면 `KAKAO_APP_ID`가 필요합니다. 발급 방법은 [키 발급 가이드](docs/KEYS.md)에 있습니다.
-- API 문서(Swagger)는 기본으로 꺼져 있습니다. 보는 방법은 [API 문서](#api-문서)에 있습니다.
-- 새 DB에는 면접 질문과 퀴즈가 들어 있지 않습니다. 모의 면접과 퀴즈를 쓰려면 데이터를 직접 넣어야 합니다.
+- 앱에서 로그인하려면 `KAKAO_APP_ID`가 필요합니다. 나머지 [외부 서비스 키](docs/KEYS.md)는 비워 두면 해당 기능만 꺼집니다.
+- 새 DB에는 면접 질문과 퀴즈가 없습니다. 데이터를 직접 넣어야 합니다.
 - 이미 데이터가 있는 DB에 적용할 때는 [`Backend/db/unique-constraints.sql`](Backend/db/unique-constraints.sql)의 안내를 먼저 따르세요.
 
 ### API 문서
+
+Swagger는 기본으로 꺼져 있습니다. **운영 서버에서는 켜지 마세요.**
 
 1. `.env`에 `SWAGGER_ENABLED=true`를 넣고 `Backend`에서 다시 실행합니다.
 
@@ -185,11 +184,11 @@ Docker와 Docker Compose가 필요합니다. Java는 컨테이너 안에서 쓰�
 2. <http://localhost:8081/api/v1/swagger-ui/index.html>을 엽니다.
 3. 자물쇠가 있는 API를 호출하려면 **Authorize** 를 누르고 `accessToken` 칸에 토큰을 넣습니다. `Bearer`는 붙이지 않습니다. 토큰은 로그인 API(`/members/kakao-login`) 응답의 `accessToken`이며 30분 뒤 만료됩니다.
 
-토큰을 재발급하는 `/members/reissue`만 `refreshToken` 칸의 값을 씁니다. 운영 서버에서는 API 문서를 켜지 마세요.
+토큰을 재발급하는 `/members/reissue`만 `refreshToken` 칸의 값을 씁니다.
 
 ## Android 앱 빌드
 
-JDK 17과 Android SDK 37.2(API 37, 마이너 버전 2)가 필요합니다. 앱은 Android 8.0(API 26) 이상에서 설치할 수 있습니다. 버전별로 바뀐 동작과 확인 범위는 [안드로이드 버전별 대응](docs/ANDROID-SDK.md)에 있습니다.
+JDK 17과 Android SDK 37.2(API 37, 마이너 버전 2)가 필요합니다. 앱은 Android 8.0(API 26)부터 설치할 수 있습니다([버전별 대응](docs/ANDROID-SDK.md)).
 
 1. 설정 파일을 만들고 카카오 키를 채웁니다. Android SDK 경로는 `sdk.dir` 또는 `ANDROID_HOME`으로 지정합니다.
 
@@ -207,14 +206,14 @@ JDK 17과 Android SDK 37.2(API 37, 마이너 버전 2)가 필요합니다. 앱�
 
 APK만 만들려면 `./gradlew :app:assembleDebug`를 실행합니다. 결과는 `app/build/outputs/apk/debug/`에 생깁니다.
 
-앱은 기본으로 운영 서버에 접속합니다. PC에 띄운 서버를 쓰려면 다음과 같이 설정하고 다시 빌드합니다. debug 빌드에서만 됩니다.
+앱은 기본으로 운영 서버에 접속합니다. PC에 띄운 서버에는 debug 빌드로만 접속할 수 있습니다. 아래처럼 설정하고 다시 빌드합니다.
 
 ```bash
 adb reverse tcp:8081 tcp:8081
 # local.properties: api.base.url=http://localhost:8081/api/v1/
 ```
 
-키 발급과 release 서명 방법은 [키 발급 가이드](docs/KEYS.md)에 있습니다.
+키 발급과 release 서명: [키 발급 가이드](docs/KEYS.md)
 
 ## 테스트
 
@@ -230,7 +229,7 @@ cd Android
 ./gradlew testDebugUnitTest
 ```
 
-`EXTERNAL_API_TEST=true`를 주면 외부 API 테스트도 실행하며, 네이버 클라우드 요금이 나올 수 있습니다.
+`EXTERNAL_API_TEST=true`를 주면 외부 API 테스트까지 실행합니다. 네이버 클라우드 요금이 나올 수 있습니다.
 
 ## 사용 기술
 
@@ -272,16 +271,14 @@ Lombok, Gson, Apache HttpClient 5, H2(테스트용)의 버전은 Spring Boot가 
 
 ## 역할 분담
 
-커밋 이력과 팀원 확인을 바탕으로 정리했습니다.
-
 | 이름 | 담당 | 주요 작업 |
 |---|---|---|
 | 한재용 ([@rigizer](https://github.com/rigizer)) | 백엔드, 인프라 | 질문·답변 게시판, OX 퀴즈, 모의 면접과 AI 채점, 기술 면접 모아보기 API, 질문 음성 생성, S3 연동, 푸시 알림, Android release 빌드의 카카오 로그인 오류 수정(난독화 규칙) |
-| 권용준 (@ubermen5ch1308) | 백엔드, 인프라 | 멀티모듈 초기 설정, 카카오·구글 로그인, JWT 인증, 회원 정보·프로필·탈퇴 API, 레벨·경험치 계산 |
+| 권용준 ([@ubermen5che](https://github.com/ubermen5che)) | 백엔드, 인프라 | 멀티모듈 초기 설정, 카카오·구글 로그인, JWT 인증, 회원 정보·프로필·탈퇴 API, 레벨·경험치 계산 |
 | 유승우 | Android | 코드 기본 구조 작성 |
-| 장보경 (@jjjjyj4870) | Android | 로그인, 토큰 갱신, 회원 정보 수정·탈퇴, 예상 질문 게시판과 답변, 스크랩 내역, 페이징 |
-| 이민하 (@m0721) | Android | 프로젝트 초기 설정, 모의 면접 카메라와 표정 분석, 면접 내역, 기술 면접 모아보기, 마이페이지, 앱 정보, 푸시 수신 |
-| 조수연 (@josooyeon11) | Android | 홈 화면, OX 퀴즈, 모의 면접 음성 재생·음성 인식·결과 화면, 공통 오류 처리 |
+| 장보경 ([@bo-gyeong](https://github.com/bo-gyeong)) | Android | 로그인, 토큰 갱신, 회원 정보 수정·탈퇴, 예상 질문 게시판과 답변, 스크랩 내역, 페이징 |
+| 이민하 ([@minha721](https://github.com/minha721)) | Android | 프로젝트 초기 설정, 모의 면접 카메라와 표정 분석, 면접 내역, 기술 면접 모아보기, 마이페이지, 앱 정보, 푸시 수신 |
+| 조수연 ([@su6378](https://github.com/su6378)) | Android | 홈 화면, OX 퀴즈, 모의 면접 음성 재생·음성 인식·결과 화면, 공통 오류 처리 |
 
 ## 릴리스
 
@@ -292,7 +289,7 @@ Lombok, Gson, Apache HttpClient 5, H2(테스트용)의 버전은 Spring Boot가 
 | 백엔드 | `be-v<버전>-<실행번호>` | API 서버와 배치 서버의 실행 jar |
 | Android | `aos-v<버전>-<실행번호>` | 서명된 APK |
 
-Android 릴리스에는 GitHub Secrets 등록이 필요합니다. 서버에 자동으로 배포하지는 않습니다.
+Android 릴리스에는 GitHub Secrets 등록이 필요합니다. 서버 배포는 직접 합니다.
 
 ## 문서
 
