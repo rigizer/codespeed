@@ -95,6 +95,10 @@ springdoc:
     enabled: false
   swagger-ui:
     enabled: false
+    tags-sorter: alpha
+  default-produces-media-type: application/json
+  default-consumes-media-type: application/json
+  override-with-generic-response: false
 
 interview:
   max-answers: 3

@@ -8,18 +8,10 @@ import lombok.*;
 @ToString
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class ProfileRequestDTO {
-    @Schema(
-            description = "닉네임",
-            required = true,
-            type = "String"
-    )
+    @Schema(description = "닉네임. 한글, 영문, 숫자 8자 이하. 없거나 지금과 같으면 바꾸지 않음", example = "코드스피드")
     private String nickname;
 
-    @Schema(
-            description = "기본 프로필로 변경 여부",
-            required = true,
-            type = "Boolean"
-    )
+    @Schema(description = "true면 기본 이미지로 변경", example = "false")
     private Boolean isBasicProfile;
 
     @Builder

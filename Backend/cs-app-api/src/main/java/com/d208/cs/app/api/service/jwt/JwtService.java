@@ -86,12 +86,12 @@ public class JwtService {
     }
 
     /** 요청에 쓰인 refresh token이 저장된 값과 같을 때만 access token을 다시 발급한다. 앱이 access token만 저장하므로 refresh token은 바꾸지 않는다. */
-    public DataResponseDTO<?> reissueAtk(Member member, String rtk) {
+    public DataResponseDTO<LoginResponseDTO> reissueAtk(Member member, String rtk) {
         String rtkInRedis = redisDao.getValues(MemberUtils.getRedisKeyForMember(member));
         LoginResponseDTO tokenResDto;
         if (rtkInRedis == null || !rtkInRedis.equals(rtk)) {
             tokenResDto = LoginResponseDTO.builder().isExist(true).build();
-            return DataResponseDTO.builder()
+            return DataResponseDTO.<LoginResponseDTO>builder()
                     .data(tokenResDto)
                     .status(HttpStatus.UNAUTHORIZED.value())
                     .message("refresh token이 만료되었습니다.")
@@ -102,7 +102,7 @@ public class JwtService {
         Subject atkSubject = Subject.atk(member);
         String atk = createToken(atkSubject, atkLive);
         tokenResDto = LoginResponseDTO.builder().accessToken(atk).isExist(true).build();
-        return DataResponseDTO.builder()
+        return DataResponseDTO.<LoginResponseDTO>builder()
                 .data(tokenResDto)
                 .status(HttpStatus.OK.value())
                 .message("access token이 재발급 되었습니다.")
