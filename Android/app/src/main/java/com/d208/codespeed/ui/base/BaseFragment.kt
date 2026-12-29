@@ -75,6 +75,9 @@ abstract class BaseFragment<T : ViewDataBinding, R : BaseViewModel> : Fragment()
      */
     private val mLoadingDialog: LoadingDialogFragment by lazy { LoadingDialogFragment() }
 
+    // 다이얼로그는 비동기로 추가되므로, 추가되기 전에 응답이 와도 닫을 수 있도록 isAdded 대신 직접 기록
+    private var isLoadingDialogShown = false
+
 
     private var toast: Toast? = null
 
@@ -176,12 +179,16 @@ abstract class BaseFragment<T : ViewDataBinding, R : BaseViewModel> : Fragment()
     // 로딩 다이얼로그, 즉 로딩창을 띄워줌.
     // 네트워크가 시작될 때 사용자가 무작정 기다리게 하지 않기 위해 작성.
     private fun showLoadingDialog() {
-        if (!mLoadingDialog.isAdded) mLoadingDialog.show(childFragmentManager, mLoadingDialog.tag)
+        if (isLoadingDialogShown) return
+        isLoadingDialogShown = true
+        mLoadingDialog.show(childFragmentManager, LoadingDialogFragment.TAG)
     }
 
     // 띄워 놓은 로딩 다이얼로그를 없앰.
     private fun dismissLoadingDialog() {
-        if (mLoadingDialog.isAdded) mLoadingDialog.dismiss()
+        if (!isLoadingDialogShown) return
+        isLoadingDialogShown = false
+        childFragmentManager.beginTransaction().remove(mLoadingDialog).commitAllowingStateLoss()
     }
 
     // Toast Message 관련 함수
