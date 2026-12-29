@@ -14,7 +14,7 @@ RUN sh ./gradlew --no-daemon :cs-app-api:bootJar :cs-app-batch:bootJar
 FROM eclipse-temurin:25-jre-noble AS runtime
 RUN useradd --system --uid 10001 --no-create-home app \
     && mkdir /app && chown app /app
-# 로그(backup/log)와 임시 음성 파일을 작업 폴더에 쓴다.
+# 로그(backup/log)를 작업 폴더에 쓴다.
 WORKDIR /app
 USER app
 ENTRYPOINT ["java", "-Duser.timezone=Asia/Seoul", "-jar", "app.jar"]

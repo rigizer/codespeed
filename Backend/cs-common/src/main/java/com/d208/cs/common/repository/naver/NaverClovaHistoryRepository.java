@@ -8,5 +8,5 @@ import java.util.Optional;
 
 @Repository
 public interface NaverClovaHistoryRepository extends JpaRepository<NaverClovaHistory, Integer> {
-    Optional<NaverClovaHistory> findByContent(String content);
+    Optional<NaverClovaHistory> findFirstByContentOrderById(String content);
 }

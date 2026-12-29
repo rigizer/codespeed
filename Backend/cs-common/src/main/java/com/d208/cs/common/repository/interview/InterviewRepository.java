@@ -14,5 +14,7 @@ public interface InterviewRepository extends JpaRepository<Interview, Integer> {
     @Query(value = "SELECT * FROM interview ORDER BY RAND() LIMIT 3", nativeQuery = true)
     List<Interview> findRandomInterview();
 
+    boolean existsByTitle(String title);
+
     Page<Interview> findAllByCategory_Id(int categoryId, Pageable pageable);
 }

@@ -4,18 +4,15 @@ import org.apache.hc.client5.http.classic.methods.HttpPost;
 import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
 import org.apache.hc.core5.http.HttpEntity;
 import org.apache.hc.client5.http.entity.UrlEncodedFormEntity;
-import org.apache.hc.core5.http.HttpStatus;
 import org.apache.hc.core5.http.io.entity.StringEntity;
 import org.apache.hc.core5.http.io.entity.EntityUtils;
 import com.d208.cs.common.util.HTTPUtils;
-import lombok.extern.slf4j.Slf4j;
 
 import java.io.*;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 
-@Slf4j
 public class Post {
     HttpPost httpPost;
     int responseCode;
@@ -103,17 +100,7 @@ public class Post {
         return new String(this.responseBody, charset);
     }
 
-    public InputStream getResultInputStream() {
-        try {
-            if (this.getResponseCode() == HttpStatus.SC_OK) {
-                return new ByteArrayInputStream(this.responseBody);
-            }
-
-            throw new RuntimeException();
-        } catch (Exception e) {
-            e.printStackTrace();
-            log.error(e.getMessage());
-            throw new RuntimeException();
-        }
+    public byte[] getResultBytes() {
+        return this.responseBody;
     }
 }

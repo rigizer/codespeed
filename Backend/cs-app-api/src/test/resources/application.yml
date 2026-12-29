@@ -67,6 +67,7 @@ openai:
     api-url: https://api.openai.com/v1/chat/completions
     api-key: test-dummy-value
     model: gpt-6-luna
+    max-completion-tokens: 2000
 
 cloud:
   aws:
@@ -87,6 +88,18 @@ cloud:
       credentials:
         client-id: test-dummy-value
         client-secret: test-dummy-value
+
+interview:
+  max-answers: 3
+  max-answer-length: 500
+
+rate-limit:
+  interview:
+    limit: 20
+    window: 1h
+  tts:
+    limit: 60
+    window: 1h
 
 login:
   kakao:

@@ -8,5 +8,5 @@ import java.util.Optional;
 
 @Repository
 public interface ChatGPTHistoryRepository extends JpaRepository<ChatGPTHistory, Integer> {
-    Optional<ChatGPTHistory> findByContent(String content);
+    Optional<ChatGPTHistory> findFirstByContentOrderById(String content);
 }

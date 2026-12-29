@@ -2,31 +2,31 @@ package com.d208.cs.app.api.service.naver;
 
 import com.d208.cs.app.api.dto.response.naver.VoiceResponseDTO;
 import com.d208.cs.app.api.service.aws.AWSService;
+import com.d208.cs.app.api.service.limit.RateLimiter;
+import com.d208.cs.common.entity.member.Member;
 import com.d208.cs.common.entity.naver.NaverClovaHistory;
 import com.d208.cs.common.exception.ServiceException;
+import com.d208.cs.common.repository.interview.InterviewRepository;
 import com.d208.cs.common.repository.naver.NaverClovaHistoryRepository;
 import com.d208.cs.common.util.network.Header;
 import com.d208.cs.common.util.network.Post;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.apache.hc.core5.http.HttpStatus;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
-import java.io.File;
-import java.io.InputStream;
-import java.nio.file.Files;
-import java.nio.file.StandardCopyOption;
+import java.io.IOException;
+import java.time.Duration;
 import java.util.Optional;
 
-@Slf4j
+/** 외부 API를 호출하는 동안 DB 연결을 잡고 있지 않도록 트랜잭션을 걸지 않는다. */
 @Service
-@Transactional
 @RequiredArgsConstructor
 public class NaverService {
     private final NaverClovaHistoryRepository naverClovaHistoryRepository;
+    private final InterviewRepository interviewRepository;
     private final AWSService awsService;
+    private final RateLimiter rateLimiter;
 
     @Value("${cloud.naver.clova.api-url}")
     private String API_URL;
@@ -35,66 +35,56 @@ public class NaverService {
     private String CLIENT_ID;
 
     @Value("${cloud.naver.clova.credentials.client-secret}")
-    public String CLIENT_SECRET;
+    private String CLIENT_SECRET;
 
-    public VoiceResponseDTO clovaVoice(String content) {
-        // 기존에 동일한 내용으로 조회된 content가 있는지 확인
-        // 있으면 네이버 클로바로부터 요청한 기존의 url을 보내준다
-        Optional<NaverClovaHistory> naverClovaHistory = naverClovaHistoryRepository.findByContent(content);
+    @Value("${rate-limit.tts.limit}")
+    private int LIMIT;
+
+    @Value("${rate-limit.tts.window}")
+    private Duration LIMIT_WINDOW;
+
+    public VoiceResponseDTO clovaVoice(Member member, String content) {
+        // 앱은 면접 질문만 음성으로 요청한다
+        if (!interviewRepository.existsByTitle(content)) {
+            throw new ServiceException(HttpStatus.BAD_REQUEST, "등록된 면접 질문만 음성으로 만들 수 있습니다");
+        }
+
+        // 기존에 만든 음성이 있으면 그 주소를 보내준다
+        Optional<NaverClovaHistory> naverClovaHistory = naverClovaHistoryRepository.findFirstByContentOrderById(content);
         if (naverClovaHistory.isPresent()) {
-            String voiceUrl = naverClovaHistory.get().getName();
-
             return VoiceResponseDTO.builder()
-                    .voiceUrl(voiceUrl)
+                    .voiceUrl(naverClovaHistory.get().getName())
                     .build();
         }
 
-        File file = voiceRequest(content);
-        String voiceUrl = awsService.voiceUpload(file).getVoiceUrl();
-
-        historyLog(content, voiceUrl);
-
-        return VoiceResponseDTO.builder()
-                .voiceUrl(voiceUrl)
-                .build();
+        rateLimiter.check("tts", member.getId(), LIMIT, LIMIT_WINDOW);
+        VoiceResponseDTO voice = awsService.voiceUpload(voiceRequest(content));
+        historyLog(content, voice.getVoiceUrl());
+        return voice;
     }
 
-    private File voiceRequest(String content) {
-        try {
-            Header header = new Header()
-                    .append("X-NCP-APIGW-API-KEY-ID", CLIENT_ID)
-                    .append("X-NCP-APIGW-API-KEY", CLIENT_SECRET)
-                    .appendParam("speaker", "vara")
-                    .appendParam("text", content)
-                    .appendParam("volume", "0")
-                    .appendParam("speed", "0")
-                    .appendParam("pitch", "0");
+    private byte[] voiceRequest(String content) {
+        Header header = new Header()
+                .append("X-NCP-APIGW-API-KEY-ID", CLIENT_ID)
+                .append("X-NCP-APIGW-API-KEY", CLIENT_SECRET)
+                .appendParam("speaker", "vara")
+                .appendParam("text", content)
+                .appendParam("volume", "0")
+                .appendParam("speed", "0")
+                .appendParam("pitch", "0");
 
+        try {
             Post post = new Post(API_URL)
                     .setHeader(header)
                     .execute();
 
-            if (post.getResponseCode() != HttpStatus.SC_OK) {
-                System.out.println(post.getResponseCode());
-                System.out.println(post.getReasonPhrase());
-
-                throw new ServiceException("알 수 없는 통신 오류");
+            if (post.getResponseCode() != HttpStatus.OK.value()) {
+                throw new IOException("CLOVA Voice 응답 코드 " + post.getResponseCode());
             }
 
-            return getFile(post.getResultInputStream());
-        } catch (Exception e) {
-            throw new ServiceException("통신 오류", e);
-        }
-    }
-
-    private File getFile(InputStream is) {
-        try (is) {
-            File f = new File(System.currentTimeMillis() + ".mp3");
-            Files.copy(is, f.toPath(), StandardCopyOption.REPLACE_EXISTING);
-
-            return f;
-        } catch (Exception e) {
-            throw new ServiceException("파일 생성중 오류가 발생했습니다", e);
+            return post.getResultBytes();
+        } catch (IOException e) {
+            throw new ServiceException("음성을 만들지 못했습니다. 잠시 후 다시 시도해 주세요", e);
         }
     }
 

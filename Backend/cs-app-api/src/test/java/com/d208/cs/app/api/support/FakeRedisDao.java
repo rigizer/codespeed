@@ -40,6 +40,11 @@ public class FakeRedisDao extends RedisDao {
     }
 
     @Override
+    public long increment(String key, Duration duration) {
+        return Long.parseLong(store.merge(key, "1", (count, one) -> String.valueOf(Long.parseLong(count) + 1)));
+    }
+
+    @Override
     public void deleteValues(String key) {
         store.remove(key);
     }

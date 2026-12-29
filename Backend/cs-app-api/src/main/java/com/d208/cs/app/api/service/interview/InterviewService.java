@@ -6,6 +6,7 @@ import com.d208.cs.app.api.dto.response.interview.InterviewResponseDTO;
 import com.d208.cs.app.api.dto.response.interview.InterviewResultResponseDTO;
 import com.d208.cs.app.api.dto.response.interview.InterviewSolveResponseDTO;
 import com.d208.cs.app.api.service.chatgpt.ChatGPTService;
+import com.d208.cs.app.api.service.limit.RateLimiter;
 import com.d208.cs.common.entity.interview.Interview;
 import com.d208.cs.common.entity.interview.InterviewPlayHistory;
 import com.d208.cs.common.entity.interview.InterviewSolveHistory;
@@ -15,21 +16,21 @@ import com.d208.cs.common.repository.interview.InterviewPlayHistoryRepository;
 import com.d208.cs.common.repository.interview.InterviewRepository;
 import com.d208.cs.common.repository.interview.InterviewSolveHistoryRepository;
 import com.d208.cs.common.repository.member.MemberRepository;
-import com.d208.cs.common.util.StringUtils;
 import com.d208.cs.common.util.board.BoardUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
-import java.util.ArrayList;
+import java.time.Duration;
 import java.util.List;
 
 @Slf4j
 @Service
-@Transactional
 @RequiredArgsConstructor
 public class InterviewService {
     private final InterviewRepository interviewRepository;
@@ -37,6 +38,20 @@ public class InterviewService {
     private final InterviewSolveHistoryRepository interviewSolveHistoryRepository;
     private final MemberRepository memberRepository;
     private final ChatGPTService chatGPTService;
+    private final RateLimiter rateLimiter;
+    private final TransactionTemplate transactionTemplate;
+
+    @Value("${interview.max-answers}")
+    private int MAX_ANSWERS;
+
+    @Value("${interview.max-answer-length}")
+    private int MAX_ANSWER_LENGTH;
+
+    @Value("${rate-limit.interview.limit}")
+    private int LIMIT;
+
+    @Value("${rate-limit.interview.window}")
+    private Duration LIMIT_WINDOW;
 
     public List<InterviewResponseDTO> getInterviewList() {
         List<InterviewResponseDTO> interviewList = interviewRepository.findRandomInterview()
@@ -54,72 +69,65 @@ public class InterviewService {
         return interviewList;
     }
 
+    /** 외부 API를 호출하는 동안 DB 연결을 잡고 있지 않도록, 채점을 모두 마친 뒤 결과를 한 번에 저장한다. */
     public List<InterviewResultResponseDTO> interviewResult(Member member, List<InterviewResultRequestDTO> interviewData) {
-        memberRepository.findById(member.getId()).orElseThrow(() -> new ServiceException(HttpStatus.NOT_FOUND, "존재하지 않는 사용자입니다"));
+        rateLimiter.check("interview", member.getId(), LIMIT, LIMIT_WINDOW);
 
-        InterviewPlayHistory interviewPlayHistory = new InterviewPlayHistory();
-        interviewPlayHistory.setMember(member);
-        interviewPlayHistory = interviewPlayHistoryRepository.save(interviewPlayHistory);
+        // 앱은 면접을 다시 시작하면 지난 답변까지 앞에 붙여 보내므로 마지막 답변들만 채점한다
+        List<Graded> results = interviewData
+                .subList(Math.max(0, interviewData.size() - MAX_ANSWERS), interviewData.size())
+                .stream()
+                .map(this::grade)
+                .toList();
 
-        List<InterviewResultResponseDTO> interviewResultResponse = new ArrayList<>();
-        for (InterviewResultRequestDTO interviewResult: interviewData) {
-            Interview interview = getInterview(interviewResult.getQuestionId());
-            boolean isCorrect = getMemberAnswerIsCorrect(interview.getTitle(), interviewResult.getMemberAnswer());
-            String memberAnswer = interviewResult.getMemberAnswer();
-            if (memberAnswer.length() >= 500) {
-                memberAnswer = memberAnswer.substring(0, 500);
-            }
+        transactionTemplate.executeWithoutResult(status -> save(member, results));
 
-            // 데이터베이스 저장
-            InterviewSolveHistory interviewSolveHistory = new InterviewSolveHistory();
-            interviewSolveHistory.setInterviewPlayHistory(interviewPlayHistory);
-            interviewSolveHistory.setInterview(interview);
-            interviewSolveHistory.setMemberAnswer(memberAnswer);
-            interviewSolveHistory.setFacialScore(interviewResult.getFacialScore());
-            interviewSolveHistory.setCorrect(isCorrect);
+        return results.stream()
+                .map(result -> InterviewResultResponseDTO.builder()
+                        .questionId(result.interview().getId())
+                        .isCorrect(result.isCorrect())
+                        .comment(result.interview().getContent())
+                        .build()
+                ).toList();
+    }
 
-            interviewSolveHistoryRepository.save(interviewSolveHistory);
+    private record Graded(Interview interview, String answer, int facialScore, boolean isCorrect) {
+    }
 
-            // 반환할 결과 저장
-            interviewResultResponse.add(
-                    InterviewResultResponseDTO.builder()
-                            .questionId(interviewResult.getQuestionId())
-                            .isCorrect(isCorrect)
-                            .comment(interview.getContent())
-                            .build()
-            );
+    private Graded grade(InterviewResultRequestDTO request) {
+        Interview interview = getInterview(request.getQuestionId());
+        String answer = request.getMemberAnswer() == null ? "" : request.getMemberAnswer();
+        if (answer.length() > MAX_ANSWER_LENGTH) {
+            answer = answer.substring(0, MAX_ANSWER_LENGTH);
         }
 
-        return interviewResultResponse;
+        // 아무런 대답을 하지 않은 경우 chat-gpt를 확인하지 않고 오답 처리
+        boolean isCorrect = !answer.isBlank() && chatGPTService.isCorrectAnswer(interview.getTitle(), answer);
+        return new Graded(interview, answer, request.getFacialScore(), isCorrect);
+    }
+
+    private void save(Member member, List<Graded> results) {
+        InterviewPlayHistory interviewPlayHistory = new InterviewPlayHistory();
+        interviewPlayHistory.setMember(member);
+        interviewPlayHistoryRepository.save(interviewPlayHistory);
+
+        for (Graded result : results) {
+            InterviewSolveHistory interviewSolveHistory = new InterviewSolveHistory();
+            interviewSolveHistory.setInterviewPlayHistory(interviewPlayHistory);
+            interviewSolveHistory.setInterview(result.interview());
+            interviewSolveHistory.setMemberAnswer(result.answer());
+            interviewSolveHistory.setFacialScore(result.facialScore());
+            interviewSolveHistory.setCorrect(result.isCorrect());
+
+            interviewSolveHistoryRepository.save(interviewSolveHistory);
+        }
     }
 
     public Interview getInterview(int interviewId) {
         return interviewRepository.findById(interviewId).orElseThrow(() -> new ServiceException(HttpStatus.NOT_FOUND, "해당하는 인터뷰 질문을 찾을 수 없습니다"));
     }
 
-    private boolean getMemberAnswerIsCorrect(String interviewQuestion, String memberAnswer) {
-        // 아무런 대답을 하지 않은 경우 chat-gpt를 확인하지 않고 false 반환
-        if (StringUtils.isNullOrEmpty(memberAnswer.trim()) == true) {
-            return false;
-        }
-
-        String chatQuestion = String.format(
-                "\"%s\"라는 질문에 대해 \"%s\"라는 답변이 맞는지 아닌지에 대해 네 아니오 만으로 말해줘"
-                ,interviewQuestion
-                ,memberAnswer
-        );
-
-        String chatAnswer = chatGPTService.chatgpt(chatQuestion);
-
-        if (chatAnswer.contains("네") || chatAnswer.contains("예")) {
-            return true;
-        } else if (chatAnswer.contains("아니오") || chatAnswer.contains("아니요")) {
-            return false;
-        } else {
-            return false;
-        }
-    }
-
+    @Transactional(readOnly = true)
     public Page<InterviewPlayResponseDTO> getInterviewHistory(Member member, int page, int rowPerPage) {
         memberRepository.findById(member.getId()).orElseThrow(() -> new ServiceException(HttpStatus.NOT_FOUND, "존재하지 않는 사용자입니다"));
 
