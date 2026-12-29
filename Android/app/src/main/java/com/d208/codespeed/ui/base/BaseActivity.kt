@@ -1,6 +1,9 @@
 package com.d208.codespeed.ui.base
 
+import android.graphics.Color
 import android.os.Bundle
+import androidx.activity.SystemBarStyle
+import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.databinding.DataBindingUtil
@@ -42,6 +45,9 @@ abstract class BaseActivity<T : ViewDataBinding> : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
+        // 시스템 바 뒤까지 화면을 그림. 여백과 아이콘 색은 각 화면(BaseFragment)에서 맞춤
+        val transparent = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+        enableEdgeToEdge(statusBarStyle = transparent, navigationBarStyle = transparent)
 
         _binding = DataBindingUtil.setContentView(this, layoutResourceId)
         binding.lifecycleOwner = this
