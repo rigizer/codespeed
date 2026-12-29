@@ -5,6 +5,18 @@ plugins {
     id 'kotlin-kapt'
 }
 
+Properties properties = new Properties()
+def localPropertiesFile = project.rootProject.file('local.properties')
+if (localPropertiesFile.exists()) {
+    localPropertiesFile.withInputStream { properties.load(it) }
+}
+
+// API 서버 주소. local.properties 또는 환경변수로 덮어쓸 수 있으며, 없으면 운영 서버를 사용한다.
+def apiBaseUrl = (properties.getProperty('api.base.url') ?: System.getenv('API_BASE_URL') ?: 'https://code-speed.com/api/v1/').trim()
+if (!(apiBaseUrl ==~ /https?:\/\/[^\s"\\]+\//)) {
+    throw new GradleException("api.base.url은 http(s)://로 시작하고 /로 끝나야 합니다: ${apiBaseUrl}")
+}
+
 android {
     namespace 'com.d208.codespeed.data'
     compileSdk 33
@@ -12,6 +24,8 @@ android {
     defaultConfig {
         minSdk 21
         targetSdk 33
+
+        buildConfigField "String", "API_BASE_URL", "\"${apiBaseUrl}\""
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         consumerProguardFiles "consumer-rules.pro"
