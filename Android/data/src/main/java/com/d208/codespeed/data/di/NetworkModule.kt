@@ -1,10 +1,12 @@
 package com.d208.codespeed.data.di
 
+import com.d208.codespeed.data.BuildConfig
 import com.d208.codespeed.data.api.AuthApi
 import com.d208.codespeed.data.remote.interceptor.AuthInterceptor
 import com.d208.codespeed.data.preferences.AuthSharedPreference
 import com.d208.codespeed.data.remote.interceptor.AuthRefreshInterceptor
 import com.d208.codespeed.data.remote.interceptor.BearerInterceptor
+import com.d208.codespeed.data.remote.interceptor.TokenMaskingLogger
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -36,7 +38,7 @@ internal object NetworkModule {
             .readTimeout(5, TimeUnit.SECONDS)
             .connectTimeout(5, TimeUnit.SECONDS)
             .writeTimeout(10, TimeUnit.SECONDS)
-            .addInterceptor(getLoggingInterceptor())
+            .addDebugLogging()
             .build()
     }
 
@@ -53,7 +55,7 @@ internal object NetworkModule {
             .writeTimeout(60, TimeUnit.SECONDS)
             .addNetworkInterceptor(authInterceptor)
             .addInterceptor(bearerInterceptor)
-            .addInterceptor(HttpLoggingInterceptor().setLevel(HttpLoggingInterceptor.Level.BODY))
+            .addDebugLogging()
             .build()
     }
 
@@ -68,7 +70,7 @@ internal object NetworkModule {
             .connectTimeout(5, TimeUnit.SECONDS)
             .writeTimeout(10, TimeUnit.SECONDS)
             .addNetworkInterceptor(refreshInterceptor)
-            .addInterceptor(getLoggingInterceptor())
+            .addDebugLogging()
             .build()
     }
 
@@ -137,6 +139,16 @@ internal object NetworkModule {
             .addConverterFactory(ScalarsConverterFactory.create())
             .build()
 
-    private fun getLoggingInterceptor(): HttpLoggingInterceptor =
-        HttpLoggingInterceptor().apply { level = HttpLoggingInterceptor.Level.BODY }
+    // HTTP 로그는 debug 빌드에서만 출력하고 토큰은 가림
+    private fun OkHttpClient.Builder.addDebugLogging(): OkHttpClient.Builder {
+        if (BuildConfig.DEBUG) {
+            addInterceptor(
+                HttpLoggingInterceptor(TokenMaskingLogger()).apply {
+                    level = HttpLoggingInterceptor.Level.BODY
+                    redactHeader("Authorization")
+                }
+            )
+        }
+        return this
+    }
 }

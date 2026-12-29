@@ -17,6 +17,10 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 
+// 카카오 프로필처럼 http로 내려오는 이미지 주소를 https로 변경 (평문 HTTP 차단 대응)
+private fun String?.toHttpsUrl(): String? =
+    if (this != null && startsWith("http://")) "https://" + removePrefix("http://") else this
+
 // 이미지 관련 데이터 바인딩
 object ImageBindingAdapters {
     @JvmStatic
@@ -24,7 +28,7 @@ object ImageBindingAdapters {
     fun ImageView.bindImageViewByUrl(url: String?) {
         // Glide를 통한 이미지 적용
         Glide.with(this.context)
-            .load(url)
+            .load(url.toHttpsUrl())
             .into(this)
     }
 
@@ -37,7 +41,7 @@ object ImageBindingAdapters {
         // 회원 정보 수정의 프로필 이미지 변경
         if (url != null){
             Glide.with(context)
-                .load(url)
+                .load(url.toHttpsUrl())
                 .placeholder(R.drawable.ic_profile_default)
                 .circleCrop()
                 .into(this)
@@ -71,7 +75,7 @@ object ImageBindingAdapters {
     @BindingAdapter("app:profileImage")
     fun ImageView.bindProfileImage(result: UiState<HomeUserInfoUiModel>){
         when(result){
-            is UiState.Success -> Glide.with(this.context).load(result.data.profileImage).circleCrop().into(this)
+            is UiState.Success -> Glide.with(this.context).load(result.data.profileImage.toHttpsUrl()).circleCrop().into(this)
             is UiState.Error -> Glide.with(this.context).load(R.drawable.ic_profile_default).into(this)
             else -> {}
         }
@@ -100,7 +104,7 @@ object ImageBindingAdapters {
     @BindingAdapter("app:myPageProfileImage")
     fun ImageView.bindMyPageProfileImage(result: UiState<MyPageUiModel>?){
         when(result){
-            is UiState.Success -> Glide.with(this.context).load(result.data.profileImage).circleCrop().into(this)
+            is UiState.Success -> Glide.with(this.context).load(result.data.profileImage.toHttpsUrl()).circleCrop().into(this)
             is UiState.Error -> Glide.with(this.context).load(R.drawable.ic_profile_default).into(this)
             else -> {}
         }
@@ -111,7 +115,7 @@ object ImageBindingAdapters {
     fun ImageView.bindProfileImgOnlyUrl(url: String?) {
         // Glide를 통한 질문게시판 프로필 이미지 적용
         Glide.with(this.context)
-            .load(url)
+            .load(url.toHttpsUrl())
             .placeholder(R.drawable.ic_profile_default)
             .circleCrop()
             .into(this)

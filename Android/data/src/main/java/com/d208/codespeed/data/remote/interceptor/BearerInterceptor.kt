@@ -1,6 +1,5 @@
 package com.d208.codespeed.data.remote.interceptor
 
-import android.util.Log
 import com.d208.codespeed.data.api.AuthApi
 import com.d208.codespeed.data.api.handleApi
 import com.d208.codespeed.data.preferences.AuthSharedPreference
@@ -24,8 +23,6 @@ import javax.inject.Inject
    * 사용시 주석 풀고 사용하기
 */
 
-private const val TAG = "코스_ BearerInterceptor"
-
 internal class BearerInterceptor @Inject constructor(
     private val authApi: AuthApi,
     private val authSharedPreference: AuthSharedPreference
@@ -47,7 +44,6 @@ internal class BearerInterceptor @Inject constructor(
                     handleApi { authApi.tokenRefresh() }
                         .onSuccess {
                             it.result?.let { response ->
-                                Log.d("코드스피드", "accessToken: $response")
                                 authSharedPreference.accessToken = response.accessToken
                                 accessToken = response.accessToken ?: ""
                             }
