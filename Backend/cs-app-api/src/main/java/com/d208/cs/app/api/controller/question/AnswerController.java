@@ -92,7 +92,7 @@ public class AnswerController implements AnswerApi {
         return DataResponseDTO.<Integer>builder()
                 .status(HttpStatus.OK.value())
                 .statusName(HttpStatus.OK.name())
-                .message("질문을 정상적으로 삭제했습니다")
+                .message("답변을 정상적으로 삭제했습니다")
                 .data(id)
                 .build();
     }
