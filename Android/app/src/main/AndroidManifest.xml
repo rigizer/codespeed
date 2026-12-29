@@ -18,6 +18,13 @@
         android:name="android.permission.POST_NOTIFICATIONS"
         android:minSdkVersion="33" />
 
+    <!-- Android 11 이상에서 음성 인식(SpeechRecognizer) 서비스를 찾기 위해 필요 -->
+    <queries>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+    </queries>
+
     <application
         android:name=".ApplicationClass"
         android:allowBackup="true"
