@@ -275,7 +275,7 @@ Lombok, Gson, Apache HttpClient 5, H2(테스트용)의 버전은 Spring Boot가 
 |---|---|---|
 | 한재용 ([@rigizer](https://github.com/rigizer)) | 백엔드, 인프라 | 질문·답변 게시판, OX 퀴즈, 모의 면접과 AI 채점, 기술 면접 모아보기 API, 질문 음성 생성, S3 연동, 푸시 알림, Android release 빌드의 카카오 로그인 오류 수정(난독화 규칙) |
 | 권용준 ([@ubermen5che](https://github.com/ubermen5che)) | 백엔드, 인프라 | 멀티모듈 초기 설정, 카카오·구글 로그인, JWT 인증, 회원 정보·프로필·탈퇴 API, 레벨·경험치 계산 |
-| 유승우 | Android | 코드 기본 구조 작성 |
+| 유승우 ([@RyuSw-cs](https://github.com/RyuSw-cs)) | Android | 코드 기본 구조 작성 |
 | 장보경 ([@bo-gyeong](https://github.com/bo-gyeong)) | Android | 로그인, 토큰 갱신, 회원 정보 수정·탈퇴, 예상 질문 게시판과 답변, 스크랩 내역, 페이징 |
 | 이민하 ([@minha721](https://github.com/minha721)) | Android | 프로젝트 초기 설정, 모의 면접 카메라와 표정 분석, 면접 내역, 기술 면접 모아보기, 마이페이지, 앱 정보, 푸시 수신 |
 | 조수연 ([@su6378](https://github.com/su6378)) | Android | 홈 화면, OX 퀴즈, 모의 면접 음성 재생·음성 인식·결과 화면, 공통 오류 처리 |
