@@ -1,22 +1,19 @@
 package com.d208.codespeed.data.preferences
 
 import android.content.Context
-import android.os.Build
 import android.util.Log
 
 private const val TAG = "AuthSharedPreference"
 
 /**
  * 서버에서 발급한 토큰 저장소
- * API 23 이상 : Keystore 키로 암호화하여 저장
- * API 23 미만 : Keystore에 AES 키를 보관할 수 없으므로 메모리에만 보관 (앱을 다시 시작하면 재로그인 필요)
+ * Keystore 키로 암호화하여 저장
  * */
 internal class AuthSharedPreference(context: Context) {
 
     private val prefs = context.getSharedPreferences("auth_prefs", Context.MODE_PRIVATE)
 
-    private val tokenCipher: KeystoreTokenCipher? =
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) KeystoreTokenCipher() else null
+    private val tokenCipher = KeystoreTokenCipher()
 
     // 복호화한 토큰. 저장소는 처음 접근할 때 한 번만 읽음
     private val tokens = mutableMapOf<String, String>()
@@ -76,7 +73,7 @@ internal class AuthSharedPreference(context: Context) {
         try {
             TOKEN_NAMES.forEach { name ->
                 val encrypted = prefs.getString(encryptedName(name), null)
-                if (encrypted != null && tokenCipher != null) {
+                if (encrypted != null) {
                     tokens[name] = tokenCipher.decrypt(name, encrypted)
                 } else {
                     // 이전 버전이 평문으로 저장한 토큰은 한 번 옮긴 뒤 삭제
@@ -106,15 +103,14 @@ internal class AuthSharedPreference(context: Context) {
     }
 
     private fun encryptOrNull(name: String, value: String): String? {
-        val cipher = tokenCipher ?: return null
         return try {
-            cipher.encrypt(name, value)
+            tokenCipher.encrypt(name, value)
         } catch (e: Exception) {
             Log.w(TAG, "encrypt: ${e.javaClass.simpleName}")
             // 사용할 수 없게 된 키일 수 있으므로 키를 새로 만들어 한 번만 다시 시도
             try {
-                cipher.deleteKey()
-                cipher.encrypt(name, value)
+                tokenCipher.deleteKey()
+                tokenCipher.encrypt(name, value)
             } catch (e: Exception) {
                 Log.w(TAG, "encrypt retry: ${e.javaClass.simpleName}")
                 null

@@ -9,9 +9,6 @@
     <color name="white">#FFFFFFFF</color>
     <color name="transparent">#00000000</color>
 
-    <!-- status bar color -->
-    <color name="status_bar">#80000000</color>
-
     <!-- emerald theme colors -->
     <color name="emerald_100">#E5FDD1</color>
     <color name="emerald_200">#C7F2A4</color>
