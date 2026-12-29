@@ -47,14 +47,28 @@ Git 기록에 남아 있는 예전 키와 비밀번호는 노출된 것으로 �
    docker compose ps
    ```
 
-API 서버는 8081, 배치 서버는 8082 포트를 씁니다. 포트가 겹치면 `.env`의 `API_PUBLISH_PORT` 같은 `*_PUBLISH_PORT` 값을 바꿉니다.
+API 서버는 8081 포트로 공개됩니다. MariaDB(3306)와 Redis(6379)는 이 PC에서만 접속할 수 있고, 배치 서버는 포트를 공개하지 않습니다. 포트가 겹치면 `.env`의 `API_PUBLISH_PORT`, `DB_PUBLISH_PORT`, `REDIS_PUBLISH_PORT`를 바꿉니다.
 
 **알아둘 점**
 
-- `JWT_KEY`는 32바이트 이상이어야 합니다. HS256의 최소 길이입니다([RFC 7518](https://www.rfc-editor.org/rfc/rfc7518.html)). `openssl rand -hex 32`는 64자를 만듭니다.
+- `JWT_KEY`는 32바이트 이상이어야 하며, 짧으면 API 서버가 뜨지 않습니다. HS256의 최소 길이입니다([RFC 7518](https://www.rfc-editor.org/rfc/rfc7518.html)). `openssl rand -hex 32`는 64자를 만듭니다.
 - 비밀번호를 16진수로 만들면 특수문자 문제가 없습니다. 직접 정한 값에 `$`가 있으면 작은따옴표로 감쌉니다.
 - DB 계정과 비밀번호는 DB 볼륨을 처음 만들 때만 적용됩니다. 나중에 바꾸는 방법은 [10장](#10-유출된-키-폐기와-재발급)을 보세요.
 - `.env`는 Git에서 제외되어 있습니다. 실제 값을 `.env.example`이나 `application*.yml`에 적지 마세요.
+
+### 서버 동작 설정
+
+발급받는 값이 아니며, 비워 두면 기본값을 씁니다.
+
+| 환경변수 | 기본값 | 내용 |
+|---|---|---|
+| `DDL_AUTO` | `update` | 테이블 자동 변경 방식. 새 DB는 `update`로 처음 한 번 띄워 테이블을 만들고, 운영은 `validate`를 권장 |
+| `SHOW_SQL` | `false` | 실행하는 SQL 출력. 운영에서는 켜지 않음 |
+| `SWAGGER_ENABLED` | `false` | API 문서 공개. `true`면 `/api/v1/swagger-ui/index.html`에서 볼 수 있음. 운영에서는 켜지 않음 |
+| `INTERVIEW_HOURLY_LIMIT` | `20` | 회원 한 명이 1시간 동안 제출할 수 있는 면접 결과 수 |
+| `TTS_HOURLY_LIMIT` | `60` | 회원 한 명이 1시간 동안 새로 만들 수 있는 질문 음성 수 |
+
+이미 데이터가 있는 DB에 처음 적용할 때는 `Backend/db/unique-constraints.sql`의 안내를 먼저 따르세요.
 
 ## 2. 기능별로 추가로 필요한 키
 
@@ -69,10 +83,11 @@ API 서버는 8081, 배치 서버는 8082 포트를 씁니다. 포트가 겹치�
 | 면접 답변 채점 | `OPENAI_API_KEY`, `OPENAI_MODEL` | 유료, 토큰당 과금 | AI 모의면접 채점 |
 | 파일 저장 | `AWS_S3_BUCKET`, `AWS_S3_REGION`, `AWS_S3_ACCESS_KEY`, `AWS_S3_SECRET_KEY` | 사용량 과금, 신규 계정은 크레딧 제공 | 프로필 이미지 변경, 면접 질문 음성 저장 |
 | 면접 질문 음성 | `NAVER_CLOVA_CLIENT_ID`, `NAVER_CLOVA_CLIENT_SECRET`과 위 S3 값 | 유료, **호출이 없어도 기본 요금 발생** | 면접 질문 읽어주기 |
+| 카카오 로그인 | `KAKAO_APP_ID` | 무료 쿼터 제공 | 카카오 로그인. 앱 1.5에서는 **로그인할 방법이 없어짐** |
 | 구글 로그인 | `GOOGLE_CLIENT_ID` | 무료 | 구글 로그인 |
 | 푸시 알림 | `FIREBASE_CREDENTIALS_FILE` | 무료 | 매일 21시 푸시 알림. 배치 서버는 뜸 |
 
-카카오 로그인은 서버에 넣을 키가 없습니다. 앱이 받은 카카오 토큰으로 서버가 사용자 정보를 조회합니다.
+`KAKAO_APP_ID`는 비밀 값이 아닙니다. 서버는 이 값으로 카카오 토큰이 우리 앱에서 발급된 것인지 확인한 뒤 사용자 정보를 조회합니다.
 
 ### Android 앱
 
@@ -93,21 +108,21 @@ API 서버는 8081, 배치 서버는 8082 포트를 씁니다. 포트가 겹치�
 
 ### 모델 정하기
 
-`OPENAI_MODEL`에 **현재 제공 중인 모델 이름을 직접 적으세요**. 이 프로젝트가 처음에 쓰던 `gpt-3.5-turbo`는 2026-10-23에 종료되었습니다. 고르기 전에 [종료 목록](https://developers.openai.com/api/docs/deprecations)과 [요금](https://developers.openai.com/api/docs/pricing)을 확인하세요.
+`OPENAI_MODEL`을 비우면 `gpt-6-luna`를 씁니다. 다른 모델을 쓰려면 Chat Completions를 지원하는 모델 이름을 적으세요. 이 프로젝트가 처음에 쓰던 `gpt-3.5-turbo`는 2026-10-23에 종료되었습니다. 고르기 전에 [종료 목록](https://developers.openai.com/api/docs/deprecations)과 [요금](https://developers.openai.com/api/docs/pricing)을 확인하세요.
 
 다음 두 모델은 확인일 기준으로 Chat Completions를 지원합니다.
 
 | 모델 | 100만 토큰당 입력 / 출력 | 비고 |
 |---|---|---|
-| `gpt-6-luna` | $0.10 / $0.50 | 저렴한 모델. 짧은 네/아니오 판정에 우선 검토 |
+| `gpt-6-luna` | $0.10 / $0.50 | 기본값. 저렴한 모델. **무료 등급에서는 쓸 수 없음** |
 | `gpt-5.6-terra` | $2.00 / $12.00 | OpenAI가 안내한 `gpt-3.5-turbo`의 대체 모델 |
 
-모델을 바꾼 뒤에는 채점 결과를 확인하세요. 서버는 응답에 "네"나 "예"가 들어 있으면 정답으로 처리합니다.
+모델을 바꾼 뒤에는 채점 결과를 확인하세요. 서버는 응답의 첫 단어가 "네"나 "예"일 때만 정답으로 처리합니다. 답변은 한 번에 최대 3개를 채점하고, 답변마다 API를 한 번 호출합니다.
 
 ### 키 발급
 
 1. [platform.openai.com](https://platform.openai.com/)에 가입합니다. 첫 키를 만들 때 휴대전화 인증이 필요합니다.
-2. [Billing](https://platform.openai.com/settings/organization/billing/overview)에서 크레딧을 확인하고, 없으면 충전합니다. API 요금은 ChatGPT 구독과 별도입니다.
+2. [Billing](https://platform.openai.com/settings/organization/billing/overview)에서 결제수단을 등록하고 크레딧을 충전합니다. 기본 모델 `gpt-6-luna`는 유료 등급부터 쓸 수 있습니다([모델 정보](https://developers.openai.com/api/docs/models/gpt-6-luna)). API 요금은 ChatGPT 구독과 별도입니다.
 3. [조직 설정](https://platform.openai.com/settings/organization)에서 프로젝트를 고르고 **API Keys** 의 **+ Create new secret key** 를 누릅니다.
 4. **Permissions** 를 **Restricted** 로 바꾸고 **Model capabilities** 만 **Request** 로 허용합니다. 나머지는 **None** 으로 둡니다. 권한 이름은 공식 권한 문서 기준이며 화면 표기는 조금 다를 수 있습니다.
 5. 키를 `OPENAI_API_KEY`에 넣습니다.
@@ -260,8 +275,10 @@ root 계정으로는 access key를 만들지 마세요.
 앱 1.5에서 화면에 보이는 로그인 방법은 카카오 로그인뿐입니다.
 
 1. [카카오디벨로퍼스 앱 관리 페이지](https://developers.kakao.com/console/app)에서 **앱 생성** 을 누르고 앱 이름, 회사명, 카테고리, 대표 도메인을 입력합니다. 개인은 회사명에 개발자를 나타내는 이름을 적어도 됩니다.
-2. **앱 > 플랫폼 키 > 네이티브 앱 키** 에서 키를 확인합니다.
-3. 같은 화면에 패키지 이름 `com.d208.codespeed`와 키 해시를 등록합니다. 디버그 키 해시는 다음 명령으로 만듭니다.
+2. 두 값을 확인합니다. 서로 다른 값이므로 바꿔 넣지 않도록 주의하세요.
+   - **앱 ID**: 앱 관리 페이지 위쪽의 앱 정보 영역이나 앱 목록에 있는 숫자입니다. 서버에 넣습니다.
+   - **네이티브 앱 키**: **앱 > 플랫폼 키 > 네이티브 앱 키** 에 있습니다. Android 앱에 넣습니다.
+3. **플랫폼 키** 화면에 패키지 이름 `com.d208.codespeed`와 키 해시를 등록합니다. 디버그 키 해시는 다음 명령으로 만듭니다.
 
    ```bash
    keytool -exportcert -alias androiddebugkey -keystore ~/.android/debug.keystore \
@@ -270,15 +287,23 @@ root 계정으로는 access key를 만들지 마세요.
 
    디버그 키는 PC마다 다르므로 개발자마다 등록해야 합니다. release 키 해시는 [9장](#9-android-앱-설정과-release-서명)에서 만든 키스토어로 구합니다.
 4. **카카오 로그인 > 사용 설정** 에서 상태를 **ON** 으로 바꿉니다. 꺼져 있으면 `KOE004` 오류가 납니다.
-5. 동의항목에서 **닉네임, 프로필 사진, 카카오계정(이메일)** 을 설정합니다. 서버가 세 값을 모두 쓰므로 하나라도 받지 못하면 로그인이 실패할 수 있습니다.
+5. 동의항목에서 **닉네임, 프로필 사진, 카카오계정(이메일)** 을 설정합니다. **이메일은 필수**입니다. 사용자가 이메일 제공에 동의하지 않았거나 카카오계정의 이메일이 인증되지 않았으면 서버가 로그인을 거부합니다. 닉네임과 프로필 사진은 없어도 로그인됩니다.
 
 **이메일은 비즈 앱에서만 설정할 수 있습니다.** 사업자가 아니면 **앱 > 일반 > 비즈니스 정보** 에서 **개인 개발자 비즈 앱** 으로 전환합니다. 앱 아이콘 등록, 앱 소유자의 본인인증, 카카오비즈니스 통합 서비스 약관 동의가 필요합니다. 전환한 뒤 이메일 항목에 별도 심사가 필요한지는 **[미확인]** 입니다. 카카오 데브톡에는 바로 설정하라는 답변과 심사에서 반려된 사례가 모두 있습니다.
 
 **비용**: 앱마다 월 300만 건의 무료 쿼터가 있고, 쿼터 문서의 유료 항목에 카카오 로그인은 보이지 않습니다.
 
-**넣는 위치**: `Android/local.properties`의 `kakao.native.key`와 `kakao.manifest.key`입니다. `kakao.manifest.key`는 별도 키가 아니라 네이티브 앱 키 앞에 `kakao`를 붙인 값입니다.
+**넣는 위치**
 
-문서: [Android 시작하기](https://developers.kakao.com/docs/ko/android/getting-started), [카카오 로그인 설정](https://developers.kakao.com/docs/ko/kakaologin/prerequisite), [앱 설정](https://developers.kakao.com/docs/ko/app-setting/app), [쿼터](https://developers.kakao.com/docs/ko/getting-started/quota)
+| 값 | 넣는 곳 |
+|---|---|
+| 앱 ID | `Backend/.env`의 `KAKAO_APP_ID` |
+| 네이티브 앱 키 | `Android/local.properties`의 `kakao.native.key` |
+| 네이티브 앱 키 앞에 `kakao`를 붙인 값 | `Android/local.properties`의 `kakao.manifest.key` |
+
+카카오 앱을 새로 만들어 바꾸면 앱 ID도 달라지므로 서버와 Android 앱의 값을 함께 바꿔야 합니다.
+
+문서: [Android 시작하기](https://developers.kakao.com/docs/ko/android/getting-started), [카카오 로그인 설정](https://developers.kakao.com/docs/ko/kakaologin/prerequisite), [앱 ID 확인과 앱 설정](https://developers.kakao.com/docs/ko/app-setting/app), [쿼터](https://developers.kakao.com/docs/ko/getting-started/quota)
 
 ## 8. 구글 로그인
 
@@ -316,6 +341,9 @@ kakao.native.key=<네이티브 앱 키>
 kakao.manifest.key=kakao<네이티브 앱 키>
 google.client.id=
 
+# API 서버 주소. 비우면 운영 서버. 환경변수 API_BASE_URL로 대체 가능
+api.base.url=
+
 # release 서명을 할 때만 필요
 release.store.file=
 release.store.password=
@@ -323,7 +351,12 @@ release.key.alias=
 release.key.password=
 ```
 
-앱은 기본으로 운영 서버에 접속합니다. 직접 띄운 서버를 쓰려면 앱의 서버 주소도 바꿔야 합니다.
+앱은 기본으로 운영 서버에 접속합니다. 직접 띄운 서버를 쓰려면 `api.base.url`에 `http://` 또는 `https://`로 시작하고 `/`로 끝나는 주소를 넣고 다시 빌드합니다. PC에서 띄운 서버는 debug 빌드에서만 쓸 수 있습니다.
+
+```bash
+adb reverse tcp:8081 tcp:8081
+# local.properties: api.base.url=http://localhost:8081/api/v1/
+```
 
 ### release 키스토어 만들기
 
