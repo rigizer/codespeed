@@ -13,7 +13,6 @@ import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import android.util.Log
 import android.view.View
-import androidx.annotation.RequiresApi
 import androidx.appcompat.widget.Toolbar
 import androidx.core.content.ContextCompat
 import androidx.navigation.navGraphViewModels
@@ -31,7 +30,6 @@ import kotlin.math.roundToInt
 
 private const val TAG = "InterviewFragment_코드스피드"
 
-@RequiresApi(Build.VERSION_CODES.O)
 @AndroidEntryPoint
 class InterviewFragment : BaseFragment<FragmentInterviewBinding, InterviewViewModel>(),
     AudioManager.OnAudioFocusChangeListener {
