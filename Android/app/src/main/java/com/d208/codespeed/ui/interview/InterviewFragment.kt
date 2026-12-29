@@ -3,6 +3,7 @@ package com.d208.codespeed.ui.interview
 import android.content.Context
 import android.content.Context.AUDIO_SERVICE
 import android.content.Intent
+import android.content.res.Configuration
 import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
@@ -72,6 +73,11 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding, InterviewViewMo
         super.onStop()
         speechRecognizer?.destroy()
         releaseVoice()
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        cameraManager?.updateRotation()
     }
 
     override fun onDestroy() {
