@@ -72,6 +72,11 @@ class CameraManager(
         }
     }
 
+    // 큰 화면에서 회전해도 얼굴 인식 이미지의 방향이 맞도록 갱신
+    fun updateRotation() {
+        finderView.display?.let { imageAnalysis?.targetRotation = it.rotation }
+    }
+
     fun stopCamera() {
         cameraProvider?.unbindAll()
     }
