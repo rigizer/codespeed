@@ -90,6 +90,12 @@ cloud:
         client-id: test-dummy-value
         client-secret: test-dummy-value
 
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
 interview:
   max-answers: 3
   max-answer-length: 500
