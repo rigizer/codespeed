@@ -1,10 +1,12 @@
 package com.d208.codespeed.data.di
 
+import com.d208.codespeed.data.BuildConfig
 import com.d208.codespeed.data.api.AuthApi
 import com.d208.codespeed.data.remote.interceptor.AuthInterceptor
 import com.d208.codespeed.data.preferences.AuthSharedPreference
 import com.d208.codespeed.data.remote.interceptor.AuthRefreshInterceptor
 import com.d208.codespeed.data.remote.interceptor.BearerInterceptor
+import com.d208.codespeed.data.remote.interceptor.TokenMaskingLogger
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -22,12 +24,8 @@ import javax.inject.Singleton
 @InstallIn(SingletonComponent::class)
 internal object NetworkModule {
 
-    // 로컬 서버, 싸피 서버 URL
-    //private const val BASE_URL = "https://code-speed.com/api/v1/"
-    private const val BASE_URL = "https://develop.code-speed.com/api/v1/"  // 배포서버
-    //private const val BASE_URL = "http://192.168.100.163:8081/api/v1/"  // 용준서버
-    //private const val BASE_URL = "http://192.168.100.80:8081/api/v1/"  // 재용서버
-    //private const val BASE_URL = "http://develop.code-speed.com:8088/api/v1/" //테스트 서버
+    // 서버 주소는 data/build.gradle에서 설정 (local.properties의 api.base.url로 변경 가능)
+    private const val BASE_URL = BuildConfig.API_BASE_URL
 
     @Provides
     @Singleton
@@ -37,7 +35,7 @@ internal object NetworkModule {
             .readTimeout(5, TimeUnit.SECONDS)
             .connectTimeout(5, TimeUnit.SECONDS)
             .writeTimeout(10, TimeUnit.SECONDS)
-            .addInterceptor(getLoggingInterceptor())
+            .addDebugLogging()
             .build()
     }
 
@@ -49,12 +47,12 @@ internal object NetworkModule {
         authInterceptor: AuthInterceptor
     ): OkHttpClient {
         return OkHttpClient.Builder()
-            .readTimeout(5, TimeUnit.SECONDS)
-            .connectTimeout(5, TimeUnit.SECONDS)
-            .writeTimeout(10, TimeUnit.SECONDS)
+            .readTimeout(60, TimeUnit.SECONDS)
+            .connectTimeout(60, TimeUnit.SECONDS)
+            .writeTimeout(60, TimeUnit.SECONDS)
             .addNetworkInterceptor(authInterceptor)
             .addInterceptor(bearerInterceptor)
-            .addInterceptor(HttpLoggingInterceptor().setLevel(HttpLoggingInterceptor.Level.BODY))
+            .addDebugLogging()
             .build()
     }
 
@@ -69,7 +67,7 @@ internal object NetworkModule {
             .connectTimeout(5, TimeUnit.SECONDS)
             .writeTimeout(10, TimeUnit.SECONDS)
             .addNetworkInterceptor(refreshInterceptor)
-            .addInterceptor(getLoggingInterceptor())
+            .addDebugLogging()
             .build()
     }
 
@@ -138,6 +136,16 @@ internal object NetworkModule {
             .addConverterFactory(ScalarsConverterFactory.create())
             .build()
 
-    private fun getLoggingInterceptor(): HttpLoggingInterceptor =
-        HttpLoggingInterceptor().apply { level = HttpLoggingInterceptor.Level.BODY }
+    // HTTP 로그는 debug 빌드에서만 출력하고 토큰은 가림
+    private fun OkHttpClient.Builder.addDebugLogging(): OkHttpClient.Builder {
+        if (BuildConfig.DEBUG) {
+            addInterceptor(
+                HttpLoggingInterceptor(TokenMaskingLogger()).apply {
+                    level = HttpLoggingInterceptor.Level.BODY
+                    redactHeader("Authorization")
+                }
+            )
+        }
+        return this
+    }
 }

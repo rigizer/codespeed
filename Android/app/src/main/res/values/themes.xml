@@ -9,8 +9,6 @@
         <item name="colorSecondary">@color/emerald_400</item>
         <item name="colorSecondaryVariant">@color/emerald_400</item>
         <item name="colorOnSecondary">@color/white</item>
-        <!-- Status bar color. -->
-        <item name="android:statusBarColor">@color/status_bar</item>
         <!-- Customize your theme here. -->
     </style>
 

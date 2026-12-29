@@ -1,14 +1,13 @@
 package com.d208.codespeed.ui.base
 
-import android.content.Context
 import android.graphics.Color
-import android.graphics.Point
 import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
 import android.view.*
 import androidx.databinding.DataBindingUtil
 import androidx.databinding.ViewDataBinding
 import androidx.fragment.app.DialogFragment
+import com.d208.codespeed.R
 
 abstract class BaseDialogFragment<T : ViewDataBinding>(layoutId: Int) : DialogFragment(layoutId) {
 
@@ -44,14 +43,10 @@ abstract class BaseDialogFragment<T : ViewDataBinding>(layoutId: Int) : DialogFr
 
     override fun onResume() {
         super.onResume()
-        val windowManager = context?.getSystemService(Context.WINDOW_SERVICE) as WindowManager
-        val display = windowManager.defaultDisplay
-        val size = Point()
-        display.getSize(size)
-        val params: ViewGroup.LayoutParams? = dialog?.window?.attributes
-        val deviceWidth = size.x
-        params?.width = (deviceWidth * 0.9).toInt()
-        dialog?.window?.attributes = params as WindowManager.LayoutParams
+        // 큰 화면에서는 다이얼로그가 지나치게 넓어지지 않도록 제한
+        val maxWidth = resources.getDimensionPixelSize(R.dimen.max_dialog_width)
+        val width = (resources.displayMetrics.widthPixels * 0.9).toInt().coerceAtMost(maxWidth)
+        dialog?.window?.setLayout(width, ViewGroup.LayoutParams.WRAP_CONTENT)
     }
 
     override fun onDestroyView() {

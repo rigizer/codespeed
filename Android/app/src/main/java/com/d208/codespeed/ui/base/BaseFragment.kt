@@ -26,6 +26,8 @@ import com.d208.codespeed.data.remote.ServerNotFoundException
 import com.d208.codespeed.data.remote.TokenExpiredException
 import com.d208.codespeed.ui.token.TokenBtnClickListener
 import com.d208.codespeed.ui.token.TokenDialogFragment
+import com.d208.codespeed.util.extension.applySystemBarInsets
+import com.d208.codespeed.util.extension.matchSystemBarsTo
 import com.google.firebase.analytics.FirebaseAnalytics
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 
@@ -72,6 +74,9 @@ abstract class BaseFragment<T : ViewDataBinding, R : BaseViewModel> : Fragment()
      * Loading Dialog 관련해서 사용할 변수
      */
     private val mLoadingDialog: LoadingDialogFragment by lazy { LoadingDialogFragment() }
+
+    // 다이얼로그는 비동기로 추가되므로, 추가되기 전에 응답이 와도 닫을 수 있도록 isAdded 대신 직접 기록
+    private var isLoadingDialogShown = false
 
 
     private var toast: Toast? = null
@@ -121,6 +126,8 @@ abstract class BaseFragment<T : ViewDataBinding, R : BaseViewModel> : Fragment()
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        view.applySystemBarInsets()
+        requireActivity().matchSystemBarsTo(view)
         initAfterBinding()
 
         viewModel.errorEvent.observe(viewLifecycleOwner) { e ->
@@ -130,6 +137,7 @@ abstract class BaseFragment<T : ViewDataBinding, R : BaseViewModel> : Fragment()
             }
         }
 
+        removeRestoredLoadingDialog()
         viewModel.loadingEvent.observe(viewLifecycleOwner) {
             if (it) showLoadingDialog()
             else dismissLoadingDialog()
@@ -172,25 +180,36 @@ abstract class BaseFragment<T : ViewDataBinding, R : BaseViewModel> : Fragment()
     // 로딩 다이얼로그, 즉 로딩창을 띄워줌.
     // 네트워크가 시작될 때 사용자가 무작정 기다리게 하지 않기 위해 작성.
     private fun showLoadingDialog() {
-        if (!mLoadingDialog.isAdded) mLoadingDialog.show(childFragmentManager, mLoadingDialog.tag)
+        if (isLoadingDialogShown) return
+        isLoadingDialogShown = true
+        mLoadingDialog.show(childFragmentManager, LoadingDialogFragment.TAG)
     }
 
     // 띄워 놓은 로딩 다이얼로그를 없앰.
     private fun dismissLoadingDialog() {
-        if (mLoadingDialog.isAdded) mLoadingDialog.dismiss()
+        if (!isLoadingDialogShown) return
+        isLoadingDialogShown = false
+        childFragmentManager.beginTransaction().remove(mLoadingDialog).commitAllowingStateLoss()
+    }
+
+    // 로딩 중 화면이 재생성되면 시스템이 복원한 다이얼로그는 닫을 주체가 없어 계속 남으므로 제거
+    private fun removeRestoredLoadingDialog() {
+        val restored = childFragmentManager.findFragmentByTag(LoadingDialogFragment.TAG) ?: return
+        isLoadingDialogShown = false
+        childFragmentManager.beginTransaction().remove(restored).commitAllowingStateLoss()
     }
 
     // Toast Message 관련 함수
     fun errorToastMessage(e: Throwable?) {
         toast?.cancel()
         toast =
-            CustomToast.makeText(requireContext(), e?.cause?.message ?: "알 수 없는 에러가 발생했습니다.")?.apply { show() }
+            Toast.makeText(requireContext(), e?.cause?.message ?: "알 수 없는 에러가 발생했습니다.", Toast.LENGTH_SHORT).apply { show() }
     }
 
     // Toast Message 관련 함수
     fun toastMessage(message: String) {
         toast?.cancel()
-        toast = CustomToast.makeText(requireContext(), message)?.apply { show() }
+        toast = Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).apply { show() }
     }
 
     // 통신 에러 다이얼로그 생성
