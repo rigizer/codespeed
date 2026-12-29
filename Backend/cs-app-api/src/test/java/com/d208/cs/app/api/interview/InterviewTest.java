@@ -5,6 +5,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.http.HttpMethod;
 import org.springframework.test.web.servlet.ResultActions;
 
@@ -151,6 +152,35 @@ class InterviewTest extends ApiTest {
     void ChatGPT를_직접_호출하는_주소는_없다() throws Exception {
         get("/chatgpt/hello", token).andExpect(status().isNotFound());
         assertThat(external.requests("/chat")).isEmpty();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "{\"memberAnswer\":\"답변\",\"facialScore\":70}",
+            "{\"questionId\":null,\"memberAnswer\":\"답변\",\"facialScore\":70}",
+            "{\"questionId\":2,\"memberAnswer\":\"답변\"}",
+            "{\"questionId\":2,\"memberAnswer\":\"답변\",\"facialScore\":null}",
+            "null"
+    })
+    void 필수값이_없는_항목이_있으면_채점하지_않고_거부한다(String item) throws Exception {
+        result("[{\"questionId\":1,\"memberAnswer\":\"답변\",\"facialScore\":70}," + item + "]")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("면접 결과가 올바르지 않습니다"));
+
+        assertThat(external.requests("/chat")).isEmpty();
+        assertThat(count("interview_play_history")).isZero();
+    }
+
+    @Test
+    void 앱이_보내는_값은_모두_받는다() throws Exception {
+        // 앱은 말하지 않으면 답변을 빈 문자열로, 얼굴을 찾지 못하면 표정 점수를 0으로 보낸다
+        result("[{\"questionId\":1,\"memberAnswer\":\"\",\"facialScore\":0},{\"questionId\":2,\"facialScore\":100}]")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data[0].correct").value(false))
+                .andExpect(jsonPath("$.data[1].correct").value(false));
+
+        // 결과 화면에서 앱이 다시 만들어지면 답변 없이 보낼 수 있다
+        result("[]").andExpect(status().isOk()).andExpect(jsonPath("$.data.length()").value(0));
     }
 
     private ResultActions result(String json) throws Exception {

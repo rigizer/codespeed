@@ -151,6 +151,18 @@ class OpenApiDocumentTest extends ApiTest {
     }
 
     @Test
+    void 채점_요청은_필수값을_표시한다() {
+        assertThat(required("QuizRequestDTO")).containsExactlyInAnyOrder("quizId", "memberAnswer");
+        assertThat(required("InterviewResultRequestDTO")).containsExactlyInAnyOrder("questionId", "facialScore");
+        assertThat(operations.get("POST /quiz/result").at("/requestBody/content/application~1json/schema/items/$ref").asString()).endsWith("/QuizRequestDTO");
+        assertThat(operations.get("POST /interview/result").at("/requestBody/content/application~1json/schema/items/$ref").asString()).endsWith("/InterviewResultRequestDTO");
+    }
+
+    private List<String> required(String schema) {
+        return document.at("/components/schemas/" + schema + "/required").valueStream().map(JsonNode::asString).toList();
+    }
+
+    @Test
     void 실제_응답이_문서의_형식과_같다() throws Exception {
         LoginResponseDTO token = login(MEMBER_1);
         String atk = token.getAccessToken();
@@ -195,6 +207,7 @@ class OpenApiDocumentTest extends ApiTest {
         check(checked, "GET", "/question/{id}", "/question/x", atk, null, 400);
         check(checked, "GET", "/interview/{interviewId}", "/interview/999", atk, null, 404);
         check(checked, "POST", "/quiz/result", "/quiz/result", atk, "[{\"quizId\":1,\"memberAnswer\":1},{\"quizId\":1,\"memberAnswer\":1}]", 400);
+        check(checked, "POST", "/interview/result", "/interview/result", atk, "[{}]", 400);
 
         check(checked, "POST", "/members/logout", "/members/logout", atk, "{}", 200);
         check(checked, "DELETE", "/members/withdrawal", "/members/withdrawal", login(MEMBER_2).getAccessToken(), null, 200);

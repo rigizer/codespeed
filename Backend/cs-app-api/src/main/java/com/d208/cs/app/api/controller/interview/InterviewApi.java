@@ -13,6 +13,8 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import org.springframework.data.domain.Page;
 
 import java.util.List;
@@ -42,12 +44,13 @@ public interface InterviewApi {
 
     @Operation(operationId = "submitInterviewResult", summary = "모의 면접 채점", description = "답변을 AI로 채점하고 결과를 저장합니다. 3개보다 많이 보내면 마지막 3개만 채점하고, 500자를 넘는 답변은 앞 500자만 채점합니다. 빈 답변은 오답입니다. 회원마다 1시간 동안 호출할 수 있는 횟수가 제한됩니다.")
     @ApiResponse(responseCode = "200", description = "채점 성공", useReturnTypeSchema = true)
+    @ApiResponse(responseCode = "400", description = "면접 결과가 올바르지 않습니다")
     @ApiResponse(responseCode = "404", description = "해당하는 인터뷰 질문을 찾을 수 없습니다")
     @ApiResponse(responseCode = "429", description = "요청이 너무 많습니다. 잠시 후 다시 시도해 주세요")
     @ApiResponse(responseCode = "500", description = "답변을 채점하지 못했습니다. 잠시 후 다시 시도해 주세요")
     DataResponseDTO<List<InterviewResultResponseDTO>> interviewResult(
             @Parameter(hidden = true) MemberDetails memberDetails,
-            List<InterviewResultRequestDTO> interviewResult);
+            List<@NotNull(message = "면접 결과가 올바르지 않습니다") @Valid InterviewResultRequestDTO> interviewResult);
 
     @Operation(operationId = "getInterviewsByCategory", summary = "기술 면접 모아보기", description = "카테고리의 면접 질문과 모범 답안을 등록순으로 조회합니다.")
     @ApiResponse(responseCode = "200", description = "조회 성공", useReturnTypeSchema = true)
