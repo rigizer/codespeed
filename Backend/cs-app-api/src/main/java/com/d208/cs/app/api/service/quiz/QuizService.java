@@ -21,8 +21,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.atomic.AtomicInteger;
-import java.util.concurrent.atomic.AtomicReference;
 
 import static com.d208.cs.common.util.member.MemberUtils.QUIZ_EXP;
 
@@ -31,6 +29,8 @@ import static com.d208.cs.common.util.member.MemberUtils.QUIZ_EXP;
 @Transactional
 @RequiredArgsConstructor
 public class QuizService {
+    private static final int QUIZ_COUNT = 10; // 한 번에 출제하는 문제 수
+
     private final QuizRepository quizRepository;
     private final QuizPlayHistoryRepository quizPlayHistoryRepository;
     private final QuizSolveHistoryRepository quizSolveHistoryRepository;
@@ -48,7 +48,7 @@ public class QuizService {
                         .build()
                 ).toList();
 
-        if (quizList.size() < 10) {
+        if (quizList.size() < QUIZ_COUNT) {
             throw new ServiceException("데이터베이스에 퀴즈 데이터가 부족해 랜덤 문제를 생성할 수 없습니다");
         }
 
@@ -56,6 +56,14 @@ public class QuizService {
     }
 
     public QuizResultResponseDTO quizResult(Member member, List<QuizRequestDTO> quizData) {
+        long distinctQuizzes = quizData.stream().map(QuizRequestDTO::getQuizId).distinct().count();
+        if (quizData.size() > QUIZ_COUNT || distinctQuizzes != quizData.size()) {
+            throw new ServiceException(HttpStatus.BAD_REQUEST, "퀴즈 결과가 올바르지 않습니다");
+        }
+
+        // 동시에 제출해도 경험치가 유실되지 않도록 최신 회원 정보를 잠그고 바꾼다
+        member = memberRepository.findByIdForUpdate(member.getId())
+                .orElseThrow(() -> new ServiceException(HttpStatus.NOT_FOUND, "회원정보를 찾을 수 없습니다."));
         int currentLevel = member.getLevel();
         int currentExp = member.getExp();
 
@@ -85,7 +93,6 @@ public class QuizService {
         }
 
         MemberUtils.setIncreasedExp(member, correctCnt * QUIZ_EXP);
-        memberRepository.save(member);
 
         return QuizResultResponseDTO.builder()
                 .correctCnt(correctCnt)
