@@ -1,18 +1,24 @@
 package com.d208.codespeed.ui.quiz
 
+import android.app.Dialog
 import android.content.Context
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
 import android.os.CountDownTimer
 import android.util.Log
+import android.view.ViewGroup
+import android.view.Window
 import androidx.appcompat.widget.Toolbar
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.navGraphViewModels
+import com.airbnb.lottie.LottieAnimationView
 import com.d208.codespeed.R
 import com.d208.codespeed.databinding.FragmentQuizBinding
 import com.d208.codespeed.ui.activities.MainActivity
 import com.d208.codespeed.ui.base.BaseFragment
 import com.d208.codespeed.ui.base.ErrorDialog
 import com.d208.codespeed.ui.quiz.sideeffects.QuizSideEffects
-import com.forms.sti.progresslitieigb.ProgressLoadingIGB
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.*
 
@@ -31,6 +37,8 @@ class QuizFragment : BaseFragment<FragmentQuizBinding, QuizViewModel>() {
     companion object{
         const val SETTING_TIME = 60000L
         const val TIME_INTERVAL = 999L
+        private const val COUNT_DOWN_TIME = 4000L
+        private const val COUNT_DOWN_SIZE = 800
     }
 
     override fun onAttach(context: Context) {
@@ -100,23 +108,30 @@ class QuizFragment : BaseFragment<FragmentQuizBinding, QuizViewModel>() {
 
     // 카운트 다운 애니메이션
     private fun startCountDown() {
-        binding.apply {
-            CoroutineScope(Dispatchers.Main).launch {
-                withContext(Dispatchers.Main){
-                    ProgressLoadingIGB.startLoadingIGB(requireContext()){
-                        srcLottieJson = R.raw.lottie_countdown // Your Source JSON Lottie
-                        timer = 4000               // Time of live for progress.
-                        hight = 800 // Optional
-                        width = 800 // Optional
-                        message = " "
-                    }
-                }
-
-                withContext(Dispatchers.IO){ // 퀴즈 정보 받기
-                    delay(4000)
-                    viewModel.getQuizListData()
-                }
+        viewLifecycleOwner.lifecycleScope.launch {
+            val countDownDialog = createCountDownDialog()
+            try {
+                countDownDialog.show()
+                delay(COUNT_DOWN_TIME)
+            } finally {
+                // 카운트 다운 중 화면을 벗어나도 다이얼로그가 남지 않도록 함
+                countDownDialog.dismiss()
             }
+            viewModel.getQuizListData() // 퀴즈 정보 받기
+        }
+    }
+
+    private fun createCountDownDialog(): Dialog {
+        val countDownView = LottieAnimationView(requireContext()).apply {
+            setAnimation(R.raw.lottie_countdown)
+            playAnimation()
+        }
+
+        return Dialog(requireContext()).apply {
+            requestWindowFeature(Window.FEATURE_NO_TITLE)
+            setContentView(countDownView, ViewGroup.LayoutParams(COUNT_DOWN_SIZE, COUNT_DOWN_SIZE))
+            setCancelable(false)
+            window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
         }
     }
 
