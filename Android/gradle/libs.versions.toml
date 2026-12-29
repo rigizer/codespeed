@@ -1,7 +1,7 @@
 ## 라이브러리 버전
 [versions]
 
-kotlin = "2.3.21"
+kotlin = "2.4.21"
 ksp = "2.3.16"
 
 # androidx
@@ -17,14 +17,13 @@ navigation_safe_args_version = "2.10.2"
 
 # android
 android-material = "1.14.0"
-android-library = "8.13.2"
-android-application = "8.13.2"
+android-gradle-plugin = "9.5.3"
 
 # junit
 junit = "4.13.2"
 
 # hilt
-hilt = "2.58"
+hilt = "2.61"
 
 # retrofit
 retrofit = "3.0.0"
@@ -171,9 +170,10 @@ camerax = ["camera-core", "camera-camera2", "camera-lifecycle", "camera-video", 
 ## 안드로이드 플러그인 (프로젝트 단위의 gradle에 적용)
 [plugins]
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
-kotlin = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
-android_library = { id = "com.android.library", version.ref = "android-library" }
-android_application = { id = "com.android.application", version.ref = "android-application" }
+kotlin_parcelize = { id = "org.jetbrains.kotlin.plugin.parcelize", version.ref = "kotlin" }
+android_library = { id = "com.android.library", version.ref = "android-gradle-plugin" }
+android_application = { id = "com.android.application", version.ref = "android-gradle-plugin" }
+android_legacy_kapt = { id = "com.android.legacy-kapt", version.ref = "android-gradle-plugin" }
 hilt = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
 navigation_safe_args_plugin = { id = "androidx.navigation.safeargs", version.ref = "navigation_safe_args_version" }
 google_service = { id = "com.google.gms.google-services", version.ref = "google_service_version" }

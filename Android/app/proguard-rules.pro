@@ -20,7 +20,7 @@
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
  -keep class com.kakao.sdk.**.model.* { <fields>; }
- -keep class * extends com.google.gson.TypeAdapter
+ -keep class * extends com.google.gson.TypeAdapter { <init>(); }
  -keep class com.d208.codespeed.data.remote.dto.** { *; }
 
  -keep class com.d208.codespeed.ui.question.** { <fields>; }
