@@ -11,6 +11,11 @@ kakao.manifest.key=
 # 구글 로그인용 웹 클라이언트 ID (백엔드의 구글 client-id와 같은 값)
 google.client.id=
 
+# API 서버 주소, /로 끝나야 함 (비우면 운영 서버, 환경변수 API_BASE_URL로 대체 가능)
+# 로컬 서버는 debug 빌드에서만 가능. 에뮬레이터 : http://10.0.2.2:8081/api/v1/
+# 실기기 : adb reverse tcp:8081 tcp:8081 실행 후 http://localhost:8081/api/v1/
+api.base.url=
+
 # release 서명 정보 (네 값이 모두 있을 때만 서명, 환경변수로 대체 가능)
 # 키스토어 파일 경로, app 폴더 기준 (RELEASE_STORE_FILE)
 release.store.file=
