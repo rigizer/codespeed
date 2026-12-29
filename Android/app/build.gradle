@@ -106,8 +106,8 @@ dependencies {
     // kakao
     implementation libs.kakao.sdk
 
-    // google OAuth
-    implementation libs.google.auth
+    // 구글 로그인
+    implementation libs.bundles.google.login
 
     // firebase
     implementation platform(libs.firebase.bom)
