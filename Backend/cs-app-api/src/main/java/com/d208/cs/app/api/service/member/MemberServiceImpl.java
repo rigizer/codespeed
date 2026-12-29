@@ -18,9 +18,8 @@ import com.d208.cs.common.type.Provider;
 import com.d208.cs.common.type.Role;
 import com.d208.cs.common.util.TimeUtils;
 import com.d208.cs.common.util.member.MemberUtils;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.google.api.client.googleapis.auth.oauth2.GoogleIdToken;
 import com.google.api.client.googleapis.auth.oauth2.GoogleIdTokenVerifier;
 import com.google.api.client.http.javanet.NetHttpTransport;
@@ -28,7 +27,7 @@ import com.google.api.client.json.gson.GsonFactory;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.*;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -36,8 +35,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.util.MultiValueMap;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.RestClient;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
@@ -62,7 +60,7 @@ public class MemberServiceImpl implements MemberService {
     private String BASIC_PROFILE_URL;
 
     @Override
-    public DataResponseDTO<?> kakaoLogin(LoginRequestDTO loginRequestDTO) throws JsonProcessingException, RejoinNotAllowedException {
+    public DataResponseDTO<?> kakaoLogin(LoginRequestDTO loginRequestDTO) throws RejoinNotAllowedException {
         Member member = null;
         Boolean isExist;
         Boolean isLeft;
@@ -323,31 +321,23 @@ public class MemberServiceImpl implements MemberService {
                 .build();
     }
 
-    private UserInfoDTO getKakaoUserInfo(LoginRequestDTO loginRequestDTO) throws JsonProcessingException
+    private UserInfoDTO getKakaoUserInfo(LoginRequestDTO loginRequestDTO)
     {
-        // HTTP Header 생성
-        HttpHeaders headers = new HttpHeaders();
-        headers.add("Authorization", "Bearer " + loginRequestDTO.getAccessToken());
-        headers.add("Content-type", "application/x-www-form-urlencoded;charset=utf-8");
-
-        // HTTP 요청
-        HttpEntity<MultiValueMap<String, String>> kakaoUserInfoRequest = new HttpEntity<>(headers);
-        RestTemplate rt = new RestTemplate();
-        ResponseEntity<String> response = rt.exchange(
-                "https://kapi.kakao.com/v2/user/me",
-                HttpMethod.POST,
-                kakaoUserInfoRequest,
-                String.class
-        );
+        String responseBody = RestClient.create()
+                .post()
+                .uri("https://kapi.kakao.com/v2/user/me")
+                .header("Authorization", "Bearer " + loginRequestDTO.getAccessToken())
+                .header("Content-type", "application/x-www-form-urlencoded;charset=utf-8")
+                .retrieve()
+                .body(String.class);
 
         // responseBody에 있는 정보를 꺼냄
-        String responseBody = response.getBody();
         ObjectMapper objectMapper = new ObjectMapper();
         JsonNode jsonNode = objectMapper.readTree(responseBody);
 
-        String email = jsonNode.get("kakao_account").get("email").asText();
-        String profileImg = jsonNode.get("kakao_account").get("profile").get("profile_image_url").asText();
-        String nickname = jsonNode.get("kakao_account").get("profile").get("nickname").asText();
+        String email = jsonNode.get("kakao_account").get("email").asString();
+        String profileImg = jsonNode.get("kakao_account").get("profile").get("profile_image_url").asString();
+        String nickname = jsonNode.get("kakao_account").get("profile").get("nickname").asString();
         return UserInfoDTO.builder()
                 .email(email)
                 .nickname(nickname)
@@ -411,7 +401,7 @@ public class MemberServiceImpl implements MemberService {
      * @param isExist : 기존 사용자 or 신규 사용자 구분 여부
      * @return TokenResDto :
      */
-    private LoginResponseDTO memberAuthenticationInput(Authentication authentication, Boolean isExist) throws JsonProcessingException
+    private LoginResponseDTO memberAuthenticationInput(Authentication authentication, Boolean isExist)
     {
         // response header token 추가
         UserDetailsImpl userDetailsImpl = ((UserDetailsImpl) authentication.getPrincipal());

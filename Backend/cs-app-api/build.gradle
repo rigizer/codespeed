@@ -5,10 +5,10 @@ dependencies {
     implementation project(':cs-common')
 
     implementation 'org.springframework.boot:spring-boot-starter-security'
-    testImplementation 'org.springframework.security:spring-security-test'
+    testImplementation 'org.springframework.boot:spring-boot-starter-security-test'
 
     // swagger-openapi
-    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.10.3'
+    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.3.1'
 
     // aws s3
     implementation platform('software.amazon.awssdk:bom:2.61.8')

@@ -6,8 +6,7 @@ import com.d208.cs.app.api.dto.auth.LoginResponseDTO;
 import com.d208.cs.common.entity.member.Member;
 import com.d208.cs.common.repository.redis.RedisDao;
 import com.d208.cs.common.util.member.MemberUtils;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jws;
 import io.jsonwebtoken.Jwts;
@@ -49,7 +48,7 @@ public class JwtService {
         signingKey = Keys.hmacShaKeyFor(key.getBytes());
     }
 
-    public LoginResponseDTO createTokenByLogin(Member member, boolean isExist) throws JsonProcessingException {
+    public LoginResponseDTO createTokenByLogin(Member member, boolean isExist) {
         // access token 생성
         String atk = createToken(Subject.atk(member), atkLive);
         String rtk = createToken(Subject.rtk(member), rtkLive);
@@ -64,7 +63,7 @@ public class JwtService {
                 .build();
     }
     // 토큰은 발행 유저 정보, 발행 시간, 유효 시간, 그리고 해싱 알고리즘과 키를 설정
-    private String createToken(Subject subject, Long tokenLive) throws JsonProcessingException {
+    private String createToken(Subject subject, Long tokenLive) {
         String subjectString = objectMapper.writeValueAsString(subject);
         Date date = new Date();
         return Jwts.builder()
@@ -75,7 +74,7 @@ public class JwtService {
                 .compact();
     }
 
-    public Subject extractSubjectFromAtk(String atk) throws JsonProcessingException {
+    public Subject extractSubjectFromAtk(String atk) {
         // Jwt 파서에 key 설정 후 토큰 파싱 후 Claim 객체 가져옴
         String subjectStr = Jwts.parser()
                 .verifyWith(signingKey)
@@ -85,7 +84,7 @@ public class JwtService {
         return objectMapper.readValue(subjectStr, Subject.class);
     }
 
-    public DataResponseDTO<?> reissueAtk(Member member) throws JsonProcessingException {
+    public DataResponseDTO<?> reissueAtk(Member member) {
         String rtkInRedis = redisDao.getValues(MemberUtils.getRedisKeyForMember(member));
         LoginResponseDTO tokenResDto;
         if (Objects.isNull(rtkInRedis)){
