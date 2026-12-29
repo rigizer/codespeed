@@ -24,11 +24,8 @@ import javax.inject.Singleton
 @InstallIn(SingletonComponent::class)
 internal object NetworkModule {
 
-    // 로컬 서버, 싸피 서버 URL
-    private const val BASE_URL = "https://code-speed.com/api/v1/"           // 배포서버
-//    private const val BASE_URL = "https://develop.code-speed.com/api/v1/"   // 개발서버
-//    private const val BASE_URL = "http://192.168.100.163:8081/api/v1/"      // 용준로컬
-//    private const val BASE_URL = "http://192.168.100.80:8081/api/v1/"       // 재용로컬
+    // 서버 주소는 data/build.gradle에서 설정 (local.properties의 api.base.url로 변경 가능)
+    private const val BASE_URL = BuildConfig.API_BASE_URL
 
     @Provides
     @Singleton
