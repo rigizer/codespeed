@@ -10,11 +10,10 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class LogoutRequestDTO {
 
-
-    @Schema(description = "access_token")
+    @Schema(description = "차단할 access token. 요청 직전에 재발급받았으면 이전 토큰을 넣음")
     private String accessToken;
 
-    @Schema(example = "refresh_token")
+    @Schema(description = "쓰지 않음. 저장된 refresh token은 항상 지움")
     private String refreshToken;
 
     @Builder
