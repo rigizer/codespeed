@@ -62,7 +62,7 @@
     </appender>
     <!-- // ACCESSLOG -->
 
-    <root level="debug">
+    <root level="info">
         <appender-ref ref="CONSOLE" />
         <appender-ref ref="SYSLOG" />
     </root>
@@ -70,6 +70,9 @@
         <appender-ref ref="CONSOLE" />
         <appender-ref ref="DEVLOG" />
     </logger>
+    <!-- 요청 헤더의 API 키가 로그에 남지 않도록 제한 -->
+    <logger name="org.apache.hc" level="warn"/>
+    <logger name="software.amazon.awssdk" level="warn"/>
     <logger name="access-log" level="info" additivity="false">
         <appender-ref ref="ACCESSLOG" />
     </logger>

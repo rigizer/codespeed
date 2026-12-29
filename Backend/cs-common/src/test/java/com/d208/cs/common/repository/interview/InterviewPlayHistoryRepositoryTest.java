@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
+import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 
@@ -31,11 +31,11 @@ public class InterviewPlayHistoryRepositoryTest {
     @Test
     public void test() {
         Member member = new Member();
-        member.setEmail("ssafy8th.gumi@gmail.com");
+        member.setEmail("tester2@example.com");
         member.setProvider(Provider.GOOGLE);
         member.setRole(Role.ROLE_USER);
         member.setNickname("코드스피드");
-        member.setFcmToken("fIJP1A4CSMqznr9F3l0l8t:APA91bHxFF6uVqxzeVOnDjJkamMHsPIp8LF");
+        member.setFcmToken("test-fcm-token");
         member.setProfileImg("");
 
         member = memberRepository.save(member);
@@ -50,6 +50,6 @@ public class InterviewPlayHistoryRepositoryTest {
         });
         logger.debug("interviewPlayHistory: {}", history);
 
-        assertEquals(history.getMember().getEmail(), "ssafy8th.gumi@gmail.com");
+        assertEquals(history.getMember().getEmail(), "tester2@example.com");
     }
 }

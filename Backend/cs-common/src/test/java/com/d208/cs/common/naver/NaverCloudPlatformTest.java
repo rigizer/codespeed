@@ -2,23 +2,27 @@ package com.d208.cs.common.naver;
 
 import com.d208.cs.common.util.network.Header;
 import com.d208.cs.common.util.network.Post;
-import org.apache.http.HttpStatus;
+import org.apache.hc.core5.http.HttpStatus;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.Date;
 
+// 외부 API를 호출하므로 EXTERNAL_API_TEST=true 일 때만 실행
+@EnabledIfEnvironmentVariable(named = "EXTERNAL_API_TEST", matches = "true")
 public class NaverCloudPlatformTest {
     private final Logger logger = LoggerFactory.getLogger(this.getClass());
 
     private static String API_URL = "https://naveropenapi.apigw.ntruss.com/tts-premium/v1/tts";
-    private static String CLIENT_ID = "g2qn6s5pja";
-    public static String CLIENT_SECRET = "klqbFd1xE2xmX9MYObqUFtqNKHkV7kEDWMojtMUF";
+    private static String CLIENT_ID = System.getenv("NAVER_CLOVA_CLIENT_ID");
+    public static String CLIENT_SECRET = System.getenv("NAVER_CLOVA_CLIENT_SECRET");
 
     @Test
     public void tts() {
@@ -45,7 +49,7 @@ public class NaverCloudPlatformTest {
                 throw new RuntimeException("통신 오류: " + post.getUrl());
             }
 
-            InputStream is = post.getResultInputStream();
+            InputStream is = new ByteArrayInputStream(post.getResultBytes());
             int read = 0;
             byte[] bytes = new byte[1024];
 

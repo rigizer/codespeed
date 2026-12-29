@@ -1,35 +1,30 @@
 package com.d208.cs.common.util.network;
 
-import lombok.extern.slf4j.Slf4j;
-import org.apache.http.HttpResponse;
-import org.apache.http.client.methods.HttpGet;
-import org.apache.http.impl.client.CloseableHttpClient;
-import org.apache.http.impl.client.HttpClientBuilder;
+import org.apache.hc.client5.http.classic.methods.HttpGet;
+import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
+import org.apache.hc.core5.http.HttpEntity;
+import org.apache.hc.core5.http.io.entity.EntityUtils;
 
-import java.io.BufferedReader;
 import java.io.IOException;
-import java.io.InputStreamReader;
 import java.nio.charset.Charset;
 import java.util.List;
 
-@Slf4j
 public class Get {
     HttpGet httpGet;
-    CloseableHttpClient httpclient;
-    HttpResponse response;
+    int responseCode;
+    String reasonPhrase;
+    byte[] responseBody = new byte[0];
     String url;
     Header header;
     Charset charset = Charset.forName("UTF-8");
 
     public Get(String url) throws IOException {
         this.url = url;
-        this.httpclient = HttpClientBuilder.create().build();
         this.httpGet = new HttpGet(url);
     }
 
     public Get(String url, Header header) throws IOException {
         this.url = url;
-        this.httpclient = HttpClientBuilder.create().build();
         this.httpGet = new HttpGet(url);
 
         setHeader(header);
@@ -54,32 +49,28 @@ public class Get {
             httpGet.addHeader(key, header.getValue(key));
         }
 
-        response = httpclient.execute(httpGet);
+        // 응답을 모두 읽은 뒤 연결을 닫는다
+        try (CloseableHttpClient httpclient = HttpClientFactory.create()) {
+            httpclient.execute(httpGet, response -> {
+                HttpEntity entity = response.getEntity();
+                this.responseCode = response.getCode();
+                this.reasonPhrase = response.getReasonPhrase();
+                this.responseBody = entity == null ? new byte[0] : EntityUtils.toByteArray(entity);
+                return null;
+            });
+        }
         return this;
     }
 
     public int getResponseCode() {
-        return response.getStatusLine().getStatusCode();
+        return this.responseCode;
     }
 
     public String getReasonPhrase() {
-        return response.getStatusLine().getReasonPhrase();
+        return this.reasonPhrase;
     }
 
     public String getResult() {
-        try(BufferedReader in = new BufferedReader(new InputStreamReader(response.getEntity().getContent(), charset))) {
-            String inputLine;
-            StringBuffer sb = new StringBuffer();
-
-            while ((inputLine = in.readLine()) != null) {
-                sb.append(inputLine);
-            }
-
-            return sb.toString();
-        } catch (Exception e) {
-            e.printStackTrace();
-            log.error(e.getMessage());
-            throw new RuntimeException();
-        }
+        return new String(this.responseBody, charset);
     }
 }

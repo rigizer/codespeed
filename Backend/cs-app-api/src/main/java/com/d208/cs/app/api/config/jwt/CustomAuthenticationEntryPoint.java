@@ -1,11 +1,9 @@
 package com.d208.cs.app.api.config.jwt;
 
 import com.d208.cs.common.util.network.ErrorResponse;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.web.AuthenticationEntryPoint;
@@ -19,7 +17,6 @@ import java.io.IOException;
  */
 
 @Component
-@Slf4j
 public class CustomAuthenticationEntryPoint implements AuthenticationEntryPoint {
 
     private final ObjectMapper objectMapper;
@@ -28,7 +25,7 @@ public class CustomAuthenticationEntryPoint implements AuthenticationEntryPoint 
         this.objectMapper = objectMapper;
     }
 
-    private String convertObjectToJson(Object object) throws JsonProcessingException {
+    private String convertObjectToJson(Object object) {
         return object == null ? null : objectMapper.writeValueAsString(object);
     }
 
@@ -46,8 +43,6 @@ public class CustomAuthenticationEntryPoint implements AuthenticationEntryPoint 
                 .build();
 
         String res = this.convertObjectToJson(errorResponse);
-        log.info("res : {} - commence response", res);
-
         response.getWriter().print(res);
     }
 }
