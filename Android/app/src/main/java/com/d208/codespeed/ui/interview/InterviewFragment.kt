@@ -24,10 +24,8 @@ import com.d208.codespeed.ui.base.BaseFragment
 import com.d208.codespeed.ui.base.ErrorDialog
 import com.d208.codespeed.ui.base.UiState
 import com.d208.codespeed.ui.interview.facedetect.CameraManager
-import com.naver.speech.clientapi.SpeechRecognitionResult
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.*
-import java.lang.ref.WeakReference
 import kotlin.math.roundToInt
 
 
@@ -49,12 +47,6 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding, InterviewViewMo
     private val smileProbResult = arrayListOf<Float>()
     private val attitudeResult = arrayListOf<Int>()
 
-    private var recognitionHandler: RecognitionHandler? = null
-    private var naverRecognizer: NaverRecognizer? = null
-
-    private var mResult: String? = null
-    private var writer: AudioWriterPCM? = null
-
     private lateinit var mainActivity: MainActivity
 
     private var mediaPlayer: MediaPlayer? = null
@@ -75,29 +67,11 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding, InterviewViewMo
 
     override fun onStart() {
         super.onStart()
-        // NOTE : initialize() must be called on start time.
-//        naverRecognizer!!.getSpeechRecognizer()!!.initialize()
         if(isAnswerMode) initSpeech()
     }
 
     override fun onStop() {
         super.onStop()
-        // NOTE : release() must be called on stop time.
-//        CoroutineScope(Dispatchers.Main).launch {
-//            if (naverRecognizer?.getSpeechRecognizer()?.isRunning!!) {
-//                withContext(Dispatchers.Main) {
-//                    speechStop()
-//                    delay(500)
-//                }
-//
-//                withContext(Dispatchers.Main) {
-//                    naverRecognizer?.getSpeechRecognizer()?.release()
-//                }
-//
-//            } else {
-//                naverRecognizer?.getSpeechRecognizer()?.release()
-//            }
-//        }
         speechRecognizer?.destroy()
         releaseVoice()
     }
@@ -128,12 +102,6 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding, InterviewViewMo
 
     override fun initAfterBinding() {
         initToolbar()
-
-//        recognitionHandler = RecognitionHandler(this)
-//
-//        naverRecognizer = NaverRecognizer(
-//            requireContext(), recognitionHandler, resources.getString(R.string.NAVER_CLIENT_ID)
-//        )
 
         binding.btnInterview.setOnClickListener {
 
@@ -212,7 +180,6 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding, InterviewViewMo
         releaseVoice()
         initSpeech()
         speechSb.setLength(0)
-//        speechStart()
 
         binding.apply {
             val questionNum = viewModel.questionNum.plus(1)
@@ -236,7 +203,6 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding, InterviewViewMo
             withContext(Dispatchers.Main) {
                 Log.d(TAG, "setQuestionMode: $speechRecognizer")
                 speechRecognizer?.destroy()
-//                speechStop()
                 speechSb.setLength(0) // STT 문자열 초기화
                 binding.apply {
                     val questionNum = viewModel.questionNum.plus(1)
@@ -309,7 +275,6 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding, InterviewViewMo
                     }
                     viewInterviewBlack.visibility = View.VISIBLE
                     speechRecognizer?.destroy()
-//                    speechStop()
                     toastMessage("답변 시간이 종료되었습니다.\n계속해서 다음 문제를 진행해주세요.")
                 }
             }.start()
@@ -318,72 +283,6 @@ class InterviewFragment : BaseFragment<FragmentInterviewBinding, InterviewViewMo
 
     fun onImageAnalyzed(smileProb: Float) {
         smileProbResult.add(smileProb)
-    }
-
-    private fun speechStart() {
-        if (!naverRecognizer?.getSpeechRecognizer()?.isRunning!!) {
-            // Start button is pushed when SpeechRecognizer's state is inactive.
-            // Run SpeechRecongizer by calling recognize().
-            mResult = ""
-            naverRecognizer?.recognize()
-        }
-    }
-
-    private fun speechStop() {
-        CoroutineScope(Dispatchers.Main).launch {
-            if (naverRecognizer?.getSpeechRecognizer()?.isRunning!!) {
-                naverRecognizer?.getSpeechRecognizer()?.stop()
-            }
-        }
-    }
-
-    private fun handleMessage(msg: Message) {
-        when (msg.what) {
-            R.id.clientReady -> { // 스피치 시작 세팅
-                writer = AudioWriterPCM(
-                    Environment.getExternalStorageDirectory().absolutePath + "/NaverSpeechTest"
-                )
-                writer!!.open("Test")
-            }
-            R.id.audioRecording -> writer!!.write((msg.obj as ShortArray))
-            R.id.partialResult -> {
-                mResult = msg.obj.toString()
-            }
-            R.id.finalResult -> {
-                val speechRecognitionResult = msg.obj as SpeechRecognitionResult
-                val results = speechRecognitionResult.results
-                val strBuf = StringBuilder()
-                for (result in results) {
-                    strBuf.append(result)
-                    strBuf.append("\n")
-                }
-                mResult = strBuf.toString()
-            }
-            R.id.recognitionError -> {
-                if (writer != null) {
-                    writer!!.close()
-                }
-                mResult = "Error code : " + msg.obj.toString()
-            }
-            R.id.clientInactive -> {
-                if (writer != null) {
-                    writer!!.close()
-                } else {
-                    Log.d(TAG, "speechRecognizer: 음성인식이 비활성화 되었습니다.")
-                }
-            }
-            else -> {}
-        }
-    }
-
-    internal class RecognitionHandler(fragment: InterviewFragment) :
-        Handler(Looper.getMainLooper()) {
-        private val mFragment: WeakReference<InterviewFragment> = WeakReference(fragment)
-
-        override fun handleMessage(msg: Message) {
-            val fragment = mFragment.get()
-            fragment?.handleMessage(msg)
-        }
     }
 
     // 서버에서 받은 Clova Voice 재생
