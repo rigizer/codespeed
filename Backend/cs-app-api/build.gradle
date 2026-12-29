@@ -15,9 +15,6 @@ dependencies {
     implementation platform('software.amazon.awssdk:bom:2.61.8')
     implementation 'software.amazon.awssdk:s3'
 
-    // apache-commons-io
-    implementation 'commons-io:commons-io:2.22.0'
-
     // jwt
     implementation 'io.jsonwebtoken:jjwt-api:0.13.0'
     runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.13.0'

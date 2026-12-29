@@ -25,19 +25,19 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.time.Instant;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.regex.Pattern;
 
 @RequiredArgsConstructor
 @Service
 public class MemberServiceImpl implements MemberService {
     private static final int EMAIL_LENGTH = 50; // MEMBER.EMAIL 컬럼 길이
+    private static final Pattern NICKNAME = Pattern.compile("[ㄱ-ㅣ가-힣a-zA-Z0-9]{1,8}"); // 앱의 입력 제한과 같음
 
     private final MemberRepository memberRepository;
     private final JwtService jwtService;
@@ -134,34 +134,43 @@ public class MemberServiceImpl implements MemberService {
     }
 
     @Override
-    @Transactional
     public DataResponseDTO<?> changeProfile(Member member, MultipartFile profileImg, ProfileRequestDTO profileRequestDTO) {
+        // 앱은 사진만 바꿀 때도 기존 닉네임을 보내고, 가입할 때 서버가 만든 닉네임은 규칙과 다를 수 있다
         String nickname = profileRequestDTO.getNickname();
-        Boolean isBasicProfile = profileRequestDTO.getIsBasicProfile();
-
-        // 프로필을 등록해서 file이 null이 아닌경우 -> 기본 프로필 이미지 설정x
-        if (!isBasicProfile && !Objects.isNull(profileImg)) {
-            member.setProfileImg(awsService.imageUpload(profileImg).getImageUrl());
+        boolean isNicknameChanged = nickname != null && !nickname.equals(member.getNickname());
+        if (isNicknameChanged) {
+            validateNickname(nickname);
         }
 
-        // 기본 프로필 이미지 설정된 경우
-        if (isBasicProfile) {
-            member.setProfileImg(BASIC_PROFILE_URL);
+        String profileUrl = null;
+        if (Boolean.TRUE.equals(profileRequestDTO.getIsBasicProfile())) {
+            profileUrl = BASIC_PROFILE_URL;
+        } else if (profileImg != null && !profileImg.isEmpty()) {
+            profileUrl = awsService.imageUpload(profileImg).getImageUrl();
         }
 
-        // 닉네임이 변경된 경우에만 수정한다.
-        if (!Objects.isNull(nickname)) {
-            member.setNickname(nickname);
+        // 업로드하는 동안 바뀐 경험치 등을 덮어쓰지 않도록 다시 읽어 필요한 값만 바꾼다
+        String newProfileUrl = profileUrl;
+        transactionTemplate.executeWithoutResult(status -> {
+            Member current = getMember(member.getId());
+            if (isNicknameChanged) {
+                current.setNickname(nickname);
+            }
+            if (newProfileUrl != null) {
+                current.setProfileImg(newProfileUrl);
+            }
+        });
+
+        return response(true, "프로필 수정이 정상적으로 완료됐습니다.");
+    }
+
+    private void validateNickname(String nickname) {
+        if (!NICKNAME.matcher(nickname).matches()) {
+            throw new ServiceException(HttpStatus.BAD_REQUEST, "닉네임은 한글, 영문, 숫자로 8자까지 쓸 수 있습니다");
         }
-
-        memberRepository.save(member);
-
-        return DataResponseDTO.builder()
-                .data(true)
-                .status(HttpStatus.OK.value())
-                .statusName(HttpStatus.OK.name())
-                .message("프로필 수정이 정상적으로 완료됐습니다.")
-                .build();
+        if (memberRepository.existsByNickname(nickname)) {
+            throw new ServiceException(HttpStatus.CONFLICT, "이미 사용 중인 닉네임입니다");
+        }
     }
 
     /**
