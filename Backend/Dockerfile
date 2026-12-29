@@ -1,5 +1,5 @@
 # 빌드: docker compose build (서비스별 이미지는 target으로 구분)
-FROM eclipse-temurin:17-jdk-noble AS build
+FROM eclipse-temurin:25-jdk-noble AS build
 # 시간 계산 테스트가 한국 시간을 기준으로 함
 ENV TZ=Asia/Seoul
 WORKDIR /workspace
@@ -11,7 +11,7 @@ COPY cs-app-api cs-app-api
 COPY cs-app-batch cs-app-batch
 RUN sh ./gradlew --no-daemon :cs-app-api:bootJar :cs-app-batch:bootJar
 
-FROM eclipse-temurin:17-jre-noble AS runtime
+FROM eclipse-temurin:25-jre-noble AS runtime
 RUN useradd --system --uid 10001 --no-create-home app \
     && mkdir /app && chown app /app
 # 로그(backup/log)와 임시 음성 파일을 작업 폴더에 쓴다.
