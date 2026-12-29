@@ -50,7 +50,7 @@ public class AnswerQRepositoryImpl implements AnswerQRepository {
 
                 return switch (order.getProperty()) {
                     case BoardUtils.SORT_BY_LIKE -> new OrderSpecifier<?>[] {
-                            new OrderSpecifier<>(direction, answerLike.id.count()),
+                            new OrderSpecifier<>(direction, answerLike.member.id.countDistinct()),
                             new OrderSpecifier<>(direction, answer.id)
                     };
                     default -> new OrderSpecifier<?>[] {
@@ -72,7 +72,7 @@ public class AnswerQRepositoryImpl implements AnswerQRepository {
                 .groupBy(answer.id)
                 .limit(1)
                 .orderBy(
-                    answerLike.id.count().desc()
+                    answerLike.member.id.countDistinct().desc()
                     ,answer.id.desc()
                 ).fetchOne();
 
