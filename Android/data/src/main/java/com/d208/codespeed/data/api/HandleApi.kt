@@ -3,8 +3,8 @@ package com.d208.codespeed.data.api
 import android.util.Log
 import com.d208.codespeed.data.remote.InternalServerErrorException
 import com.d208.codespeed.data.remote.ServerNotFoundException
-import com.d208.codespeed.data.remote.dto.BaseResponse
 import com.d208.codespeed.domain.NetworkResult
+import com.d208.codespeed.domain.model.token.JwtResponseModel
 
 internal inline fun <T> handleApi(transform: () -> T) =
     try {

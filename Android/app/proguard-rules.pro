@@ -22,3 +22,14 @@
  -keep class com.naver.speech.clientapi.SpeechRecognizer {
     protected private *;
  }
+
+ -keep class com.kakao.sdk.**.model.* { <fields>; }
+ -keep class * extends com.google.gson.TypeAdapter
+ -keep class com.d208.codespeed.data.remote.dto.** { *; }
+
+ -keep class com.d208.codespeed.ui.question.** { <fields>; }
+
+ # https://github.com/square/okhttp/pull/6792
+ -dontwarn org.bouncycastle.jsse.**
+ -dontwarn org.conscrypt.*
+ -dontwarn org.openjsse.**
