@@ -48,7 +48,7 @@ public class MemberController implements MemberApi {
     }
 
     @Override
-    @PutMapping(value = "/profile", consumes = {MediaType.MULTIPART_FORM_DATA_VALUE, MediaType.APPLICATION_JSON_VALUE}, produces = MediaType.APPLICATION_JSON_VALUE)
+    @PutMapping(value = "/profile", consumes = MediaType.MULTIPART_FORM_DATA_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     public DataResponseDTO<Boolean> changeProfile
             (@AuthenticationPrincipal MemberDetails memberDetails,
              @RequestPart(value = "profileImg", required = false) MultipartFile profileImg,

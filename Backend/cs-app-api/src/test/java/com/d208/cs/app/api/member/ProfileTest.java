@@ -8,6 +8,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockMultipartHttpServletRequestBuilder;
@@ -103,6 +104,27 @@ class ProfileTest extends ApiTest {
         change("{\"nickname\":\"새닉네임\",\"isBasicProfile\":false}", PNG, "a.png").andExpect(status().isOk());
 
         assertThat(jdbc.queryForObject("SELECT exp FROM member WHERE id = 1", Integer.class)).isEqualTo(50);
+        assertThat(nickname()).isEqualTo("새닉네임");
+    }
+
+    @Test
+    void multipart가_아니면_415로_거부한다() throws Exception {
+        send(HttpMethod.PUT, "/members/profile", token, "{\"nickname\":\"새닉네임\",\"isBasicProfile\":false}")
+                .andExpect(status().isUnsupportedMediaType())
+                .andExpect(jsonPath("$.message").value("지원하지 않는 요청 형식입니다"));
+
+        assertThat(nickname()).isEqualTo("tester1");
+    }
+
+    @Test
+    void 이미지_없이_앱이_보내는_형식도_받는다() throws Exception {
+        MockMultipartFile part = new MockMultipartFile("profileRequestDTO", null, "application/json; charset=UTF-8",
+                "{\"nickname\":\"새닉네임\",\"isBasicProfile\":false}".getBytes(StandardCharsets.UTF_8));
+        mvc.perform(MockMvcRequestBuilders.multipart(HttpMethod.PUT, "/api/v1/members/profile").file(part)
+                        .contentType(MediaType.parseMediaType("multipart/form-data; boundary=app-boundary"))
+                        .contextPath("/api/v1").header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk());
+
         assertThat(nickname()).isEqualTo("새닉네임");
     }
 
