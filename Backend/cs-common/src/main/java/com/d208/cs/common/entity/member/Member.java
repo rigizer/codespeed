@@ -14,7 +14,7 @@ import org.hibernate.annotations.DynamicUpdate;
 import org.hibernate.annotations.SQLDelete;
 
 @Entity
-@Table(name = "MEMBER")
+@Table(name = "MEMBER", uniqueConstraints = @UniqueConstraint(name = "uk_member_email_provider", columnNames = {"email", "provider"}))
 @Getter
 @Setter
 @ToString(exclude = "fcmToken")
