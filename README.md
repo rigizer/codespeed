@@ -118,7 +118,7 @@ flowchart LR
 
 ### 2023년 운영 환경
 
-2023년에는 AWS EC2에서 운영했고, 앱은 Google Play에 출시했습니다. 아래 설정은 현재 저장소에 없습니다.
+2023년 당시 AWS EC2에서 운영하고 Google Play에 앱을 출시했습니다. 지금은 서버를 운영하지 않으며, 아래 설정은 현재 저장소에 없습니다.
 
 - **부하 분산**: Nginx가 요청을 서버 두 대로 나누고, 각 서버의 Nginx가 다시 API 컨테이너 두 개로 분배
 - **배포**: Jenkins가 Docker 이미지를 빌드해 배포
@@ -273,7 +273,7 @@ JDK 17과 Android SDK 37.2(API 37, 마이너 버전 2)가 필요합니다. 앱�
 
 APK만 만들려면 `./gradlew :app:assembleDebug`를 실행합니다. 결과는 `app/build/outputs/apk/debug/`에 생깁니다.
 
-앱은 기본으로 운영 서버에 접속합니다. PC에 띄운 서버에는 debug 빌드로만 접속할 수 있습니다. 아래처럼 설정하고 다시 빌드합니다.
+현재 공개 운영 중인 서버가 없습니다. 앱을 쓰려면 [직접 띄운 서버](#백엔드-실행)의 주소를 `api.base.url`에 넣고 다시 빌드해야 합니다. PC에 띄운 서버에는 debug 빌드로만 접속할 수 있으며, 아래처럼 설정합니다.
 
 ```bash
 adb reverse tcp:8081 tcp:8081
@@ -357,6 +357,8 @@ Lombok, Gson, Apache HttpClient 5, H2(테스트용)의 버전은 Spring Boot가 
 | Android | `aos-v<버전>-<실행번호>` | 서명된 APK |
 
 Android 릴리스에는 GitHub Secrets 등록이 필요합니다. 서버 배포는 직접 합니다.
+
+공개 운영 중인 서버가 없어 릴리스 APK는 설치해도 바로 쓸 수 없습니다. 직접 운영하는 서버 주소로 [다시 빌드](#android-앱-빌드)해야 합니다.
 
 ## 문서
 
