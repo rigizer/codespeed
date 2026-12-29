@@ -89,6 +89,9 @@ cloud:
         client-secret: test-dummy-value
 
 login:
+  kakao:
+    api-url: http://127.0.0.1:1 # 실제 카카오 서버를 호출하지 않음
+    app-id: 12345
   google:
     client-id: test-dummy-value
 
