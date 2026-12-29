@@ -7,7 +7,6 @@ import com.d208.cs.app.api.dto.request.member.ProfileRequestDTO;
 import com.d208.cs.common.entity.member.Member;
 import com.d208.cs.common.exception.RejoinNotAllowedException;
 import com.d208.cs.common.type.Provider;
-import com.fasterxml.jackson.core.JsonProcessingException;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.web.multipart.MultipartFile;
@@ -17,8 +16,8 @@ import java.security.GeneralSecurityException;
 
 public interface MemberService {
 
-    DataResponseDTO<?> kakaoLogin(LoginRequestDTO loginRequestDTO) throws GeneralSecurityException, IOException, JsonProcessingException, RejoinNotAllowedException;
-    DataResponseDTO<?> googleLogin(LoginRequestDTO loginRequestDTO) throws GeneralSecurityException, IOException, JsonProcessingException, RejoinNotAllowedException;
+    DataResponseDTO<?> kakaoLogin(LoginRequestDTO loginRequestDTO) throws GeneralSecurityException, IOException, RejoinNotAllowedException;
+    DataResponseDTO<?> googleLogin(LoginRequestDTO loginRequestDTO) throws GeneralSecurityException, IOException, RejoinNotAllowedException;
     DataResponseDTO<?> logout(Member member, LogoutRequestDTO logoutReqDto);
     UserDetails loadUserByUsername(String email, Provider provider) throws UsernameNotFoundException;
     DataResponseDTO<?> signup(ProfileRequestDTO profileReqDto, Member member) throws Exception;

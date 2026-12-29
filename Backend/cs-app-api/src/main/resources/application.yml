@@ -3,10 +3,6 @@ server:
 
   servlet:
     context-path: /api/v1
-    encoding:
-      charset: UTF-8
-      enabled: true
-      force: true
 
 spring:
   datasource:
@@ -26,6 +22,8 @@ spring:
     live:
       atk : 1800000 # 30분
       rtk : 1209600000  #2주
+  jackson:
+    use-jackson2-defaults: true # 업그레이드 전과 같은 JSON 변환 규칙 유지
   jpa:
     open-in-view: false # Lazy loading을 사용하기 위해 Session을 Controller까지 유지하는 옵션
     hibernate:
@@ -38,14 +36,15 @@ spring:
         show_sql: true #show sql
     # 어플리케이션 실행 시점에서 데이터베이스 연결이 아직 준비되지 않았더라도 예외가 발생 안함. 어플리케이션 안전성과 신뢰성 높임
     defer-datasource-initialization: true
-  mvc:
-    pathmatch:
-      matching-strategy: ant_path_matcher
   sql:
     init:
       mode: always
 
   servlet:
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
     multipart:
       max-file-size: 10MB
       max-request-size: 10MB
@@ -58,7 +57,7 @@ openai:
   chatgpt:
     api-url: https://api.openai.com/v1/chat/completions
     api-key: ${OPENAI_API_KEY:}
-    model: ${OPENAI_MODEL:gpt-3.5-turbo}
+    model: ${OPENAI_MODEL:gpt-6-luna}
 
 cloud:
   aws:

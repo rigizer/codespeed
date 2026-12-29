@@ -1,15 +1,15 @@
 package com.d208.cs.common.util.network;
 
+import org.apache.hc.client5.http.classic.methods.HttpPost;
+import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
+import org.apache.hc.client5.http.impl.classic.HttpClients;
+import org.apache.hc.core5.http.HttpEntity;
+import org.apache.hc.client5.http.entity.UrlEncodedFormEntity;
+import org.apache.hc.core5.http.HttpStatus;
+import org.apache.hc.core5.http.io.entity.StringEntity;
+import org.apache.hc.core5.http.io.entity.EntityUtils;
 import com.d208.cs.common.util.HTTPUtils;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.http.HttpResponse;
-import org.apache.http.HttpStatus;
-import org.apache.http.client.entity.UrlEncodedFormEntity;
-import org.apache.http.client.methods.HttpPost;
-import org.apache.http.entity.StringEntity;
-import org.apache.http.impl.client.CloseableHttpClient;
-import org.apache.http.impl.client.HttpClientBuilder;
-import org.apache.http.protocol.HTTP;
 
 import java.io.*;
 import java.nio.charset.Charset;
@@ -19,8 +19,9 @@ import java.util.List;
 @Slf4j
 public class Post {
     HttpPost httpPost;
-    CloseableHttpClient httpclient;
-    HttpResponse response;
+    int responseCode;
+    String reasonPhrase;
+    byte[] responseBody = new byte[0];
     String url;
     Header header;
     RequestBody requestBody;
@@ -28,13 +29,11 @@ public class Post {
 
     public Post(String url) throws IOException {
         this.url = url;
-        this.httpclient = HttpClientBuilder.create().build();
         this.httpPost = new HttpPost(url);
     }
 
     public Post(String url, Header header, RequestBody requestBody) throws IOException {
         this.url = url;
-        this.httpclient = HttpClientBuilder.create().build();
         this.httpPost = new HttpPost(url);
 
         setHeader(header);
@@ -63,14 +62,14 @@ public class Post {
         if (header.getParams().size() > 0) {
             // set params
             header.append("Content-Type", HTTPUtils.CONTENT_TYPE_URLENCODED);
-            httpPost.setEntity(new UrlEncodedFormEntity(header.getParams(), HTTP.UTF_8));
+            httpPost.setEntity(new UrlEncodedFormEntity(header.getParams(), charset));
         } else {
             // set requestBody
             if (requestBody == null) {
                 this.requestBody = new RequestBody();
             }
 
-            StringEntity requestEntity = new StringEntity(requestBody.getRequestBody().toString(), HTTP.UTF_8);
+            StringEntity requestEntity = new StringEntity(requestBody.getRequestBody().toString(), charset);
             httpPost.setEntity(requestEntity);
         }
 
@@ -80,20 +79,29 @@ public class Post {
             httpPost.addHeader(key, header.getValue(key));
         }
 
-        response = httpclient.execute(httpPost);
+        // 응답을 모두 읽은 뒤 연결을 닫는다
+        try (CloseableHttpClient httpclient = HttpClients.createDefault()) {
+            httpclient.execute(httpPost, response -> {
+                HttpEntity entity = response.getEntity();
+                this.responseCode = response.getCode();
+                this.reasonPhrase = response.getReasonPhrase();
+                this.responseBody = entity == null ? new byte[0] : EntityUtils.toByteArray(entity);
+                return null;
+            });
+        }
         return this;
     }
 
     public int getResponseCode() {
-        return response.getStatusLine().getStatusCode();
+        return this.responseCode;
     }
 
     public String getReasonPhrase() {
-        return response.getStatusLine().getReasonPhrase();
+        return this.reasonPhrase;
     }
 
     public String getResult() {
-        try (BufferedReader in = new BufferedReader(new InputStreamReader(response.getEntity().getContent(), charset))) {
+        try (BufferedReader in = new BufferedReader(new InputStreamReader(new ByteArrayInputStream(this.responseBody), charset))) {
             String inputLine;
             StringBuffer sb = new StringBuffer();
 
@@ -112,7 +120,7 @@ public class Post {
     public InputStream getResultInputStream() {
         try {
             if (this.getResponseCode() == HttpStatus.SC_OK) {
-                return response.getEntity().getContent();
+                return new ByteArrayInputStream(this.responseBody);
             }
 
             throw new RuntimeException();

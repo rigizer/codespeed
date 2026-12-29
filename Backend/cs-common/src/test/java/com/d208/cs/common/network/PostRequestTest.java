@@ -8,7 +8,7 @@ import com.d208.cs.common.util.network.Post;
 import com.d208.cs.common.util.network.RequestBody;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
-import org.apache.http.HttpStatus;
+import org.apache.hc.core5.http.HttpStatus;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.slf4j.Logger;
@@ -19,7 +19,7 @@ import org.slf4j.LoggerFactory;
 public class PostRequestTest {
     private final Logger logger = LoggerFactory.getLogger(this.getClass());
 
-    private final String MODEL = "gpt-3.5-turbo";
+    private final String MODEL = "gpt-6-luna";
 
     private final String API_KEY = System.getenv("OPENAI_API_KEY");
     private final String content = "안녕";

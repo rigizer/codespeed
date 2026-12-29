@@ -9,7 +9,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
 import org.hibernate.annotations.SQLDelete;
-import org.hibernate.annotations.Where;
+import org.hibernate.annotations.SQLRestriction;
 
 @Entity
 @Table(name = "ANSWER")
@@ -18,7 +18,7 @@ import org.hibernate.annotations.Where;
 @ToString
 @NoArgsConstructor
 @SQLDelete(sql = "UPDATE answer SET IS_DELETED = true WHERE ID = ?")
-@Where(clause = "IS_DELETED = false")
+@SQLRestriction("IS_DELETED = false")
 public class Answer extends BaseEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
