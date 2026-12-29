@@ -56,7 +56,8 @@ android {
         versionName "1.5"
 
         resValue "string", "KAKAO_NATIVE_KEY", appKey('kakao.native.key')
-        resValue "string", "KAKAO_MANIFEST_KEY", appKey('kakao.manifest.key')
+        // 스킴이 비면 AuthCodeHandlerActivity의 인텐트 필터가 잘못되므로 키가 없을 때는 임시 값을 사용
+        resValue "string", "KAKAO_MANIFEST_KEY", appKey('kakao.manifest.key') ?: 'kakao-key-not-set'
         resValue "string", "GOOGLE_CLIENT_ID" , appKey('google.client.id')
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
