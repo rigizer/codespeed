@@ -1,5 +1,7 @@
 # 빌드: docker compose build (서비스별 이미지는 target으로 구분)
 FROM eclipse-temurin:17-jdk-noble AS build
+# 시간 계산 테스트가 한국 시간을 기준으로 함
+ENV TZ=Asia/Seoul
 WORKDIR /workspace
 COPY gradlew build.gradle settings.gradle ./
 COPY gradle gradle

@@ -95,3 +95,6 @@ cloud:
 login:
   google:
     client-id: test-dummy-value
+
+member:
+  basic-profile-url: https://test-bucket.s3.ap-northeast-2.amazonaws.com/image/ic_profile_default.png
