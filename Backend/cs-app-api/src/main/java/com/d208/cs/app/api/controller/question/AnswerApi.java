@@ -35,6 +35,7 @@ public interface AnswerApi {
     @Operation(operationId = "createAnswer", summary = "답변 등록", description = "답변을 등록하고 새 답변의 ID를 반환합니다. answerId는 쓰지 않습니다.")
     @ApiResponse(responseCode = "200", description = "등록 성공. data는 답변 ID", useReturnTypeSchema = true)
     @ApiResponse(responseCode = "400", description = "글 내용이(가) 없습니다 / 200자를 초과할 수 없습니다")
+    @ApiResponse(responseCode = "404", description = "존재하지 않는 질문입니다")
     @ApiResponse(responseCode = "500", description = "글 저장이(가) 실패했습니다")
     DataResponseDTO<Integer> insert(
             @Parameter(hidden = true) MemberDetails memberDetails,
