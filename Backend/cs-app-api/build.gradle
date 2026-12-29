@@ -11,7 +11,8 @@ dependencies {
     implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.10.3'
 
     // aws s3
-    implementation 'org.springframework.cloud:spring-cloud-starter-aws:2.2.6.RELEASE'
+    implementation platform('software.amazon.awssdk:bom:2.61.8')
+    implementation 'software.amazon.awssdk:s3'
 
     // apache-commons-io
     implementation 'commons-io:commons-io:2.11.0'
