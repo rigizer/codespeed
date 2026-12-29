@@ -61,6 +61,16 @@ class BoardTest extends ApiTest {
         jdbc.update("DELETE FROM member WHERE id > 2");
     }
 
+    @Test
+    void 삭제_안내_문구가_대상과_같다() throws Exception {
+        jdbc.update("UPDATE answer SET member_id = 1 WHERE id = 1");
+
+        mvc.perform(request(HttpMethod.DELETE, "/answer/1", token)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.message").value("답변을 정상적으로 삭제했습니다"));
+        mvc.perform(request(HttpMethod.DELETE, "/question/1", token)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.message").value("질문을 정상적으로 삭제했습니다"));
+    }
+
     @ParameterizedTest
     @CsvSource({"99, 99", "100, 100", "1000000, 100"})
     void 페이지_크기는_100까지다(int requested, int size) throws Exception {
