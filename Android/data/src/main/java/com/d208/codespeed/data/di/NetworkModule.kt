@@ -23,11 +23,10 @@ import javax.inject.Singleton
 internal object NetworkModule {
 
     // 로컬 서버, 싸피 서버 URL
-    //private const val BASE_URL = "https://code-speed.com/api/v1/"
-    private const val BASE_URL = "https://develop.code-speed.com/api/v1/"  // 배포서버
-    //private const val BASE_URL = "http://192.168.100.163:8081/api/v1/"  // 용준서버
-    //private const val BASE_URL = "http://192.168.100.80:8081/api/v1/"  // 재용서버
-    //private const val BASE_URL = "http://develop.code-speed.com:8088/api/v1/" //테스트 서버
+    private const val BASE_URL = "https://code-speed.com/api/v1/"           // 배포서버
+//    private const val BASE_URL = "https://develop.code-speed.com/api/v1/"   // 개발서버
+//    private const val BASE_URL = "http://192.168.100.163:8081/api/v1/"      // 용준로컬
+//    private const val BASE_URL = "http://192.168.100.80:8081/api/v1/"       // 재용로컬
 
     @Provides
     @Singleton
@@ -49,9 +48,9 @@ internal object NetworkModule {
         authInterceptor: AuthInterceptor
     ): OkHttpClient {
         return OkHttpClient.Builder()
-            .readTimeout(5, TimeUnit.SECONDS)
-            .connectTimeout(5, TimeUnit.SECONDS)
-            .writeTimeout(10, TimeUnit.SECONDS)
+            .readTimeout(60, TimeUnit.SECONDS)
+            .connectTimeout(60, TimeUnit.SECONDS)
+            .writeTimeout(60, TimeUnit.SECONDS)
             .addNetworkInterceptor(authInterceptor)
             .addInterceptor(bearerInterceptor)
             .addInterceptor(HttpLoggingInterceptor().setLevel(HttpLoggingInterceptor.Level.BODY))
