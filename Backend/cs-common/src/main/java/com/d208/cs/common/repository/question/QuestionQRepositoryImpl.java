@@ -87,17 +87,11 @@ public class QuestionQRepositoryImpl implements QuestionQRepository {
             for (Sort.Order order: pageable.getSort()) {
                 Order direction = order.getDirection().isAscending() ? Order.ASC : Order.DESC;
 
-                switch(order.getProperty()) {
-                    case BoardUtils.SORT_BY_LIKE -> {
-                        return new OrderSpecifier(direction, questionLike.id.count());
-                    }
-                    case BoardUtils.SORT_BY_BEST -> {
-                        return new OrderSpecifier(direction, answer.id.count());
-                    }
-                    default -> {
-                        return new OrderSpecifier(direction, question.id);
-                    }
-                }
+                return switch (order.getProperty()) {
+                    case BoardUtils.SORT_BY_LIKE -> new OrderSpecifier<>(direction, questionLike.id.count());
+                    case BoardUtils.SORT_BY_BEST -> new OrderSpecifier<>(direction, answer.id.count());
+                    default -> new OrderSpecifier<>(direction, question.id);
+                };
             }
         }
 

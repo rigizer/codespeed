@@ -101,20 +101,7 @@ public class Post {
     }
 
     public String getResult() {
-        try (BufferedReader in = new BufferedReader(new InputStreamReader(new ByteArrayInputStream(this.responseBody), charset))) {
-            String inputLine;
-            StringBuffer sb = new StringBuffer();
-
-            while ((inputLine = in.readLine()) != null) {
-                sb.append(inputLine);
-            }
-
-            return sb.toString();
-        } catch (Exception e) {
-            e.printStackTrace();
-            log.error(e.getMessage());
-            throw new RuntimeException();
-        }
+        return new String(this.responseBody, charset);
     }
 
     public InputStream getResultInputStream() {
