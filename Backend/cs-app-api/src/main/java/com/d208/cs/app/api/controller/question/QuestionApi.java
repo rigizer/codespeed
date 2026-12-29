@@ -67,9 +67,9 @@ public interface QuestionApi {
             @Parameter(hidden = true) MemberDetails memberDetails,
             @Parameter(description = "질문 ID", example = "1") int id);
 
-    @Operation(operationId = "getBestQuestions", summary = "카테고리별 베스트 질문", description = "카테고리마다 베스트 질문을 하나씩 조회합니다.")
+    @Operation(operationId = "getBestQuestions", summary = "카테고리별 베스트 질문", description = "카테고리마다 좋아요가 가장 많은 질문을 하나씩 카테고리 ID 순으로 조회합니다. 좋아요 수가 같으면 최신 질문입니다. 질문이 없는 카테고리는 목록에서 빠지며, 모두 없으면 빈 목록입니다.")
     @ApiResponse(responseCode = "200", description = "조회 성공", useReturnTypeSchema = true)
-    @ApiResponse(responseCode = "500", description = "카테고리 조회 중 오류가 발생했습니다 / 카테고리별 베스트 질문 조회 중 오류가 발생했습니다")
+    @ApiResponse(responseCode = "500", description = "카테고리 조회 중 오류가 발생했습니다")
     DataResponseDTO<List<BestQuestionResponseDTO>> bestQuestionByCategory();
 
     @Operation(operationId = "toggleQuestionLike", summary = "질문 좋아요 등록·취소", description = "호출할 때마다 좋아요를 등록하거나 취소합니다. GET이지만 데이터를 바꿉니다.")
