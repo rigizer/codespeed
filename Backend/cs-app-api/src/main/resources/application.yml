@@ -9,13 +9,20 @@ server:
       force: true
 
 spring:
-  #  빈 정의를 덮어쓰도록 허용하는 방법
-  #  임시 대책이기 때문에 근본대책 필요
-  profiles:
-    active: local # 기본 환경을 prod로 셋팅 local 개발할때는 local로 바꾸세요.
+  datasource:
+    driver-class-name: org.mariadb.jdbc.Driver
+    url: jdbc:mariadb://${DB_HOST:localhost}:${DB_PORT:3306}/coredb
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD}
 
   jwt:
-    key: service-key
+    key: ${JWT_KEY}
     live:
       atk : 1800000 # 30분
       rtk : 1209600000  #2주
@@ -50,19 +57,19 @@ logging:
 openai:
   chatgpt:
     api-url: https://api.openai.com/v1/chat/completions
-    api-key: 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
-    model: gpt-3.5-turbo
+    api-key: ${OPENAI_API_KEY:}
+    model: ${OPENAI_MODEL:gpt-3.5-turbo}
 
 cloud:
   aws:
     s3:
-      bucket: codespeed
-      base-url: https://codespeed.s3.ap-northeast-2.amazonaws.com/
+      bucket: ${AWS_S3_BUCKET:}
+      base-url: https://${cloud.aws.s3.bucket}.s3.${cloud.aws.region.static}.amazonaws.com/
     credentials:
-      access-key: AKIA33TDD7VUAU5KN7WA
-      secret-key: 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
+      access-key: ${AWS_S3_ACCESS_KEY:}
+      secret-key: ${AWS_S3_SECRET_KEY:}
     region:
-      static: ap-northeast-2
+      static: ${AWS_S3_REGION:ap-northeast-2}
       auto: false
     stack:
       auto: false
@@ -70,12 +77,12 @@ cloud:
     clova:
       api-url: https://naveropenapi.apigw.ntruss.com/tts-premium/v1/tts
       credentials:
-        client-id: g2qn6s5pja
-        client-secret: klqbFd1xE2xmX9MYObqUFtqNKHkV7kEDWMojtMUF
+        client-id: ${NAVER_CLOVA_CLIENT_ID:}
+        client-secret: ${NAVER_CLOVA_CLIENT_SECRET:}
 
 login:
   google:
-    client-id: 621081073614-aoelt536phk3cbmjg1iko08k7god1fln.apps.googleusercontent.com
+    client-id: ${GOOGLE_CLIENT_ID:}
 
 member:
-  basic-profile-url: https://codespeed.s3.ap-northeast-2.amazonaws.com/image/ic_profile_default.png
+  basic-profile-url: ${cloud.aws.s3.base-url}image/ic_profile_default.png
