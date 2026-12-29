@@ -48,4 +48,5 @@ custom:
     upload-images: '/var/lib/images'
 
 firebase:
+  send-threads: 8 # 동시에 보내는 알림 수
   credentials-path: ${FIREBASE_CREDENTIALS_PATH:} # 비어 있으면 알림 전송 비활성화

@@ -97,8 +97,6 @@ services:
     environment:
       <<: *app-environment
       FIREBASE_CREDENTIALS_PATH: /run/secrets/firebase.json
-    ports:
-      - "127.0.0.1:${BATCH_PUBLISH_PORT:-8082}:8082" # 알림 발송 API에 인증이 없어 외부에 공개하지 않음
     volumes:
       - ${FIREBASE_CREDENTIALS_FILE:-/dev/null}:/run/secrets/firebase.json:ro
     healthcheck:
