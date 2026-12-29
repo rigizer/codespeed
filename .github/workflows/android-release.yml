@@ -1,0 +1,266 @@
+# main의 Android가 바뀔 때마다 서명된 APK를 빌드해 GitHub Release에 올린다. 설명: docs/RELEASE-AOS.md
+name: Android Release
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'Android/**'
+      - '.github/workflows/android-release.yml'
+  pull_request:
+    paths:
+      - 'Android/**'
+      - '.github/workflows/android-release.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# PR은 이전 실행을 취소하고, main는 진행 중인 릴리스가 끝난 뒤 실행한다.
+concurrency:
+  group: android-release-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    name: 테스트 및 디버그 빌드
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+        working-directory: Android
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version-file: Android/.java-version
+          cache: gradle
+
+      # 테스트에는 Secrets를 쓰지 않고 형식만 맞춘 가짜 Firebase 설정으로 빌드한다.
+      - name: 가짜 Firebase 설정 생성
+        run: |
+          cat > app/google-services.json <<'JSON'
+          {
+            "project_info": {"project_number": "000000000000", "project_id": "dummy", "storage_bucket": "dummy.appspot.com"},
+            "client": [{
+              "client_info": {
+                "mobilesdk_app_id": "1:000000000000:android:0000000000000000",
+                "android_client_info": {"package_name": "com.d208.codespeed"}
+              },
+              "oauth_client": [],
+              "api_key": [{"current_key": "dummy"}],
+              "services": {"appinvite_service": {"other_platform_oauth_client": []}}
+            }],
+            "configuration_version": "1"
+          }
+          JSON
+
+      - name: 단위 테스트 및 디버그 빌드
+        run: ./gradlew --no-daemon testDebugUnitTest assembleDebug
+
+  build:
+    name: 서명된 APK 빌드
+    needs: test
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+        working-directory: Android
+    outputs:
+      version: ${{ steps.package.outputs.version }}
+      version_code: ${{ steps.package.outputs.version_code }}
+      tag: ${{ steps.package.outputs.tag }}
+    steps:
+      - name: 필수 Secrets 확인
+        working-directory: ${{ github.workspace }}
+        env:
+          GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+          KAKAO_NATIVE_KEY: ${{ secrets.KAKAO_NATIVE_KEY }}
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+        run: |
+          missing=()
+          for name in GOOGLE_SERVICES_JSON_BASE64 RELEASE_KEYSTORE_BASE64 RELEASE_STORE_PASSWORD \
+            RELEASE_KEY_ALIAS RELEASE_KEY_PASSWORD KAKAO_NATIVE_KEY GOOGLE_CLIENT_ID; do
+            [ -n "${!name}" ] || missing+=("$name")
+          done
+          if [ "${#missing[@]}" -gt 0 ]; then
+            echo "::error::GitHub Secrets가 없습니다: ${missing[*]} (docs/RELEASE-AOS.md 참고)"
+            exit 1
+          fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version-file: Android/.java-version
+          cache: gradle
+
+      - name: 키 파일 생성
+        env:
+          GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          KAKAO_NATIVE_KEY: ${{ secrets.KAKAO_NATIVE_KEY }}
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+        run: |
+          umask 077
+          printf '%s' "$GOOGLE_SERVICES_JSON_BASE64" | base64 -d > app/google-services.json
+          printf '%s' "$RELEASE_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+          if ! jq -e '.client[].client_info.android_client_info | select(.package_name == "com.d208.codespeed")' \
+            app/google-services.json > /dev/null 2>&1; then
+            echo "::error::GOOGLE_SERVICES_JSON_BASE64가 이 앱(com.d208.codespeed)의 google-services.json이 아닙니다."
+            exit 1
+          fi
+          {
+            printf 'kakao.native.key=%s\n' "$KAKAO_NATIVE_KEY"
+            printf 'kakao.manifest.key=kakao%s\n' "$KAKAO_NATIVE_KEY"
+            printf 'google.client.id=%s\n' "$GOOGLE_CLIENT_ID"
+          } > local.properties
+
+      - name: 릴리스 빌드
+        env:
+          RELEASE_STORE_FILE: ${{ runner.temp }}/release.keystore
+          RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+          API_BASE_URL: ${{ vars.API_BASE_URL }} # 비어 있으면 운영 서버
+        run: VERSION_CODE_OFFSET="$GITHUB_RUN_NUMBER" ./gradlew --no-daemon assembleRelease
+
+      - name: 키 파일 삭제
+        if: always()
+        working-directory: ${{ github.workspace }}
+        run: rm -f "$RUNNER_TEMP/release.keystore" Android/app/google-services.json Android/local.properties
+
+      - name: 서명 확인 및 릴리스 파일 준비
+        id: package
+        run: |
+          output=app/build/outputs/apk/release
+          apk="$output/$(jq -r '.elements[0].outputFile' "$output/output-metadata.json")"
+          version="$(jq -r '.elements[0].versionName' "$output/output-metadata.json")"
+          version_code="$(jq -r '.elements[0].versionCode' "$output/output-metadata.json")"
+          if ! [[ "$version" =~ ^[0-9A-Za-z][0-9A-Za-z.-]*$ && "$version_code" =~ ^[0-9]+$ ]]; then
+            echo "::error::APK의 버전 정보를 읽을 수 없습니다."
+            exit 1
+          fi
+
+          apksigner="$(find "$ANDROID_HOME/build-tools" -mindepth 2 -maxdepth 2 -name apksigner | sort -V | tail -n 1)"
+          if ! certs="$("$apksigner" verify --print-certs "$apk")"; then
+            echo "::error::APK가 서명되지 않았거나 서명이 올바르지 않습니다."
+            exit 1
+          fi
+          if grep -q 'CN=Android Debug' <<< "$certs"; then
+            echo "::error::디버그 키로 서명된 APK는 배포할 수 없습니다."
+            exit 1
+          fi
+          fingerprint="$(sed -n 's/^.*certificate SHA-256 digest: //p' <<< "$certs" | head -n 1)"
+
+          mkdir -p "$RUNNER_TEMP/release"
+          name="codespeed-$version-$GITHUB_RUN_NUMBER"
+          cp "$apk" "$RUNNER_TEMP/release/$name.apk"
+          cd "$RUNNER_TEMP/release"
+          sha256sum -- "$name.apk" > "$name-SHA256SUMS.txt"
+          cat "$name-SHA256SUMS.txt"
+          printf '%s\n' "$fingerprint" > "$RUNNER_TEMP/release/.signer"
+          {
+            echo "version=$version"
+            echo "version_code=$version_code"
+            echo "tag=aos-v$version-$GITHUB_RUN_NUMBER"
+          } >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-release
+          path: ${{ runner.temp }}/release/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
+
+      # 난독화 해제용 파일이라 릴리스에는 공개하지 않는다.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-mapping
+          path: Android/app/build/outputs/mapping/release/mapping.txt
+          if-no-files-found: error
+          retention-days: 90
+
+  release:
+    name: GitHub Release 등록
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: android-release
+          path: ${{ runner.temp }}/release
+
+      - name: 변경 내역 작성
+        env:
+          TAG: ${{ needs.build.outputs.tag }}
+          VERSION_CODE: ${{ needs.build.outputs.version_code }}
+        run: |
+          # 백엔드 릴리스와 섞이지 않도록 aos-v 태그와 Android 폴더만 본다.
+          previous="$(git describe --tags --abbrev=0 --match 'aos-v*' --exclude "$TAG" HEAD 2>/dev/null || true)"
+          if [ -n "$previous" ]; then
+            range=("$previous..HEAD")
+          else
+            range=(-n 30 HEAD)
+          fi
+          # 커밋 제목의 @아이디가 멘션 알림을 보내지 않도록 코드로 표시한다.
+          changes="$(git log --no-merges --format='%h %s' "${range[@]}" -- Android .github/workflows/android-release.yml \
+            | tr -d '`' | sed -E 's/^([0-9a-f]+) (.*)$/- \1 `\2`/')"
+          {
+            echo "- 커밋: $GITHUB_SHA"
+            echo "- versionCode: $VERSION_CODE"
+            echo "- 이전 릴리스: ${previous:-없음 (최근 커밋 최대 30개 표시)}"
+            echo "- 서명 인증서 SHA-256: \`$(cat "$RUNNER_TEMP/release/.signer")\`"
+            echo
+            echo "## 변경 내역"
+            echo "${changes:-- Android 변경 없음 (수동 실행)}"
+            echo
+            echo "## SHA-256"
+            echo '```'
+            cat "$RUNNER_TEMP"/release/*-SHA256SUMS.txt
+            echo '```'
+          } > "$RUNNER_TEMP/notes.md"
+
+      - name: 릴리스 등록
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.build.outputs.tag }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          # 같은 실행을 다시 돌린 경우에는 기존 릴리스에 파일만 다시 올린다.
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" "$RUNNER_TEMP"/release/* --clobber
+            gh release edit "$TAG" --draft=false --notes-file "$RUNNER_TEMP/notes.md"
+          else
+            gh release create "$TAG" "$RUNNER_TEMP"/release/* \
+              --target "$GITHUB_SHA" \
+              --title "Android $VERSION ($GITHUB_RUN_NUMBER)" \
+              --notes-file "$RUNNER_TEMP/notes.md"
+          fi
