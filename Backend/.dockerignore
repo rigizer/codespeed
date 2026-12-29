@@ -1,0 +1,9 @@
+**/build
+**/.gradle
+**/.idea
+.git
+.env
+.env.*
+**/firebase
+**/*firebase-adminsdk*.json
+backup
