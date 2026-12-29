@@ -7,12 +7,10 @@ import com.d208.codespeed.data.remote.createErrorException
 import com.d208.codespeed.data.remote.createErrorResponse
 import com.d208.codespeed.domain.onError
 import com.d208.codespeed.domain.onSuccess
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import okhttp3.Interceptor
 import okhttp3.Response
+import okhttp3.ResponseBody.Companion.toResponseBody
 import java.io.IOException
 import javax.inject.Inject
 
@@ -33,10 +31,17 @@ internal class BearerInterceptor @Inject constructor(
         var accessToken = ""
         val request = chain.request()
         val response = chain.proceed(request)
-        if (response.code == 400 || response.code == 401 || response.code == 403 || response.code == 500) {
+        if (response.code == 400 || response.code == 401 || response.code == 403 || response.code == 404 || response.code == 500) {
 
             val requestUrl = request.url.toString()
-            val errorResponse = response.body?.string()?.let { createErrorResponse(it) }
+            val responseBody = response.body
+            val contentType = responseBody?.contentType()
+            val bodyString = responseBody?.string() ?: ""
+            val errorResponse = createErrorResponse(bodyString)
+            // 본문은 한 번만 읽을 수 있으므로 호출한 쪽에서 다시 읽을 수 있도록 복원
+            val restoredResponse = response.newBuilder()
+                .body(bodyString.toResponseBody(contentType))
+                .build()
             val errorException = createErrorException(requestUrl, response.code, errorResponse)
             if (errorResponse?.code == 401) {
                 runBlocking {
@@ -55,14 +60,14 @@ internal class BearerInterceptor @Inject constructor(
                 }
             } else {
                 errorException?.let { throw it }
-                return response
+                return restoredResponse
             }
             if (accessToken == ""){
                 errorException?.let { throw it }
-                return response
+                return restoredResponse
             }else{
                 val newRequest =
-                    chain.request().newBuilder().addHeader("Authorization", "Bearer $accessToken").build()
+                    chain.request().newBuilder().header("Authorization", "Bearer $accessToken").build()
                 return chain.proceed(newRequest)
             }
         } else {
