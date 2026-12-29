@@ -33,7 +33,11 @@ def hasReleaseSigning = releaseStoreFile && releaseStorePassword && releaseKeyAl
 
 android {
     namespace = 'com.d208.codespeed'
-    compileSdk = 36
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 2
+        }
+    }
 
     signingConfigs {
         // 서명 정보가 모두 있을 때만 release 서명을 구성한다.
@@ -50,7 +54,7 @@ android {
     defaultConfig {
         applicationId = "com.d208.codespeed"
         minSdk = 26
-        targetSdk = 36
+        targetSdk = 37
         versionCode = 14
         versionName = "1.5"
 

@@ -17,10 +17,6 @@ class FirebaseMessagingService: FirebaseMessagingService() {
     lateinit var title: String
     lateinit var content: String
 
-    override fun onNewToken(token: String) {
-        super.onNewToken(token)
-    }
-
     override fun onMessageReceived(message: RemoteMessage) {
         super.onMessageReceived(message)
 

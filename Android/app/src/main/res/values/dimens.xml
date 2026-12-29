@@ -2,4 +2,5 @@
 <resources>
     <!-- 큰 화면에서 세로형 화면이 옆으로 늘어나지 않도록 하는 최대 폭 -->
     <dimen name="max_screen_width">600dp</dimen>
+    <dimen name="max_dialog_width">480dp</dimen>
 </resources>

@@ -12,8 +12,8 @@ kakao.manifest.key=
 google.client.id=
 
 # API 서버 주소, /로 끝나야 함 (비우면 운영 서버, 환경변수 API_BASE_URL로 대체 가능)
-# 로컬 서버는 debug 빌드에서만 가능. 에뮬레이터 : http://10.0.2.2:8081/api/v1/
-# 실기기 : adb reverse tcp:8081 tcp:8081 실행 후 http://localhost:8081/api/v1/
+# 로컬 서버는 debug 빌드에서만 가능. adb reverse tcp:8081 tcp:8081 실행 후 http://localhost:8081/api/v1/
+# (Android 17부터 10.0.2.2 같은 로컬 네트워크 주소는 별도 권한이 필요하지만 localhost는 필요 없음)
 api.base.url=
 
 # release 서명 정보 (네 값이 모두 있을 때만 서명, 환경변수로 대체 가능)
