@@ -2,6 +2,8 @@ package com.d208.cs.app.api.quiz;
 
 import com.d208.cs.app.api.support.ApiTest;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.http.HttpMethod;
 import org.springframework.test.web.servlet.ResultActions;
 
@@ -42,6 +44,35 @@ class QuizTest extends ApiTest {
         get("/quiz/random", login(MEMBER_1).getAccessToken())
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data[0].answer").value(1));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "{\"quizId\":2}",
+            "{\"quizId\":2,\"memberAnswer\":null}",
+            "{\"memberAnswer\":1}",
+            "{\"quizId\":null,\"memberAnswer\":1}",
+            "null"
+    })
+    void 필수값이_없는_항목이_있으면_거부한다(String item) throws Exception {
+        send(HttpMethod.POST, "/quiz/result", login(MEMBER_1).getAccessToken(), "[{\"quizId\":1,\"memberAnswer\":1}," + item + "]")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("퀴즈 결과가 올바르지 않습니다"));
+
+        assertThat(exp()).isZero();
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM quiz_play_history", Integer.class)).isZero();
+    }
+
+    @Test
+    void 앱이_보내는_값은_모두_받는다() throws Exception {
+        // 앱은 O를 1, X를 0, 시간 초과를 2로 보낸다
+        String token = login(MEMBER_1).getAccessToken();
+        send(HttpMethod.POST, "/quiz/result", token, "[{\"quizId\":1,\"memberAnswer\":1},{\"quizId\":2,\"memberAnswer\":0},{\"quizId\":3,\"memberAnswer\":2}]")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.correctCnt").value(1));
+
+        // 결과 화면에서 앱이 다시 만들어지면 푼 문제 없이 보낼 수 있다
+        send(HttpMethod.POST, "/quiz/result", token, "[]").andExpect(status().isOk()).andExpect(jsonPath("$.data.correctCnt").value(0));
     }
 
     private ResultActions result(IntStream quizIds) throws Exception {

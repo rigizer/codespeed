@@ -6,6 +6,8 @@ import com.d208.cs.app.api.dto.request.quiz.QuizRequestDTO;
 import com.d208.cs.app.api.dto.response.quiz.QuizResponseDTO;
 import com.d208.cs.app.api.dto.response.quiz.QuizResultResponseDTO;
 import com.d208.cs.app.api.service.quiz.QuizService;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -38,7 +40,7 @@ public class QuizController implements QuizApi {
     @PostMapping("/result")
     public DataResponseDTO<QuizResultResponseDTO> quizResult(
             @AuthenticationPrincipal MemberDetails memberDetails
-            ,@RequestBody List<QuizRequestDTO> quizData) {
+            ,@RequestBody List<@NotNull(message = "퀴즈 결과가 올바르지 않습니다") @Valid QuizRequestDTO> quizData) {
         QuizResultResponseDTO quizResultResponseDTO = quizService.quizResult(memberDetails.getMember(), quizData);
 
         return DataResponseDTO.<QuizResultResponseDTO>builder()
