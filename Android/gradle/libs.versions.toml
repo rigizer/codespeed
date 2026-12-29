@@ -2,6 +2,7 @@
 [versions]
 
 kotlin = "2.3.21"
+ksp = "2.3.16"
 
 # androidx
 androidx-core = "1.7.0"
@@ -146,7 +147,6 @@ google-gson = { module = "com.google.code.gson:gson", version.ref = "gson_versio
 
 # Glide (이미지 프로세스 라이브러리)
 glide = { module = "com.github.bumptech.glide:glide", version.ref = "glide_version" }
-glide-compiler = { module = "com.github.bumptech.glide:compiler", version.ref = "glide_version" }
 
 # MLKit (파이어베이스 얼굴 인식)
 mlkit = { module = "com.google.android.gms:play-services-mlkit-face-detection", version.ref = "mlkit_version" }
@@ -189,6 +189,7 @@ camerax = ["camera-core", "camera-camera2", "camera-lifecycle", "camera-video", 
 
 ## 안드로이드 플러그인 (프로젝트 단위의 gradle에 적용)
 [plugins]
+ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 kotlin = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 android_library = { id = "com.android.library", version.ref = "android-library" }
 android_application = { id = "com.android.application", version.ref = "android-application" }
