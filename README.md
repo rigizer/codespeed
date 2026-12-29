@@ -227,8 +227,16 @@ Docker와 Docker Compose가 필요합니다. Java는 설치하지 않아도 됩�
    curl http://localhost:8081/api/v1/test
    ```
 
+4. 새 DB라면 면접 질문과 퀴즈를 넣습니다. `docker compose ps`에서 `cs-app-api`가 `healthy`가 된 뒤에 실행합니다.
+
+   ```bash
+   docker compose exec -T coredb sh -c 'mariadb -uroot -p"$MARIADB_ROOT_PASSWORD" coredb' < db/seed-questions.sql
+   ```
+
+   면접 질문 90개와 퀴즈 90개가 들어갑니다. 이미 있는 데이터는 바꾸지 않으며, 다시 실행해도 중복되지 않습니다.
+
 - 앱에서 로그인하려면 `KAKAO_APP_ID`가 필요합니다. 나머지 [외부 서비스 키](docs/KEYS.md)는 비워 두면 해당 기능만 꺼집니다.
-- 새 DB에는 면접 질문과 퀴즈가 없습니다. 데이터를 직접 넣어야 합니다.
+- 면접 질문과 퀴즈는 자동으로 들어가지 않습니다. 4단계를 실행하기 전에는 두 기능이 비어 있습니다.
 - 이미 데이터가 있는 DB에 적용할 때는 [`Backend/db/unique-constraints.sql`](Backend/db/unique-constraints.sql)의 안내를 먼저 따르세요.
 
 ### API 문서
