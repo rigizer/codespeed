@@ -7,11 +7,10 @@ plugins {
 
 android {
     namespace 'com.d208.codespeed.domain'
-    compileSdk 33
+    compileSdk 36
 
     defaultConfig {
         minSdk 26
-        targetSdk 33
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         consumerProguardFiles "consumer-rules.pro"

@@ -19,11 +19,10 @@ if (!(apiBaseUrl ==~ /https?:\/\/[^\s"\\]+\//)) {
 
 android {
     namespace 'com.d208.codespeed.data'
-    compileSdk 33
+    compileSdk 36
 
     defaultConfig {
         minSdk 26
-        targetSdk 33
 
         buildConfigField "String", "API_BASE_URL", "\"${apiBaseUrl}\""
 
