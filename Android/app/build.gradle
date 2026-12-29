@@ -34,7 +34,7 @@ def hasReleaseSigning = releaseStoreFile && releaseStorePassword && releaseKeyAl
 
 android {
     namespace 'com.d208.codespeed'
-    compileSdk 33
+    compileSdk 36
 
     signingConfigs {
         // 서명 정보가 모두 있을 때만 release 서명을 구성한다.
