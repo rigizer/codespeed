@@ -7,8 +7,7 @@ import java.time.Instant;
 public class AuditingEntityListener {
     @PrePersist
     public void prePersist(Object object) {
-        if (object instanceof BaseEntity) {
-            BaseEntity entity = (BaseEntity) object;
+        if (object instanceof BaseEntity entity) {
             entity.setCreatedAt(Instant.now().getEpochSecond());
             entity.setUpdatedAt(Instant.now().getEpochSecond());
         }
@@ -16,8 +15,7 @@ public class AuditingEntityListener {
 
     @PreUpdate
     public void preUpdate(Object object) {
-        if (object instanceof BaseEntity) {
-            BaseEntity entity = (BaseEntity) object;
+        if (object instanceof BaseEntity entity) {
             entity.setUpdatedAt(Instant.now().getEpochSecond());
         }
     }
