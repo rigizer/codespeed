@@ -219,15 +219,14 @@ public class QuestionService implements BoardServiceWithFilter {
         }
 
         return categories.stream()
-                .map(category -> {
-                    Question question = questionRepository.bestQuestionByCategoryId(category.getId()).orElseThrow(() -> new ServiceException("카테고리별 베스트 질문 조회 중 오류가 발생했습니다"));
-
-                    return BestQuestionResponseDTO.builder()
-                            .questionId(question.getId())
-                            .categoryId(question.getCategory().getId())
-                            .title(question.getTitle())
-                            .build();
-                })
+                // 글이 없는 카테고리는 뺀다. 앱은 받은 항목을 그대로 그리고 누르면 질문 상세로 이동하므로 빈 항목을 보내면 안 된다
+                .flatMap(category -> questionRepository.bestQuestionByCategoryId(category.getId()).stream())
+                .map(question -> BestQuestionResponseDTO.builder()
+                        .questionId(question.getId())
+                        .categoryId(question.getCategory().getId())
+                        .title(question.getTitle())
+                        .build()
+                )
                 .toList();
     }
 
