@@ -27,14 +27,14 @@ spring:
   jpa:
     open-in-view: false # Lazy loading을 사용하기 위해 Session을 Controller까지 유지하는 옵션
     hibernate:
-      ddl-auto: update
+      ddl-auto: ${DDL_AUTO:update} # 운영에서는 validate 권장
     properties:
       hibernate:
-        format_sql: true #To beautify or pretty print the SQL
+        format_sql: ${SHOW_SQL:false} #To beautify or pretty print the SQL
         default_batch_fetch_size: 100 # 목록의 작성자 등을 한 번에 조회
         type:
           preferred_uuid_jdbc_type: CHAR # UUID 타입을 CHAR 타입으로 매핑
-        show_sql: true #show sql
+        show_sql: ${SHOW_SQL:false} #show sql
     # 어플리케이션 실행 시점에서 데이터베이스 연결이 아직 준비되지 않았더라도 예외가 발생 안함. 어플리케이션 안전성과 신뢰성 높임
     defer-datasource-initialization: true
   sql:
@@ -80,6 +80,12 @@ cloud:
       credentials:
         client-id: ${NAVER_CLOVA_CLIENT_ID:}
         client-secret: ${NAVER_CLOVA_CLIENT_SECRET:}
+
+springdoc:
+  api-docs:
+    enabled: ${SWAGGER_ENABLED:false}
+  swagger-ui:
+    enabled: ${SWAGGER_ENABLED:false}
 
 interview:
   max-answers: 3 # 한 번에 채점하는 답변 수
