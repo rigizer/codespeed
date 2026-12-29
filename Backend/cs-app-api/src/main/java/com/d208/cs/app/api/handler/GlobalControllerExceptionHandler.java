@@ -1,6 +1,5 @@
 package com.d208.cs.app.api.handler;
 
-import com.d208.cs.common.exception.RejoinNotAllowedException;
 import com.d208.cs.common.exception.ServiceException;
 import com.d208.cs.common.util.network.ErrorResponse;
 import lombok.extern.slf4j.Slf4j;
@@ -78,11 +77,6 @@ public class GlobalControllerExceptionHandler {
     @ExceptionHandler(NoSuchElementException.class)
     public ResponseEntity<ErrorResponse> noSuchElementException(NoSuchElementException e) {
         return respond(HttpStatus.NOT_FOUND, "요청한 데이터를 찾을 수 없습니다", e);
-    }
-
-    @ExceptionHandler(RejoinNotAllowedException.class)
-    public ResponseEntity<ErrorResponse> rejoinNotAllowedException(RejoinNotAllowedException e) {
-        return respond(HttpStatus.FORBIDDEN, e.getMessage(), e);
     }
 
     @ExceptionHandler(Exception.class)

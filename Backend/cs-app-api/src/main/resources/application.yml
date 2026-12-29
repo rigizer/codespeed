@@ -80,6 +80,9 @@ cloud:
         client-secret: ${NAVER_CLOVA_CLIENT_SECRET:}
 
 login:
+  kakao:
+    api-url: https://kapi.kakao.com
+    app-id: ${KAKAO_APP_ID:} # 비어 있으면 카카오 로그인을 거부
   google:
     client-id: ${GOOGLE_CLIENT_ID:}
 

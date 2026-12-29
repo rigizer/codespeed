@@ -1,233 +1,136 @@
 package com.d208.cs.app.api.service.member;
 
-import com.d208.cs.app.api.dto.response.member.MemberInfoResponseDTO;
-import com.d208.cs.app.api.dto.response.member.WithdrawalStatus;
-import com.d208.cs.app.api.service.jwt.JwtService;
-import com.d208.cs.app.api.dto.*;
-import com.d208.cs.app.api.dto.auth.*;
+import com.d208.cs.app.api.dto.DataResponseDTO;
+import com.d208.cs.app.api.dto.auth.LoginResponseDTO;
+import com.d208.cs.app.api.dto.auth.MemberDetails;
+import com.d208.cs.app.api.dto.auth.UserInfoDTO;
 import com.d208.cs.app.api.dto.request.login.LoginRequestDTO;
 import com.d208.cs.app.api.dto.request.logout.LogoutRequestDTO;
 import com.d208.cs.app.api.dto.request.member.ProfileRequestDTO;
+import com.d208.cs.app.api.dto.response.member.MemberInfoResponseDTO;
+import com.d208.cs.app.api.dto.response.member.WithdrawalStatus;
 import com.d208.cs.app.api.service.MemberService;
 import com.d208.cs.app.api.service.aws.AWSService;
+import com.d208.cs.app.api.service.jwt.JwtService;
 import com.d208.cs.common.entity.member.Member;
-import com.d208.cs.common.exception.RejoinNotAllowedException;
 import com.d208.cs.common.exception.ServiceException;
 import com.d208.cs.common.repository.member.MemberRepository;
 import com.d208.cs.common.type.Provider;
 import com.d208.cs.common.type.Role;
 import com.d208.cs.common.util.TimeUtils;
-import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.ObjectMapper;
-import com.google.api.client.googleapis.auth.oauth2.GoogleIdToken;
-import com.google.api.client.googleapis.auth.oauth2.GoogleIdTokenVerifier;
-import com.google.api.client.http.javanet.NetHttpTransport;
-import com.google.api.client.json.gson.GsonFactory;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
-import org.springframework.web.client.RestClient;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.IOException;
-import java.security.GeneralSecurityException;
-import java.time.LocalDateTime;
-import java.util.*;
+import java.time.Instant;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.concurrent.ThreadLocalRandom;
 
 @RequiredArgsConstructor
 @Service
-@Slf4j
 public class MemberServiceImpl implements MemberService {
+    private static final int EMAIL_LENGTH = 50; // MEMBER.EMAIL 컬럼 길이
 
     private final MemberRepository memberRepository;
     private final JwtService jwtService;
     private final AWSService awsService;
+    private final KakaoLoginClient kakaoLoginClient;
+    private final GoogleLoginClient googleLoginClient;
     private final TransactionTemplate transactionTemplate;
-
-    @Value("${login.google.client-id}")
-    private String GOOGLE_CLIENT_ID;
 
     @Value("${member.basic-profile-url}")
     private String BASIC_PROFILE_URL;
 
     @Override
-    public DataResponseDTO<?> kakaoLogin(LoginRequestDTO loginRequestDTO) throws RejoinNotAllowedException {
-        Member member = null;
-        Boolean isExist;
-        Boolean isLeft;
-
-        // 1. 토큰으로 카카오 API 호출
-        UserInfoDTO kakaoUserInfo = getKakaoUserInfo(loginRequestDTO);
-        log.info("{} - kakaoUserInfo", kakaoUserInfo);
-        // 2. 카카오ID로 회원가입 처리
-        SignUpResult signUpResult = signUpMemberIfNeed(kakaoUserInfo, loginRequestDTO);
-
-        member = signUpResult.member();
-        isLeft = signUpResult.isLeft();
-
-        if (isLeft && !TimeUtils.hasNHoursElapsed(member.getUpdatedAt(), 1)) {
-            // 재가입이 불가한 경우 (이미 탈퇴한 회원입니다. 탈퇴 후 1시간이 아직 안지난 경우)
-            LoginResponseDTO loginResponseDTO = LoginResponseDTO.builder()
-                    .isLeft(true)
-                    .isExist(false)
-                    .build();
-            return DataResponseDTO.builder()
-                    .data(loginResponseDTO)
-                    .message("탈퇴한 회원입니다. 재가입을 원하는 경우 탈퇴시점으로부터 1시간 후에 다시 시도해주세요.")
-                    .statusName(HttpStatus.OK.name())
-                    .status(HttpStatus.OK.value())
-                    .build();
-        }
-
-        if (isLeft && TimeUtils.hasNHoursElapsed(member.getUpdatedAt(), 1)) {
-            member.setEmail(member.getEmail() + TimeUtils.toUnixTime(LocalDateTime.now()));
-            memberRepository.save(member);
-            signUpResult = signUpMemberIfNeed(kakaoUserInfo, loginRequestDTO);
-        }
-
-        member = signUpResult.member();
-        isExist = signUpResult.isExist();
-
-        // 3. 강제 로그인 처리
-        Authentication authentication = forceLogin(member);
-        // 4. response Header에 JWT 토큰 추가
-        LoginResponseDTO token = memberAuthenticationInput(authentication, isExist);
-        return DataResponseDTO.builder()
-                .data(token)
-                .status(HttpStatus.OK.value())
-                .message("카카오 로그인이 승인되었습니다.")
-                .statusName(HttpStatus.OK.name())
-                .build();
+    public DataResponseDTO<?> kakaoLogin(LoginRequestDTO loginRequestDTO) {
+        return login(kakaoLoginClient.getUserInfo(loginRequestDTO.getAccessToken()), loginRequestDTO.getFcmToken(), "카카오 로그인이 승인되었습니다.");
     }
 
     @Override
-    public DataResponseDTO<?> googleLogin(LoginRequestDTO loginRequestDTO) throws IOException, GeneralSecurityException, RejoinNotAllowedException {
-        Member member;
-        Boolean isLeft, isExist;
-        UserInfoDTO googleUserInfo = null;
-        try {
-            googleUserInfo = getGoogleUserInfo(loginRequestDTO.getAccessToken());
-            if (googleUserInfo == null) {
-                throw new IOException("구글 계정 정보를 불러올 수 없습니다.");
+    public DataResponseDTO<?> googleLogin(LoginRequestDTO loginRequestDTO) {
+        return login(googleLoginClient.getUserInfo(loginRequestDTO.getAccessToken()), loginRequestDTO.getFcmToken(), "구글 로그인이 승인되었습니다.");
+    }
+
+    private DataResponseDTO<?> login(UserInfoDTO userInfo, String fcmToken, String message) {
+        Optional<Member> found = memberRepository.findFirstByEmailAndProviderOrderById(userInfo.getEmail(), userInfo.getProvider());
+
+        if (found.isPresent() && found.get().isLeave()) {
+            // 탈퇴한 회원은 수정하지 않아야 updatedAt(탈퇴 시점)이 유지된다
+            if (!TimeUtils.hasNHoursElapsed(found.get().getUpdatedAt(), 1)) {
+                return response(LoginResponseDTO.builder().isLeft(true).isExist(false).build(),
+                        "탈퇴한 회원입니다. 재가입을 원하는 경우 탈퇴시점으로부터 1시간 후에 다시 시도해주세요.");
             }
-        } catch (GeneralSecurityException | IOException e) {
-            log.error("{} - googleUserInfo : {}", e.getMessage(), googleUserInfo);
+            releaseEmail(found.get().getId());
+            found = Optional.empty();
         }
 
-        SignUpResult signUpResult = signUpMemberIfNeed(googleUserInfo, loginRequestDTO);
-
-        member = signUpResult.member();
-        isLeft = signUpResult.isLeft();
-
-        if (isLeft && !TimeUtils.hasNHoursElapsed(member.getUpdatedAt(), 1)) {
-            // 재가입이 불가한 경우 (이미 탈퇴한 회원입니다. 탈퇴 후 1시간이 아직 안지난 경우)
-            LoginResponseDTO loginResponseDTO = LoginResponseDTO.builder()
-                    .isLeft(true)
-                    .isExist(false)
-                    .build();
-            return DataResponseDTO.builder()
-                    .data(loginResponseDTO)
-                    .message("탈퇴한 회원입니다. 재가입을 원하는 경우 탈퇴시점으로부터 1시간 후에 다시 시도해주세요.")
-                    .statusName(HttpStatus.OK.name())
-                    .status(HttpStatus.OK.value())
-                    .build();
-        }
-
-        if (isLeft && TimeUtils.hasNHoursElapsed(member.getUpdatedAt(), 1)) {
-            member.setEmail(member.getEmail() + TimeUtils.toUnixTime(LocalDateTime.now()));
-            memberRepository.save(member);
-            signUpResult = signUpMemberIfNeed(googleUserInfo, loginRequestDTO);
-        }
-
-        member = signUpResult.member();
-        isExist = signUpResult.isExist();
-
-        Authentication authentication = forceLogin(member);
-        // 5. response Header에 JWT 토큰 추가
-        LoginResponseDTO token = memberAuthenticationInput(authentication, isExist);
-        return DataResponseDTO.builder()
-                .data(token)
-                .status(HttpStatus.OK.value())
-                .message("구글 로그인이 승인되었습니다.")
-                .statusName(HttpStatus.OK.name())
-                .build();
+        boolean isExist = found.isPresent();
+        Member member = isExist ? updateFcmToken(found.get().getId(), fcmToken) : signUp(userInfo, fcmToken);
+        return response(jwtService.createTokenByLogin(member, isExist), message);
     }
 
-    /**
-     * 클라이언트로부터 accessToken(idToken)을 받아서 Google에 User정보를 요청하고 받아온다.
-     * @param accessToken
-     * @return
-     */
-    private UserInfoDTO getGoogleUserInfo(String accessToken) throws GeneralSecurityException, IOException {
+    /** 탈퇴한 회원의 이메일을 바꿔 같은 이메일로 다시 가입할 수 있게 한다. */
+    private void releaseEmail(int memberId) {
+        transactionTemplate.executeWithoutResult(status -> {
+            Member member = memberRepository.findByIdForUpdate(memberId).orElseThrow();
+            String suffix = String.valueOf(Instant.now().getEpochSecond());
+            String email = member.getEmail();
+            member.setEmail(email.substring(0, Math.min(email.length(), EMAIL_LENGTH - suffix.length())) + suffix);
+        });
+    }
 
-        GoogleIdTokenVerifier verifier = new GoogleIdTokenVerifier.Builder(new NetHttpTransport(), new GsonFactory())
-                // Specify the CLIENT_ID of the app that accesses the backend:
-                .setAudience(Collections.singletonList(GOOGLE_CLIENT_ID))
-                .build();
+    private Member updateFcmToken(int memberId, String fcmToken) {
+        return transactionTemplate.execute(status -> {
+            Member member = memberRepository.findByIdForUpdate(memberId).orElseThrow();
+            member.setFcmToken(fcmToken);
+            return member;
+        });
+    }
 
-        GoogleIdToken idToken = verifier.verify(accessToken);
-
-        if (idToken != null) {
-            GoogleIdToken.Payload payload = idToken.getPayload();
-            return UserInfoDTO.builder()
-                    .email(payload.getEmail())
-                    .profileImg((String) payload.get("picture"))
-                    .nickname((String) payload.get("family_name") + payload.get("given_name"))
-                    .provider(Provider.GOOGLE)
-                    .build();
-        } else {
-            return null;
+    private Member signUp(UserInfoDTO userInfo, String fcmToken) {
+        try {
+            return memberRepository.save(Member.builder()
+                    .email(userInfo.getEmail())
+                    .role(Role.ROLE_USER)
+                    .fcmToken(fcmToken)
+                    .profileImg(userInfo.getProfileImg())
+                    .nickname(getRandomNickName(userInfo.getNickname()))
+                    .provider(userInfo.getProvider())
+                    .build());
+        } catch (DataIntegrityViolationException e) {
+            // 동시에 들어온 첫 로그인이 먼저 가입을 마친 경우
+            return memberRepository.findFirstByEmailAndProviderOrderById(userInfo.getEmail(), userInfo.getProvider()).orElseThrow(() -> e);
         }
     }
 
+    private String getRandomNickName(String name) {
+        String base = name == null || name.isBlank() ? "회원" : name.substring(0, Math.min(name.length(), 40));
+        String nickname;
+        do {
+            nickname = base + ThreadLocalRandom.current().nextInt(1_000_000);
+        } while (memberRepository.existsByNickname(nickname));
+        return nickname;
+    }
 
     @Override
-    public UserDetails loadUserByUsername(String email, Provider provider) throws UsernameNotFoundException
-    {
-        return memberRepository.findByEmailAndProvider(email, provider)
+    public UserDetails loadUserByUsername(String email, Provider provider) throws UsernameNotFoundException {
+        return memberRepository.findFirstByEmailAndProviderOrderById(email, provider)
                 .filter(member -> !member.isLeave())
                 .map(MemberDetails::new)
                 .orElseThrow(() -> new UsernameNotFoundException("사용자를 찾을 수 없습니다."));
     }
 
     @Override
-    public DataResponseDTO<?> signup(ProfileRequestDTO profileReqDto, Member member) {
-//        ImageResponseDTO imageResponseDTO = awsService.imageUpload(profileReqDto.getProfileImg());
-//        Member newMember = Member.builder()
-//                .profileImg(imageResponseDTO.getImageUrl())
-//                .nickname(profileReqDto.getNickname())
-//                .email(member.getEmail())
-//                .provider(Provider.KAKAO)
-//                .role(Role.ROLE_USER)
-//                .build();
-//
-//        Member savedMember = memberRepository.save(newMember);
-        return DataResponseDTO.builder().
-                data("")
-                .status(HttpStatus.OK.value())
-                .statusName(HttpStatus.OK.name())
-                .message("회원 가입이 정상적으로 완료됐습니다.")
-                .build();
-    }
-
-    @Override
     public DataResponseDTO<?> checkNicknameDuplicate(String nickname) {
-        Boolean isDuplicate = memberRepository.findByNickname(nickname).isPresent();
-        return DataResponseDTO.builder()
-                .data(isDuplicate)
-                .status(HttpStatus.OK.value())
-                .statusName(HttpStatus.OK.name())
-                .message("닉네임 중복검사가 성공적으로 완료됐습니다.")
-                .build();
+        return response(memberRepository.existsByNickname(nickname), "닉네임 중복검사가 성공적으로 완료됐습니다.");
     }
 
     @Override
@@ -265,24 +168,20 @@ public class MemberServiceImpl implements MemberService {
      *
      * @param member
      * @return 멤버 정보를 조회해서 DTO로 변환후 리턴해준다. 추후 level 계산 로직이 추가될 예정.
-     * @throws
      */
     @Override
     public DataResponseDTO<?> getMemberInfo(Member member) {
-        Member foundMember = memberRepository.findById(member.getId()).orElseThrow(() -> new ServiceException(HttpStatus.NOT_FOUND, "회원정보를 찾을 수 없습니다."));
-        MemberInfoResponseDTO memberInfoResponseDTO = new MemberInfoResponseDTO(foundMember);
-        return DataResponseDTO.builder()
-                .data(memberInfoResponseDTO)
-                .status(HttpStatus.OK.value())
-                .statusName(HttpStatus.OK.name())
-                .message("회원정보가 정상 조회됐습니다.")
-                .build();
+        return response(new MemberInfoResponseDTO(getMember(member.getId())), "회원정보가 정상 조회됐습니다.");
+    }
+
+    private Member getMember(int id) {
+        return memberRepository.findById(id).orElseThrow(() -> new ServiceException(HttpStatus.NOT_FOUND, "회원정보를 찾을 수 없습니다."));
     }
 
     @Override
     public DataResponseDTO<?> withdrawal(Member member, String accessToken) {
         transactionTemplate.executeWithoutResult(status -> {
-            Member current = memberRepository.findById(member.getId()).orElseThrow();
+            Member current = getMember(member.getId());
             current.setLeave(true);
             current.setFcmToken(null);
         });
@@ -306,102 +205,6 @@ public class MemberServiceImpl implements MemberService {
     private void blockTokens(Member member, String accessToken) {
         jwtService.deleteRefreshToken(member);
         jwtService.block(accessToken);
-    }
-
-    private UserInfoDTO getKakaoUserInfo(LoginRequestDTO loginRequestDTO)
-    {
-        String responseBody = RestClient.create()
-                .post()
-                .uri("https://kapi.kakao.com/v2/user/me")
-                .header("Authorization", "Bearer " + loginRequestDTO.getAccessToken())
-                .header("Content-type", "application/x-www-form-urlencoded;charset=utf-8")
-                .retrieve()
-                .body(String.class);
-
-        // responseBody에 있는 정보를 꺼냄
-        ObjectMapper objectMapper = new ObjectMapper();
-        JsonNode jsonNode = objectMapper.readTree(responseBody);
-
-        String email = jsonNode.get("kakao_account").get("email").asString();
-        String profileImg = jsonNode.get("kakao_account").get("profile").get("profile_image_url").asString();
-        String nickname = jsonNode.get("kakao_account").get("profile").get("nickname").asString();
-        return UserInfoDTO.builder()
-                .email(email)
-                .nickname(nickname)
-                .profileImg(profileImg)
-                .provider(Provider.KAKAO)
-                .build();
-    }
-
-    private record SignUpResult(Member member, boolean isExist, boolean isLeft) {
-    }
-
-    /** 3. 카카오, google 계정 email 및 Provider로 회원가입 처리
-     *     탈퇴한 유저라면 적절한 응답을 이곳에서 만들어서 반환한다.
-     * @param memberInfo : 카카오로부터 받은 user info
-     * @return SignUpResult : member 정보와 기존에 존재하던 사용자인지 아닌지 여부 정보
-     */
-    private SignUpResult signUpMemberIfNeed(UserInfoDTO memberInfo, LoginRequestDTO loginRequestDTO)
-    {
-        boolean isExist = true;
-        Member member = memberRepository.findByEmailAndProvider(memberInfo.getEmail(), memberInfo.getProvider())
-                .orElse(null);
-
-        // DB에 중복된 User 있는지 확인
-        if (Objects.equals(member, null)){
-            isExist = false;
-            String nickname = getRandomNickName(memberInfo.getNickname());
-
-            member = Member.builder()
-                    .email(memberInfo.getEmail())
-                    .role(Role.ROLE_USER)
-                    .fcmToken(loginRequestDTO.getFcmToken())
-                    .profileImg(memberInfo.getProfileImg())
-                    .nickname(nickname)
-                    .provider(memberInfo.getProvider())
-                    .build();
-        }
-
-        member.setFcmToken(loginRequestDTO.getFcmToken());
-        memberRepository.save(member);
-
-        return new SignUpResult(member, isExist, member.isLeave());
-    }
-
-    /** 4. 강제 로그인 처리
-     * @param member : 회원가입처리가 된 사용자 정보
-     * @return authentication : 로그인 인증서
-     */
-    private Authentication forceLogin(Member member)
-    {
-        UserDetails userDetails = new UserDetailsImpl(member);
-        Authentication authentication = new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
-        SecurityContextHolder.getContext().setAuthentication(authentication);
-        return authentication;
-    }
-
-    /** 5. response Header에 JWT 토큰 추가
-     * @param authentication : 발급된 인증서
-     * @param isExist : 기존 사용자 or 신규 사용자 구분 여부
-     * @return TokenResDto :
-     */
-    private LoginResponseDTO memberAuthenticationInput(Authentication authentication, Boolean isExist)
-    {
-        // response header token 추가
-        UserDetailsImpl userDetailsImpl = ((UserDetailsImpl) authentication.getPrincipal());
-        String email = userDetailsImpl.getEmail();
-        Provider provider = userDetailsImpl.getProvider();
-        return jwtService.createTokenByLogin(memberRepository.findByEmailAndProvider(email, provider).get(), isExist);
-    }
-
-    private String getRandomNickName(String nickname) {
-        Random random = new Random();
-
-        do {
-            nickname = nickname + random.nextInt(9999);
-        } while(memberRepository.findByNickname(nickname).isPresent());
-
-        return nickname;
     }
 
     private static DataResponseDTO<?> response(Object data, String message) {
