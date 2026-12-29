@@ -4,14 +4,12 @@ import com.d208.cs.app.api.dto.request.logout.LogoutRequestDTO;
 import com.d208.cs.app.api.service.jwt.JwtService;
 import com.d208.cs.app.api.config.jwt.BearerToken;
 import com.d208.cs.app.api.dto.DataResponseDTO;
+import com.d208.cs.app.api.dto.auth.LoginResponseDTO;
 import com.d208.cs.app.api.dto.auth.MemberDetails;
 import com.d208.cs.app.api.dto.request.login.LoginRequestDTO;
 import com.d208.cs.app.api.dto.request.member.ProfileRequestDTO;
+import com.d208.cs.app.api.dto.response.member.MemberInfoResponseDTO;
 import com.d208.cs.app.api.service.MemberService;
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
-import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
@@ -23,72 +21,53 @@ import org.springframework.web.multipart.MultipartFile;
 
 
 @Slf4j
-@Tag(name = "Member", description = "멤버")
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/members")
-public class MemberController {
+public class MemberController implements MemberApi {
 
     private final MemberService memberService;
     private final JwtService jwtService;
 
-    @ApiResponses(value = {
-            @ApiResponse(responseCode = "200", description = "정상적으로 로그인 됐을 경우"),
-            @ApiResponse(responseCode = "400", description = "유효하지 않은 access token 값 입력시 오류"),
-            @ApiResponse(responseCode = "401", description = "유효하지 않은 토큰으로 요청할 경우(responseBody에서 분기 처리되지 않습니다.)"),
-    })
-    @Operation(summary = "카카오 소셜 로그인", description = "카카오 계정을 이용하여 소셜 로그인을 진행합니다")
+    @Override
     @PostMapping("/kakao-login")
-    public DataResponseDTO<?> kakaoLogin(@Valid @RequestBody LoginRequestDTO loginRequestDTO) {
+    public DataResponseDTO<LoginResponseDTO> kakaoLogin(@Valid @RequestBody LoginRequestDTO loginRequestDTO) {
         return memberService.kakaoLogin(loginRequestDTO);
     }
 
-    @Operation(summary = "구글 소셜 로그인", description = "구글 계정을 이용하여 소셜 로그인을 진행합니다")
+    @Override
     @PostMapping("/google-login")
-    public DataResponseDTO<?> googleLogin(@Valid @RequestBody LoginRequestDTO loginRequestDTO) {
+    public DataResponseDTO<LoginResponseDTO> googleLogin(@Valid @RequestBody LoginRequestDTO loginRequestDTO) {
         return memberService.googleLogin(loginRequestDTO);
     }
 
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "요청이 정상적으로 처리됐을 경우"),
-            @ApiResponse(responseCode = "401", description = "유효하지 않은 토큰으로 요청할 경우(responseBody에서 분기 처리되지 않습니다.)")
-    })
-    @Operation(summary = "닉네임 중복체크", description = "사이트 내 중복된 닉네임이 존재하는지 확인합니다")
+    @Override
     @GetMapping("/nickname/{nickname}/exists")
-    public DataResponseDTO<?> checkNickname(@PathVariable String nickname) {
+    public DataResponseDTO<Boolean> checkNickname(@PathVariable String nickname) {
         return memberService.checkNicknameDuplicate(nickname);
     }
 
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "요청이 정상적으로 처리됐을 경우"),
-            @ApiResponse(responseCode = "401", description = "유효하지 않은 토큰으로 요청할 경우")
-    })
-    @Operation(summary = "프로필 정보 변경", description = "마이페이지에서 멤버의 프로필 정보를 변경합니다")
+    @Override
     @PutMapping(value = "/profile", consumes = {MediaType.MULTIPART_FORM_DATA_VALUE, MediaType.APPLICATION_JSON_VALUE}, produces = MediaType.APPLICATION_JSON_VALUE)
-    public DataResponseDTO<?> changeProfile
+    public DataResponseDTO<Boolean> changeProfile
             (@AuthenticationPrincipal MemberDetails memberDetails,
              @RequestPart(value = "profileImg", required = false) MultipartFile profileImg,
              @RequestPart(value = "profileRequestDTO") ProfileRequestDTO profileRequestDTO) {
         return memberService.changeProfile(memberDetails.getMember(), profileImg, profileRequestDTO);
     }
 
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "정상적으로 Access Token을 재발급했을 경우"),
-            @ApiResponse(responseCode = "401", description = "Refresh Token이 만료됐을 경우"),
-            @ApiResponse(responseCode = "401", description = "유효하지 않은 토큰으로 요청할 경우 (responseBody에서 분기 처리되지 않습니다)")
-    })
-    @Operation(summary = "Access Token 재발급", description = "멤버의 액세스 토큰을 재발급합니다")
+    @Override
     @GetMapping("/reissue")
-    public DataResponseDTO<?> reissue(
+    public DataResponseDTO<LoginResponseDTO> reissue(
             HttpServletRequest request,
             @AuthenticationPrincipal MemberDetails memberDetails
     ) {
         return jwtService.reissueAtk(memberDetails.getMember(), BearerToken.from(request));
     }
 
-    @Operation(summary = "로그아웃", description = "로그아웃")
+    @Override
     @PostMapping("/logout")
-    public DataResponseDTO<?> logout(
+    public DataResponseDTO<Boolean> logout(
             HttpServletRequest request,
             @AuthenticationPrincipal MemberDetails memberDetails,
             @RequestBody LogoutRequestDTO logoutRequestDTO
@@ -96,15 +75,15 @@ public class MemberController {
         return memberService.logout(memberDetails.getMember(), BearerToken.from(request), logoutRequestDTO);
     }
 
-    @Operation(description = "회원정보 조회 API")
+    @Override
     @GetMapping("/info")
-    public DataResponseDTO<?> getMemberInfo(@AuthenticationPrincipal MemberDetails memberDetails) {
+    public DataResponseDTO<MemberInfoResponseDTO> getMemberInfo(@AuthenticationPrincipal MemberDetails memberDetails) {
         return memberService.getMemberInfo(memberDetails.getMember());
     }
 
-    @Operation(description = "회원 탈퇴")
+    @Override
     @DeleteMapping("/withdrawal")
-    public DataResponseDTO<?> withdrawal(HttpServletRequest httpServletRequest, @AuthenticationPrincipal MemberDetails memberDetails) {
+    public DataResponseDTO<Integer> withdrawal(HttpServletRequest httpServletRequest, @AuthenticationPrincipal MemberDetails memberDetails) {
         return memberService.withdrawal(memberDetails.getMember(), BearerToken.from(httpServletRequest));
     }
 }
