@@ -26,10 +26,6 @@ spring:
     init:
       mode: always
       schema-locations: classpath:schema.sql
-  mvc:
-    pathmatch:
-      matching-strategy: ant_path_matcher
-
   # h2 데이터베이스를 웹 콘솔로 확인. http://localhost:8087/h2-console
   h2:
     console:

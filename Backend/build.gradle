@@ -1,5 +1,5 @@
 plugins {
-    id 'org.springframework.boot' version '3.5.16' apply false
+    id 'org.springframework.boot' version '4.2.1' apply false
 }
 
 // 하위 모든 프로젝트 공통 세팅

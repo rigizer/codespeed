@@ -8,7 +8,6 @@ import com.d208.cs.app.api.dto.request.login.LoginRequestDTO;
 import com.d208.cs.app.api.dto.request.member.ProfileRequestDTO;
 import com.d208.cs.app.api.service.MemberService;
 import com.d208.cs.common.exception.RejoinNotAllowedException;
-import com.fasterxml.jackson.core.JsonProcessingException;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
@@ -43,13 +42,13 @@ public class MemberController {
     })
     @Operation(summary = "카카오 소셜 로그인", description = "카카오 계정을 이용하여 소셜 로그인을 진행합니다")
     @PostMapping("/kakao-login")
-    public DataResponseDTO<?> kakaoLogin(@Valid @RequestBody LoginRequestDTO loginRequestDTO) throws IOException, GeneralSecurityException, JsonProcessingException, RejoinNotAllowedException {
+    public DataResponseDTO<?> kakaoLogin(@Valid @RequestBody LoginRequestDTO loginRequestDTO) throws IOException, GeneralSecurityException, RejoinNotAllowedException {
         return memberService.kakaoLogin(loginRequestDTO);
     }
 
     @Operation(summary = "구글 소셜 로그인", description = "구글 계정을 이용하여 소셜 로그인을 진행합니다")
     @PostMapping("/google-login")
-    public DataResponseDTO<?> googleLogin(@Valid @RequestBody LoginRequestDTO loginRequestDTO) throws IOException, GeneralSecurityException, JsonProcessingException, RejoinNotAllowedException {
+    public DataResponseDTO<?> googleLogin(@Valid @RequestBody LoginRequestDTO loginRequestDTO) throws IOException, GeneralSecurityException, RejoinNotAllowedException {
         return memberService.googleLogin(loginRequestDTO);
     }
 
@@ -85,7 +84,7 @@ public class MemberController {
     @GetMapping("/reissue")
     public DataResponseDTO<?> reissue(
             @AuthenticationPrincipal MemberDetails memberDetails
-    ) throws JsonProcessingException {
+    ) {
         return jwtService.reissueAtk(memberDetails.getMember());
     }
 
