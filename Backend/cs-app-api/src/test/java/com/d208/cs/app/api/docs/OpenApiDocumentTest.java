@@ -191,6 +191,7 @@ class OpenApiDocumentTest extends ApiTest {
         // 오류 응답
         check(checked, "GET", "/members/info", "/members/info", null, null, 401);
         check(checked, "GET", "/question/{id}", "/question/999", atk, null, 500);
+        check(checked, "POST", "/answer", "/answer", atk, "{\"questionId\":999,\"content\":\"답변\"}", 404);
         check(checked, "GET", "/question/{id}", "/question/x", atk, null, 400);
         check(checked, "GET", "/interview/{interviewId}", "/interview/999", atk, null, 404);
         check(checked, "POST", "/quiz/result", "/quiz/result", atk, "[{\"quizId\":1,\"memberAnswer\":1},{\"quizId\":1,\"memberAnswer\":1}]", 400);
