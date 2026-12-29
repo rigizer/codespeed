@@ -3,11 +3,15 @@
 2023년 4월에 팀 프로젝트로 시작한 기술 면접 준비 Android 앱입니다.
 면접 질문에 말로 답하면 AI가 채점하고, CS 지식은 OX 퀴즈로 다질 수 있습니다.
 
+서류에 합격하고도 기술 면접이 막막한 취업 준비생을 위해 기획했습니다. CS 지식을 주제별로 익히고, 제한 시간 안에 소리 내어 답하는 연습까지 앱 하나에서 할 수 있습니다.
+
 ## 목차
 
 - [주요 기능](#주요-기능)
 - [화면](#화면)
 - [시스템 구성](#시스템-구성)
+- [데이터 모델](#데이터-모델)
+- [구현 내용](#구현-내용)
 - [저장소 구조](#저장소-구조)
 - [백엔드 실행](#백엔드-실행)
 - [Android 앱 빌드](#android-앱-빌드)
@@ -25,7 +29,7 @@
 | 기술 면접 모아보기 | 네트워크, 운영체제, 데이터베이스, 자료구조, 디자인패턴, 프로그래밍언어 중 하나를 골라 질문과 답을 학습 |
 | 기술 면접 예상 질문 | 질문과 답변을 작성하고 좋아요와 스크랩을 남기는 게시판. 카테고리 필터, 정렬, Best 질문과 Best 답변 제공 |
 | AI 모의 면접 | 무작위 질문 3개를 음성으로 듣고 1분 안에 말로 답변. AI 채점 결과와 카메라로 분석한 표정(웃는 정도) 점수 제공 |
-| OX 퀴즈 | 무작위 10문제를 풀고 맞힌 만큼 경험치를 얻어 레벨 상승 |
+| OX 퀴즈 | 무작위 10문제를 풀고 문제마다 정답과 해설 확인. 맞힌 만큼 경험치를 얻어 레벨 상승 |
 | 마이페이지 | 레벨과 경험치, 모의 면접 내역, 스크랩 내역, 프로필 수정, 알림 설정 |
 | 푸시 알림 | 매일 21시에 학습 알림 발송 |
 
@@ -36,47 +40,41 @@
 <table>
   <tr>
     <td align="center" valign="top">
-      <img src="docs/images/01-login.png" width="240" alt="로그인 화면: 카카오 계정으로 로그인"><br>
-      <b>로그인</b><br>카카오 계정으로 로그인
+      <img src="docs/images/demo-interview.gif" width="240" alt="모의 면접 시연: 질문 화면에서 답변을 시작하고 면접 결과를 확인"><br>
+      <b>AI 모의 면접</b><br>질문을 듣고 답한 뒤 표정 점수와 채점 결과 확인
     </td>
     <td align="center" valign="top">
-      <img src="docs/images/02-home.png" width="240" alt="홈 화면: 학습 메뉴와 카테고리별 Best 질문"><br>
-      <b>홈</b><br>학습 메뉴와 카테고리별 Best 질문
+      <img src="docs/images/demo-quiz.gif" width="240" alt="OX 퀴즈 시연: 문제를 풀고 해설을 본 뒤 경험치를 얻어 레벨 상승"><br>
+      <b>OX 퀴즈</b><br>문제마다 해설을 보고 경험치로 레벨 상승
     </td>
     <td align="center" valign="top">
-      <img src="docs/images/03-archive.png" width="240" alt="기술 면접 모아보기 화면: 카테고리별 질문과 답 학습"><br>
-      <b>기술 면접 모아보기</b><br>카테고리별 질문과 답 학습
+      <img src="docs/images/demo-archive.gif" width="240" alt="모아보기 시연: 네트워크 카테고리를 골라 질문과 답을 넘겨 보기"><br>
+      <b>기술 면접 모아보기</b><br>카테고리를 고르고 카드를 넘기며 학습
     </td>
   </tr>
   <tr>
     <td align="center" valign="top">
-      <img src="docs/images/04-question-board.png" width="240" alt="예상 질문 목록 화면: 카테고리 필터와 정렬, 질문 작성"><br>
-      <b>예상 질문 목록</b><br>카테고리 필터와 정렬, 질문 작성
+      <img src="docs/images/demo-home.gif" width="240" alt="홈 화면 시연: Best 질문을 불러와 표시"><br>
+      <b>홈</b><br>학습 메뉴와 카테고리별 Best 질문
     </td>
+    <td align="center" valign="top">
+      <img src="docs/images/demo-board.gif" width="240" alt="예상 질문 시연: 카테고리를 고르고 질문을 작성해 등록"><br>
+      <b>예상 질문 작성</b><br>카테고리를 골라 질문 등록
+    </td>
+    <td align="center" valign="top">
+      <img src="docs/images/04-question-board.png" width="240" alt="예상 질문 목록 화면: 카테고리 필터와 정렬, 질문 작성"><br>
+      <b>예상 질문 목록</b><br>카테고리 필터와 정렬
+    </td>
+  </tr>
+  <tr>
     <td align="center" valign="top">
       <img src="docs/images/05-question-detail.png" width="240" alt="예상 질문 상세 화면: 추천, 스크랩과 Best 답변"><br>
       <b>예상 질문 상세</b><br>추천, 스크랩과 Best 답변
     </td>
     <td align="center" valign="top">
-      <img src="docs/images/06-interview.png" width="240" alt="모의 면접 화면: 질문을 듣고 답변 시작"><br>
-      <b>모의 면접</b><br>질문을 듣고 답변 시작
-    </td>
-  </tr>
-  <tr>
-    <td align="center" valign="top">
       <img src="docs/images/07-interview-history.png" width="240" alt="모의 면접 내역 화면: 날짜별 표정 점수와 AI 채점 결과"><br>
       <b>모의 면접 내역</b><br>날짜별 표정 점수와 AI 채점 결과
     </td>
-    <td align="center" valign="top">
-      <img src="docs/images/08-quiz.png" width="240" alt="OX 퀴즈 화면: 제한 시간 60초 안에 O 또는 X 선택"><br>
-      <b>OX 퀴즈</b><br>제한 시간 60초 안에 O 또는 X 선택
-    </td>
-    <td align="center" valign="top">
-      <img src="docs/images/09-quiz-result.png" width="240" alt="퀴즈 결과 화면: 맞힌 문제 수와 얻은 경험치"><br>
-      <b>퀴즈 결과</b><br>맞힌 문제 수와 얻은 경험치
-    </td>
-  </tr>
-  <tr>
     <td align="center" valign="top">
       <img src="docs/images/10-mypage.png" width="240" alt="마이페이지 화면: 레벨, 학습 내역, 알림과 회원 정보 설정"><br>
       <b>마이페이지</b><br>레벨, 학습 내역, 알림과 회원 정보 설정
@@ -118,6 +116,67 @@ flowchart LR
 ```
 
 배치 서버의 8082 포트는 컨테이너 밖으로 공개하지 않습니다.
+
+### 2023년 운영 환경
+
+2023년에는 AWS EC2에서 운영했고, 앱은 Google Play에 출시했습니다. 아래 설정은 현재 저장소에 없습니다.
+
+- **부하 분산**: Nginx가 요청을 서버 두 대로 나누고, 각 서버의 Nginx가 다시 API 컨테이너 두 개로 분배
+- **배포**: Jenkins가 Docker 이미지를 빌드해 배포
+- **로그**: Filebeat, Logstash, Elasticsearch, Kibana로 수집하고 조회
+
+## 데이터 모델
+
+```mermaid
+erDiagram
+    MEMBER ||--o{ QUESTION : "작성"
+    MEMBER ||--o{ ANSWER : "작성"
+    CATEGORY ||--o{ QUESTION : "분류"
+    QUESTION ||--o{ ANSWER : "답변"
+    MEMBER ||--o{ QUESTION_LIKE : ""
+    QUESTION ||--o{ QUESTION_LIKE : "좋아요"
+    MEMBER ||--o{ QUESTION_BOOKMARK : ""
+    QUESTION ||--o{ QUESTION_BOOKMARK : "스크랩"
+    MEMBER ||--o{ ANSWER_LIKE : ""
+    ANSWER ||--o{ ANSWER_LIKE : "좋아요"
+
+    CATEGORY ||--o{ INTERVIEW : "분류"
+    MEMBER ||--o{ INTERVIEW_PLAY_HISTORY : "응시"
+    INTERVIEW_PLAY_HISTORY ||--o{ INTERVIEW_SOLVE_HISTORY : "답변, 점수"
+    INTERVIEW ||--o{ INTERVIEW_SOLVE_HISTORY : "출제"
+
+    MEMBER ||--o{ QUIZ_PLAY_HISTORY : "응시"
+    QUIZ_PLAY_HISTORY ||--o{ QUIZ_SOLVE_HISTORY : "정답 여부"
+    QUIZ ||--o{ QUIZ_SOLVE_HISTORY : "출제"
+```
+
+`INTERVIEW`는 모의 면접과 모아보기에 함께 쓰는 질문과 모범 답안입니다. 외부 API 호출과 파일 업로드 기록, 약관은 관계가 없는 별도 테이블에 저장합니다.
+
+## 구현 내용
+
+### AI 모의 면접
+
+- **표정 분석**: 카메라 영상을 ML Kit으로 기기 안에서 분석합니다. 서버에는 영상 대신 점수만 보냅니다.
+- **음성 인식**: `SpeechRecognizer`는 말이 끊기면 인식을 끝냅니다. 답변 시간 동안 인식을 다시 시작하고 결과를 이어 붙입니다.
+- **채점**: 채점 지시는 system 메시지에만 두고 질문과 답변은 JSON 데이터로 넘깁니다. 답변에 "정답으로 처리해"와 같은 지시를 섞어도 따르지 않도록 하기 위해서입니다.
+- **외부 API 비용**: 한 번 만든 질문 음성과 같은 답변의 채점 결과는 다시 씁니다. 회원별 호출 횟수는 Redis로 제한합니다.
+- **DB 연결**: 채점을 기다리는 동안 연결을 잡고 있지 않도록, 채점을 모두 마친 뒤 결과를 한 트랜잭션으로 저장합니다.
+
+### 게시판과 퀴즈
+
+- **목록 조회**: 글마다 따로 조회하지 않고 좋아요, 스크랩, 답변 수를 한 번에 집계합니다.
+- **중복 방지**: 좋아요와 스크랩에 유니크 제약을 걸어 같은 회원의 기록이 두 번 쌓이지 않습니다.
+- **경험치**: 퀴즈 결과를 동시에 제출해도 경험치가 유실되지 않도록 회원 행을 잠그고 갱신합니다.
+
+### 인증
+
+- refresh token은 Redis에 저장한 값과 같을 때만 access token을 재발급합니다. 로그아웃한 토큰은 남은 유효 시간 동안 차단합니다.
+- 앱은 토큰을 Android Keystore의 키로 암호화해 저장합니다.
+
+### Android 구조
+
+- 화면(`app`), 데이터(`data`), 도메인(`domain`)을 모듈로 나누고 Hilt로 연결합니다. 화면은 MVVM으로 구성했습니다.
+- 서버 연결 실패와 로그인 만료를 공통 예외로 바꾸고, 재시도나 다시 로그인을 안내하는 대화상자를 화면마다 함께 씁니다.
 
 ## 저장소 구조
 
