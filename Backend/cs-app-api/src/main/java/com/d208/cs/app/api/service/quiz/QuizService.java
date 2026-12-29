@@ -22,7 +22,6 @@ import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
-import java.util.stream.Collectors;
 
 import static com.d208.cs.common.util.member.MemberUtils.QUIZ_EXP;
 
@@ -46,7 +45,7 @@ public class QuizService {
                         .answer(i.isAnswer() ? 1 : 0)
                         .comment(i.getComment())
                         .build()
-                ).collect(Collectors.toList());
+                ).toList();
 
         if (quizList.size() < 10) {
             throw new RuntimeException("데이터베이스에 퀴즈 데이터가 부족해 랜덤 문제를 생성할 수 없습니다");
@@ -69,9 +68,7 @@ public class QuizService {
         for (QuizRequestDTO q: quizData) {
             int memberAnswer = q.getMemberAnswer();
 
-            Quiz quiz = quizRepository.findById(q.getQuizId()).orElseThrow(() -> {
-                throw new NoSuchElementException("퀴즈 ID에 해당하는 데이터를 찾을 수 없습니다");
-            });
+            Quiz quiz = quizRepository.findById(q.getQuizId()).orElseThrow(() -> new NoSuchElementException("퀴즈 ID에 해당하는 데이터를 찾을 수 없습니다"));
 
             boolean isCorrect = quiz.isAnswer() == (memberAnswer == 1 ? true : false);
             if (isCorrect) {

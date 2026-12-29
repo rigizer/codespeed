@@ -22,9 +22,7 @@ public class CSStudyService {
     private final CategoryRepository categoryRepository;
 
     public Page<CSStudyResponseDTO> getCSStudyList(int categoryId, int page, int rowPerPage) {
-        categoryRepository.findById(categoryId).orElseThrow(() -> {
-           throw new NoSuchElementException("존재하지 않는 카테고리 ID 입니다");
-        });
+        categoryRepository.findById(categoryId).orElseThrow(() -> new NoSuchElementException("존재하지 않는 카테고리 ID 입니다"));
 
         Page<Interview> interviews = interviewRepository.findAllByCategory_Id(
             categoryId
