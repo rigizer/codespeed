@@ -10,16 +10,18 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import org.apache.http.HttpStatus;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+// 외부 API를 호출하므로 EXTERNAL_API_TEST=true 일 때만 실행
+@EnabledIfEnvironmentVariable(named = "EXTERNAL_API_TEST", matches = "true")
 public class PostRequestTest {
     private final Logger logger = LoggerFactory.getLogger(this.getClass());
 
     private final String MODEL = "gpt-3.5-turbo";
 
-    // 2023-06-01 Expired
-    private final String API_KEY = "REMOVED";
+    private final String API_KEY = System.getenv("OPENAI_API_KEY");
     private final String content = "안녕";
 
     @Test

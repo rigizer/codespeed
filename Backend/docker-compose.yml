@@ -1,110 +1,114 @@
-version: "3.2"
+x-logging: &logging
+  driver: json-file
+  options: # 로그 파일당 100MB로 제한하여 5개의 로그파일만 유지
+    max-file: "5"
+    max-size: "100m"
+
+x-app-environment: &app-environment
+  TZ: Asia/Seoul
+  DB_HOST: coredb
+  DB_PORT: 3306
+  DB_USERNAME: ${DB_USERNAME:?.env에 DB_USERNAME이 필요합니다}
+  DB_PASSWORD: ${DB_PASSWORD:?.env에 DB_PASSWORD가 필요합니다}
+  REDIS_HOST: redisdb
+  REDIS_PORT: 6379
+  REDIS_PASSWORD: ${REDIS_PASSWORD:?.env에 REDIS_PASSWORD가 필요합니다}
+
 services:
   coredb:
-    container_name: coredb
-    command: [ '--character-set-server=utf8mb4',
-               '--collation-server=utf8mb4_unicode_ci' ]
-    image: mariadb
+    image: mariadb:11.8
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
     environment:
-      - MYSQL_ROOT_PASSWORD=REMOVED
-      - MYSQL_DATABASE_1=coredb
-      - MYSQL_DATABASE_2=batchdb
-    networks:
-      default_bridge:
-        ipv4_address: example.com
+      TZ: Asia/Seoul
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?.env에 DB_ROOT_PASSWORD가 필요합니다}
+      MARIADB_DATABASE: coredb
+      MARIADB_USER: ${DB_USERNAME}
+      MARIADB_PASSWORD: ${DB_PASSWORD}
     ports:
-      - 3306:3306
-    # 각 서버의 캐릭터셋과 콜레이션을 utf8mb4로 설정
+      - "127.0.0.1:${DB_PUBLISH_PORT:-3306}:3306"
+    volumes:
+      - ./docker/mariadb/init:/docker-entrypoint-initdb.d:ro
+      - data-volume:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
     restart: unless-stopped
-    volumes:
-      - "/etc/timezone/:/etc/timezone:ro"  # 읽기 전용모드로 호스트의 /etc/timezonev파일을 database 컨테이너와 호스트 간 공유하는 설정
-      - ./backup/local-db/init-schema.sql:/docker-entrypoint-initdb.d/1-schema.sql
-      - type: volume
-        source: data-volume
-        target: /var/lib/data
-
-
-  cs-app-api:
-    build: ./cs-app-api
-    depends_on: # 컨테이너 실행 순서 제어
-      - coredb
-      - redisdb
-    environment:
-      SPRING_DATASOURCE_URL: jdbc:mariadb://coredb:3306/coredb?useUnicode=true
-      SPRING_DATASOURCE_USERNAME: root
-      SPRING_DATASOURCE_PASSWORD: REMOVED
-      TZ: "Asia/seoul"
-#    links: # 다른 컨테이너와 연결
-    logging: # 컨테이너 로깅 설정
-      driver: "json-file" # json-file로 로그 드라이버 선택, 컨테이너 로그를 json 형식으로 파일에 저장
-      options: # 로그 파일당 100MB로 제한하여 5개의 로그파일만 유지
-        max-file: "5"
-        max-size: "100m"
-    networks:
-      default_bridge:
-        ipv4_address: example.com
-    ports:
-      - 8081:8081
-    volumes:
-      - upload-images:/var/lib/images
-
-  cs-app-batch:
-    build: ./cs-app-batch
-    depends_on:
-      - coredb
-      - redisdb
-    environment:
-      SPRING_BATCH_DB_DATASOURCE_URL: jdbc:mariadb://coredb:3306/batchdb?useUnicode=true
-      SPRING_BATCH_DB_DATASOURCE_USERNAME: root # server #local환경에서는 root로 변경
-      SPRING_BATCH_DB_DATASOURCE_PASSWORD: REMOVED
-      SPRING_CORE_DB_DATASOURCE_URL: jdbc:mariadb://coredb:3306/coredb?useUnicode=true
-      SPRING_CORE_DB_DATASOURCE_USERNAME: root # server #local환경에서는 root로 변경
-      SPRING_CORE_DATASOURCE_PASSWORD: REMOVED
-      TZ: "Asia/seoul"
-    logging: # 컨테이너 로깅 설정
-      driver: "json-file" # json-file로 로그 드라이버 선택, 컨테이너 로그를 json 형식으로 파일에 저장
-      options: # 로그 파일당 100MB로 제한하여 5개의 로그파일만 유지
-        max-file: "5"
-        max-size: "100m"
-    networks:
-      default_bridge:
-        ipv4_address: example.com
-    ports:
-      - 8082:8082
-
+    logging: *logging
 
   redisdb:
-    image: redis:alpine
-    command: redis-server --requirepass REMOVED --port 6379
-    container_name: redisdb
+    image: redis:8.2-alpine
+    command: ["sh", "-c", "exec redis-server /usr/local/etc/redis/redis.conf --requirepass \"$$REDIS_PASSWORD\""]
     environment:
-      TZ: "Asia/Seoul"
-      REDIS_PASSWORD: REMOVED
-    hostname: redisdb
-    networks:
-      default_bridge:
-        ipv4_address: example.com
-    volumes:
-      - type: bind
-        source: ./backup/redis.conf
-        target: /usr/local/etc/redis/redis.conf
-      - type: volume
-        source: redis-data
-        target: /data
+      TZ: Asia/Seoul
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
     ports:
-      - 6379:6379
-#    labels:
-#      - "name=redis"
-#      - "mode=standalone"
+      - "127.0.0.1:${REDIS_PUBLISH_PORT:-6379}:6379"
+    volumes:
+      - ./docker/redis/redis.conf:/usr/local/etc/redis/redis.conf:ro
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=\"$$REDIS_PASSWORD\" redis-cli ping | grep -q PONG"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+    logging: *logging
+
+  cs-app-api:
+    build:
+      context: .
+      target: api
+    depends_on:
+      coredb:
+        condition: service_healthy
+      redisdb:
+        condition: service_healthy
+    environment:
+      <<: *app-environment
+      JWT_KEY: ${JWT_KEY:?.env에 JWT_KEY가 필요합니다}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-3.5-turbo}
+      AWS_S3_BUCKET: ${AWS_S3_BUCKET:-}
+      AWS_S3_REGION: ${AWS_S3_REGION:-ap-northeast-2}
+      AWS_S3_ACCESS_KEY: ${AWS_S3_ACCESS_KEY:-}
+      AWS_S3_SECRET_KEY: ${AWS_S3_SECRET_KEY:-}
+      NAVER_CLOVA_CLIENT_ID: ${NAVER_CLOVA_CLIENT_ID:-}
+      NAVER_CLOVA_CLIENT_SECRET: ${NAVER_CLOVA_CLIENT_SECRET:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+    ports:
+      - "${API_PUBLISH_PORT:-8081}:8081"
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8081"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+    logging: *logging
+
+  cs-app-batch:
+    build:
+      context: .
+      target: batch
+    depends_on:
+      cs-app-api: # 두 앱이 같은 테이블을 자동 생성하므로 동시에 기동하지 않도록 함
+        condition: service_healthy
+    environment:
+      <<: *app-environment
+      FIREBASE_CREDENTIALS_PATH: /run/secrets/firebase.json
+    ports:
+      - "127.0.0.1:${BATCH_PUBLISH_PORT:-8082}:8082" # 알림 발송 API에 인증이 없어 외부에 공개하지 않음
+    volumes:
+      - ${FIREBASE_CREDENTIALS_FILE:-/dev/null}:/run/secrets/firebase.json:ro
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8082"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+    logging: *logging
 
 volumes:
-  upload-images:
   data-volume:
   redis-data:
-
-networks:
-  default_bridge:
-    ipam:
-      driver: default
-      config:
-        - subnet: example.com/16
