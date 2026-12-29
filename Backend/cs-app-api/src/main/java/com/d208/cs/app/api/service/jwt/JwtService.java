@@ -29,6 +29,8 @@ import java.util.Objects;
 @RequiredArgsConstructor
 @Slf4j
 public class JwtService {
+    private static final int MIN_KEY_LENGTH = 32;
+
     private final ObjectMapper objectMapper;
     private final RedisDao redisDao;
 
@@ -43,6 +45,11 @@ public class JwtService {
 
     @PostConstruct // 스프링 빈이 생성된 후 자동으로 초기화 메서드 실행
     protected void init() {
+        int keyLength = key.getBytes().length;
+        if (keyLength < MIN_KEY_LENGTH) {
+            throw new IllegalStateException("JWT_KEY가 %d바이트로 너무 짧습니다. 32바이트 이상의 무작위 값으로 설정하세요. (예: openssl rand -hex 32)".formatted(keyLength));
+        }
+
         // 키값을 암호화하여 저장
         key = Base64.getEncoder().encodeToString(key.getBytes());
         signingKey = Keys.hmacShaKeyFor(key.getBytes());
