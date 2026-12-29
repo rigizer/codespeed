@@ -3,7 +3,7 @@ server:
 
 spring:
   jwt:
-    key: test-dummy-value
+    key: test-dummy-value-longer-than-32-bytes
     live:
       atk: 12096000000 # 2WN
       rtk: 12096000000  #2주
